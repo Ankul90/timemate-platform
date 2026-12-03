@@ -1,320 +1,750 @@
-import React, { useState } from 'react';
+
+import React, { useEffect, useState } from 'react';
 import {
-  Heart, Search, MessageCircle, Clock, ShieldCheck,
-  Star, MapPin, ArrowRight, Menu, X, Users,
-  CalendarDays, Sparkles
+  Clock,
+  ShieldCheck,
+  Users,
+  CalendarDays,
+  MessageCircle,
+  LogOut,
+  User,
+  MapPin,
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  Loader2
 } from 'lucide-react';
+import { supabase } from './lib/supabase';
 
-const companions = [
-  {
-    name: 'Aarav',
-    age: 24,
-    city: 'Delhi',
-    price: 499,
-    rating: 4.9,
-    category: 'Gaming & Fun',
-    color: '#dbeafe',
-    emoji: '👨🏻'
+const styles = {
+  page: {
+    minHeight: '100vh',
+    background: '#080d19',
+    color: '#f8fafc',
+    fontFamily: 'Inter, system-ui, sans-serif',
+    padding: '20px',
+    boxSizing: 'border-box'
   },
-  {
-    name: 'Ananya',
-    age: 23,
-    city: 'Mumbai',
-    price: 599,
-    rating: 4.8,
-    category: 'Cafe & Conversation',
-    color: '#fce7f3',
-    emoji: '👩🏻'
+  container: {
+    width: '100%',
+    maxWidth: '1100px',
+    margin: '0 auto'
   },
-  {
-    name: 'Rohan',
-    age: 26,
-    city: 'Jaipur',
-    price: 399,
-    rating: 4.9,
-    category: 'Travel & Explore',
-    color: '#dcfce7',
-    emoji: '🧑🏻'
+  header: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: '12px',
+    flexWrap: 'wrap',
+    padding: '12px 0 25px',
+    borderBottom: '1px solid #243047'
   },
-  {
-    name: 'Meera',
-    age: 22,
-    city: 'Bengaluru',
-    price: 499,
-    rating: 5.0,
-    category: 'Movies & Talks',
-    color: '#fef3c7',
-    emoji: '👩🏼'
+  brand: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+    fontSize: '22px',
+    fontWeight: 800,
+    color: '#fff'
+  },
+  logo: {
+    width: '42px',
+    height: '42px',
+    borderRadius: '14px',
+    display: 'grid',
+    placeItems: 'center',
+    background: 'linear-gradient(135deg,#8b5cf6,#4f46e5)'
+  },
+  button: {
+    border: 0,
+    borderRadius: '12px',
+    padding: '12px 18px',
+    background: '#7c3aed',
+    color: '#fff',
+    fontWeight: 700,
+    cursor: 'pointer',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '8px'
+  },
+  secondary: {
+    background: '#172238',
+    border: '1px solid #34435d'
+  },
+  card: {
+    background: '#111b2d',
+    border: '1px solid #263650',
+    borderRadius: '20px',
+    padding: '24px',
+    boxSizing: 'border-box'
+  },
+  input: {
+    width: '100%',
+    boxSizing: 'border-box',
+    padding: '14px',
+    borderRadius: '11px',
+    border: '1px solid #34435d',
+    background: '#0b1424',
+    color: '#fff',
+    outline: 'none',
+    fontSize: '15px'
+  },
+  label: {
+    display: 'block',
+    marginBottom: '8px',
+    color: '#cbd5e1',
+    fontSize: '14px',
+    fontWeight: 600
+  },
+  muted: {
+    color: '#94a3b8',
+    lineHeight: 1.7
   }
-];
+};
 
-function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [search, setSearch] = useState('');
+function calculateAge(dateString) {
+  if (!dateString) return 0;
 
-  const filtered = companions.filter((person) =>
-    `${person.name} ${person.city} ${person.category}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
+  const birthDate = new Date(`${dateString}T00:00:00`);
+  const today = new Date();
 
-  const scrollTo = (id) => {
-    document.getElementById(id)?.scrollIntoView({
-      behavior: 'smooth'
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const monthDifference = today.getMonth() - birthDate.getMonth();
+
+  if (
+    monthDifference < 0 ||
+    (monthDifference === 0 && today.getDate() < birthDate.getDate())
+  ) {
+    age--;
+  }
+
+  return age;
+}
+
+export default function App() {
+  const [session, setSession] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [mode, setMode] = useState('login');
+  const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  const [form, setForm] = useState({
+    full_name: '',
+    email: '',
+    password: '',
+    date_of_birth: '',
+    city: ''
+  });
+
+  useEffect(() => {
+    let mounted = true;
+
+    supabase.auth.getSession().then(({ data, error: sessionError }) => {
+      if (!mounted) return;
+
+      if (sessionError) {
+        setError(sessionError.message);
+      }
+
+      setSession(data?.session ?? null);
+      setLoading(false);
     });
-    setMenuOpen(false);
-  };
+
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      setSession(newSession);
+      setLoading(false);
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  function updateField(event) {
+    const { name, value } = event.target;
+
+    setForm(previous => ({
+      ...previous,
+      [name]: value
+    }));
+
+    setError('');
+    setMessage('');
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError('');
+    setMessage('');
+
+    if (!form.email.trim() || !form.password) {
+      setError('Please enter your email and password.');
+      return;
+    }
+
+    if (form.password.length < 6) {
+      setError('Password must contain at least 6 characters.');
+      return;
+    }
+
+    if (mode === 'signup') {
+      if (!form.full_name.trim() || !form.date_of_birth || !form.city.trim()) {
+        setError('Please complete all required fields.');
+        return;
+      }
+
+      if (calculateAge(form.date_of_birth) < 18) {
+        setError('TimeMate is only available to people aged 18 or above.');
+        return;
+      }
+    }
+
+    setBusy(true);
+
+    try {
+      if (mode === 'signup') {
+        const { data, error: signupError } = await supabase.auth.signUp({
+          email: form.email.trim(),
+          password: form.password,
+          options: {
+            data: {
+              full_name: form.full_name.trim(),
+              date_of_birth: form.date_of_birth,
+              city: form.city.trim()
+            }
+          }
+        });
+
+        if (signupError) throw signupError;
+
+        if (data.session) {
+          setMessage('Your account has been created successfully.');
+        } else {
+          setMessage(
+            'Account created. Please check your email and confirm your account before logging in.'
+          );
+          setMode('login');
+        }
+      } else {
+        const { error: loginError } = await supabase.auth.signInWithPassword({
+          email: form.email.trim(),
+          password: form.password
+        });
+
+        if (loginError) throw loginError;
+
+        setMessage('Login successful.');
+      }
+    } catch (err) {
+      setError(err.message || 'Something went wrong. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleLogout() {
+    setError('');
+    setMessage('');
+    setBusy(true);
+
+    const { error: logoutError } = await supabase.auth.signOut();
+
+    if (logoutError) {
+      setError(logoutError.message);
+    }
+
+    setBusy(false);
+  }
+
+  if (loading) {
+    return (
+      <div style={{ ...styles.page, display: 'grid', placeItems: 'center' }}>
+        <div style={{ textAlign: 'center' }}>
+          <Loader2 size={35} className="tm-spin" />
+          <p style={styles.muted}>Loading TimeMate...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const user = session?.user;
+
   return (
-    <div className="tm-app">
-      <header className="tm-header">
-        <div className="tm-logo">
-          <span className="tm-logo-icon">T</span>
-          <span>TimeMate</span>
-        </div>
+    <div style={styles.page}>
+      <style>{`
+        * { box-sizing: border-box; }
+        body { margin: 0; }
+        button:disabled { opacity: .6; cursor: not-allowed; }
+        input:focus { border-color: #8b5cf6 !important; }
+        .tm-grid {
+          display: grid;
+          grid-template-columns: 1.1fr .9fr;
+          gap: 28px;
+          align-items: center;
+        }
+        .tm-features {
+          display: grid;
+          grid-template-columns: repeat(2,minmax(0,1fr));
+          gap: 12px;
+          margin-top: 25px;
+        }
+        .tm-feature {
+          background: #111b2d;
+          border: 1px solid #263650;
+          border-radius: 15px;
+          padding: 16px;
+        }
+        .tm-spin { animation: tmspin 1s linear infinite; }
+        @keyframes tmspin { to { transform: rotate(360deg); } }
+        @media(max-width:750px) {
+          .tm-grid { grid-template-columns: 1fr; }
+          .tm-intro { text-align: center; }
+        }
+        @media(max-width:420px) {
+          .tm-features { grid-template-columns: 1fr; }
+        }
+      `}</style>
 
-        <nav className={menuOpen ? 'tm-nav open' : 'tm-nav'}>
-          <a href="#explore" onClick={() => scrollTo('explore')}>Explore</a>
-          <a href="#how" onClick={() => scrollTo('how')}>How it works</a>
-          <a href="#safety" onClick={() => scrollTo('safety')}>Safety</a>
-        </nav>
-
-        <div className="tm-header-actions">
-          <button className="tm-login" onClick={() => alert('Login system will be added in the next development step.')}>
-            Log in
-          </button>
-          <button className="tm-signup" onClick={() => alert('Signup system will be added in the next development step.')}>
-            Sign up
-          </button>
-        </div>
-
-        <button className="tm-menu-btn" onClick={() => setMenuOpen(!menuOpen)}>
-          {menuOpen ? <X size={23} /> : <Menu size={23} />}
-        </button>
-      </header>
-
-      <section className="tm-hero">
-        <div className="tm-hero-content">
-          <div className="tm-pill">
-            <Sparkles size={15} /> YOUR TIME, YOUR CONNECTION
-          </div>
-
-          <h1>
-            Good company.
-            <br />
-            <span>Better moments.</span>
-          </h1>
-
-          <p>
-            Meet people, share experiences and book time
-            with companions for the things you love.
-          </p>
-
-          <div className="tm-hero-buttons">
-            <button className="tm-primary-btn" onClick={() => scrollTo('explore')}>
-              Find a Companion <ArrowRight size={18} />
-            </button>
-            <button className="tm-secondary-btn" onClick={() => scrollTo('how')}>
-              How it works
-            </button>
-          </div>
-
-          <div className="tm-trust">
-            <ShieldCheck size={18} />
-            <span>18+ only</span>
-            <span className="tm-dot">•</span>
-            <span>Respectful connections</span>
-          </div>
-        </div>
-
-        <div className="tm-hero-art">
-          <div className="tm-art-circle">
-            <div className="tm-art-person tm-art-one">👩🏻</div>
-            <div className="tm-art-person tm-art-two">👨🏽</div>
-            <div className="tm-art-person tm-art-three">👩🏽</div>
-            <div className="tm-art-person tm-art-four">👨🏻</div>
-            <div className="tm-art-center">
-              <Heart size={36} fill="#e85882" color="#e85882" />
-              <span>Connect</span>
+      <div style={styles.container}>
+        <header style={styles.header}>
+          <div style={styles.brand}>
+            <div style={styles.logo}>
+              <Clock size={23} color="white" />
             </div>
+            TimeMate
           </div>
-          <div className="tm-float-card tm-float-top">
-            <Star size={16} fill="#f5b942" color="#f5b942" />
-            <span>Real experiences</span>
-          </div>
-          <div className="tm-float-card tm-float-bottom">
-            <Clock size={16} color="#7c63ea" />
-            <span>Book by the hour</span>
-          </div>
-        </div>
-      </section>
 
-      <section className="tm-search-section" id="explore">
-        <div className="tm-search-box">
-          <div className="tm-search-input">
-            <Search size={20} />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search name, city or activity..."
-            />
-          </div>
-          <button className="tm-search-btn" onClick={() => scrollTo('people')}>
-            Explore people
-          </button>
-        </div>
-      </section>
+          {user && (
+            <button
+              type="button"
+              style={{ ...styles.button, ...styles.secondary }}
+              onClick={handleLogout}
+              disabled={busy}
+            >
+              <LogOut size={17} />
+              Logout
+            </button>
+          )}
+        </header>
 
-      <section className="tm-section" id="people">
-        <div className="tm-section-heading">
-          <div>
-            <div className="tm-small-label">FIND YOUR MATCH</div>
-            <h2>Meet your companions</h2>
-            <p>People to share your favourite moments with.</p>
+        {error && (
+          <div
+            role="alert"
+            style={{
+              marginTop: '18px',
+              padding: '13px',
+              borderRadius: '12px',
+              background: '#451c28',
+              border: '1px solid #9f354b',
+              color: '#fecdd3'
+            }}
+          >
+            {error}
           </div>
-          <button className="tm-view-all" onClick={() => setSearch('')}>
-            View all <ArrowRight size={16} />
-          </button>
-        </div>
+        )}
 
-        <div className="tm-cards">
-          {filtered.map((person, index) => (
-            <div className="tm-person-card" key={person.name}>
+        {message && (
+          <div
+            role="status"
+            style={{
+              marginTop: '18px',
+              padding: '13px',
+              borderRadius: '12px',
+              background: '#12352d',
+              border: '1px solid #23765c',
+              color: '#bbf7d0'
+            }}
+          >
+            {message}
+          </div>
+        )}
+
+        {!user ? (
+          <main className="tm-grid" style={{ padding: '45px 0' }}>
+            <section className="tm-intro">
               <div
-                className="tm-person-image"
-                style={{ background: person.color }}
+                style={{
+                  color: '#c4b5fd',
+                  fontWeight: 800,
+                  letterSpacing: '2px',
+                  fontSize: '12px'
+                }}
               >
-                <span className="tm-person-emoji">{person.emoji}</span>
-                <span className="tm-online">
-                  <span className="tm-online-dot" /> Available
-                </span>
+                YOUR TIME. YOUR CONNECTIONS.
+              </div>
+
+              <h1
+                style={{
+                  fontSize: 'clamp(38px,6vw,62px)',
+                  lineHeight: 1.08,
+                  margin: '18px 0',
+                  fontWeight: 900
+                }}
+              >
+                Make time
+                <br />
+                <span style={{ color: '#a78bfa' }}>more meaningful.</span>
+              </h1>
+
+              <p style={{ ...styles.muted, fontSize: '17px', maxWidth: '510px' }}>
+                Connect with people for respectful companionship, shared
+                activities and meaningful conversations.
+              </p>
+
+              <div className="tm-features">
+                <div className="tm-feature">
+                  <Users color="#a78bfa" size={25} />
+                  <h3>Real Connections</h3>
+                  <p style={styles.muted}>Meet people and share activities.</p>
+                </div>
+
+                <div className="tm-feature">
+                  <CalendarDays color="#a78bfa" size={25} />
+                  <h3>Flexible Booking</h3>
+                  <p style={styles.muted}>Plan time that works for you.</p>
+                </div>
+
+                <div className="tm-feature">
+                  <ShieldCheck color="#a78bfa" size={25} />
+                  <h3>Safety First</h3>
+                  <p style={styles.muted}>Respect, privacy and clear boundaries.</p>
+                </div>
+
+                <div className="tm-feature">
+                  <MessageCircle color="#a78bfa" size={25} />
+                  <h3>Private Chat</h3>
+                  <p style={styles.muted}>Chat with your connections.</p>
+                </div>
+              </div>
+            </section>
+
+            <section style={styles.card}>
+              <h2 style={{ fontSize: '27px', margin: '0 0 8px' }}>
+                {mode === 'login' ? 'Welcome Back' : 'Create Your Account'}
+              </h2>
+
+              <p style={styles.muted}>
+                {mode === 'login'
+                  ? 'Sign in to continue to TimeMate.'
+                  : 'Join TimeMate. You must be at least 18 years old.'}
+              </p>
+
+              <form onSubmit={handleSubmit}>
+                {mode === 'signup' && (
+                  <>
+                    <div style={{ marginTop: '20px' }}>
+                      <label style={styles.label}>Full Name</label>
+                      <input
+                        style={styles.input}
+                        name="full_name"
+                        value={form.full_name}
+                        onChange={updateField}
+                        placeholder="Enter your full name"
+                        autoComplete="name"
+                        required
+                      />
+                    </div>
+
+                    <div style={{ marginTop: '16px' }}>
+                      <label style={styles.label}>Date of Birth</label>
+                      <input
+                        style={styles.input}
+                        type="date"
+                        name="date_of_birth"
+                        value={form.date_of_birth}
+                        onChange={updateField}
+                        max={new Date().toISOString().split('T')[0]}
+                        required
+                      />
+                    </div>
+
+                    <div style={{ marginTop: '16px' }}>
+                      <label style={styles.label}>City</label>
+                      <input
+                        style={styles.input}
+                        name="city"
+                        value={form.city}
+                        onChange={updateField}
+                        placeholder="Enter your city"
+                        autoComplete="address-level2"
+                        required
+                      />
+                    </div>
+                  </>
+                )}
+
+                <div style={{ marginTop: '18px' }}>
+                  <label style={styles.label}>Email Address</label>
+                  <div style={{ position: 'relative' }}>
+                    <Mail
+                      size={18}
+                      color="#94a3b8"
+                      style={{
+                        position: 'absolute',
+                        left: '13px',
+                        top: '14px'
+                      }}
+                    />
+                    <input
+                      style={{ ...styles.input, paddingLeft: '42px' }}
+                      type="email"
+                      name="email"
+                      value={form.email}
+                      onChange={updateField}
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div style={{ marginTop: '16px' }}>
+                  <label style={styles.label}>Password</label>
+                  <div style={{ position: 'relative' }}>
+                    <Lock
+                      size={18}
+                      color="#94a3b8"
+                      style={{
+                        position: 'absolute',
+                        left: '13px',
+                        top: '14px'
+                      }}
+                    />
+                    <input
+                      style={{
+                        ...styles.input,
+                        paddingLeft: '42px',
+                        paddingRight: '45px'
+                      }}
+                      type={showPassword ? 'text' : 'password'}
+                      name="password"
+                      value={form.password}
+                      onChange={updateField}
+                      placeholder="Minimum 6 characters"
+                      autoComplete={
+                        mode === 'login' ? 'current-password' : 'new-password'
+                      }
+                      minLength={6}
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(value => !value)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      style={{
+                        position: 'absolute',
+                        right: '10px',
+                        top: '10px',
+                        background: 'transparent',
+                        color: '#94a3b8',
+                        border: 0,
+                        padding: '5px',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                    </button>
+                  </div>
+                </div>
+
+                {mode === 'signup' && (
+                  <p style={{ ...styles.muted, fontSize: '12px' }}>
+                    By creating an account, you confirm that you are 18 or
+                    older and agree to use TimeMate respectfully.
+                  </p>
+                )}
+
                 <button
-                  className="tm-heart-btn"
-                  onClick={() => alert('Favorites feature will be connected later.')}
+                  type="submit"
+                  disabled={busy}
+                  style={{
+                    ...styles.button,
+                    width: '100%',
+                    marginTop: '23px',
+                    padding: '15px'
+                  }}
                 >
-                  <Heart size={18} />
+                  {busy ? (
+                    <Loader2 size={18} className="tm-spin" />
+                  ) : (
+                    <>
+                      {mode === 'login' ? 'Sign In' : 'Create Account'}
+                      <ArrowRight size={18} />
+                    </>
+                  )}
+                </button>
+              </form>
+
+              <div
+                style={{
+                  textAlign: 'center',
+                  marginTop: '22px',
+                  color: '#94a3b8'
+                }}
+              >
+                {mode === 'login'
+                  ? "Don't have an account?"
+                  : 'Already have an account?'}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode(mode === 'login' ? 'signup' : 'login');
+                    setError('');
+                    setMessage('');
+                  }}
+                  style={{
+                    border: 0,
+                    background: 'transparent',
+                    color: '#c4b5fd',
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                    marginLeft: '6px'
+                  }}
+                >
+                  {mode === 'login' ? 'Sign Up' : 'Sign In'}
                 </button>
               </div>
 
-              <div className="tm-person-info">
-                <div className="tm-name-line">
-                  <h3>{person.name}, {person.age}</h3>
-                  <span className="tm-rating">
-                    <Star size={14} fill="#f5b942" color="#f5b942" />
-                    {person.rating}
+              <p
+                style={{
+                  ...styles.muted,
+                  textAlign: 'center',
+                  fontSize: '12px',
+                  marginTop: '22px'
+                }}
+              >
+                <ShieldCheck
+                  size={14}
+                  style={{ verticalAlign: 'middle', marginRight: '5px' }}
+                />
+                Your account is protected by Supabase authentication.
+              </p>
+            </section>
+          </main>
+        ) : (
+          <main style={{ padding: '40px 0' }}>
+            <section style={styles.card}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '15px',
+                  flexWrap: 'wrap'
+                }}
+              >
+                <div style={styles.logo}>
+                  <User size={25} />
+                </div>
+                <div>
+                  <h1 style={{ margin: 0, fontSize: '27px' }}>
+                    Welcome to TimeMate
+                  </h1>
+                  <p style={{ ...styles.muted, margin: '5px 0 0' }}>
+                    Your account is signed in.
+                  </p>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  marginTop: '25px',
+                  padding: '18px',
+                  borderRadius: '14px',
+                  background: '#0b1424',
+                  border: '1px solid #263650'
+                }}
+              >
+                <p style={{ color: '#94a3b8', margin: '0 0 7px' }}>
+                  Signed in as
+                </p>
+                <strong style={{ fontSize: '17px', overflowWrap: 'anywhere' }}>
+                  {user.email}
+                </strong>
+                <p style={{ ...styles.muted, fontSize: '13px' }}>
+                  User ID: {user.id}
+                </p>
+              </div>
+
+              <h2 style={{ marginTop: '28px' }}>Your TimeMate Dashboard</h2>
+              <p style={styles.muted}>
+                Your account is connected. The next step is to add real
+                companion profiles, booking and chat features.
+              </p>
+
+              <div className="tm-features">
+                <div className="tm-feature">
+                  <Users color="#a78bfa" size={25} />
+                  <h3>Explore People</h3>
+                  <p style={styles.muted}>Discover approved companion profiles.</p>
+                  <span style={{ color: '#a78bfa', fontSize: '13px' }}>
+                    Coming in next step
                   </span>
                 </div>
 
-                <div className="tm-location">
-                  <MapPin size={14} /> {person.city}
+                <div className="tm-feature">
+                  <CalendarDays color="#a78bfa" size={25} />
+                  <h3>My Bookings</h3>
+                  <p style={styles.muted}>Manage your time bookings.</p>
+                  <span style={{ color: '#a78bfa', fontSize: '13px' }}>
+                    Coming in next step
+                  </span>
                 </div>
 
-                <span className="tm-category">{person.category}</span>
+                <div className="tm-feature">
+                  <MessageCircle color="#a78bfa" size={25} />
+                  <h3>Messages</h3>
+                  <p style={styles.muted}>Chat with other members.</p>
+                  <span style={{ color: '#a78bfa', fontSize: '13px' }}>
+                    Coming in next step
+                  </span>
+                </div>
 
-                <div className="tm-card-footer">
-                  <div>
-                    <strong>₹{person.price}</strong>
-                    <span> / hour</span>
-                  </div>
-                  <button
-                    className="tm-book-btn"
-                    onClick={() => alert('Booking system will be developed in the next steps.')}
-                  >
-                    Book <ArrowRight size={15} />
-                  </button>
+                <div className="tm-feature">
+                  <MapPin color="#a78bfa" size={25} />
+                  <h3>My Profile</h3>
+                  <p style={styles.muted}>Your account and personal details.</p>
+                  <span style={{ color: '#a78bfa', fontSize: '13px' }}>
+                    Coming in next step
+                  </span>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
 
-        {filtered.length === 0 && (
-          <div className="tm-empty">
-            No matching companions found. Try another search.
-          </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={busy}
+                style={{ ...styles.button, marginTop: '25px' }}
+              >
+                <LogOut size={18} />
+                Sign Out
+              </button>
+            </section>
+          </main>
         )}
-      </section>
-      <section className="tm-activities" id="how">
-        <div className="tm-small-label">MAKE TIME COUNT</div>
-        <h2>Whatever your plans, find your people.</h2>
 
-        <div className="tm-activity-grid">
-          <div className="tm-activity">
-            <span>☕</span>
-            <h3>Coffee & Conversations</h3>
-            <p>Meet, talk and enjoy good company.</p>
-          </div>
-          <div className="tm-activity">
-            <span>🎮</span>
-            <h3>Gaming</h3>
-            <p>Play games and have fun together.</p>
-          </div>
-          <div className="tm-activity">
-            <span>🌆</span>
-            <h3>Explore the City</h3>
-            <p>Explore public places and new experiences.</p>
-          </div>
-          <div className="tm-activity">
-            <span>🎬</span>
-            <h3>Movies & Events</h3>
-            <p>Find company for movies and events.</p>
-          </div>
-          <div className="tm-activity">
-            <span>💬</span>
-            <h3>Online Chat</h3>
-            <p>Connect and talk from anywhere.</p>
-          </div>
-          <div className="tm-activity">
-            <span>📚</span>
-            <h3>Learn Together</h3>
-            <p>Share hobbies, skills and interests.</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="tm-safety" id="safety">
-        <div className="tm-safety-icon">
-          <ShieldCheck size={34} />
-        </div>
-        <div>
-          <h2>Connection with safety in mind.</h2>
-          <p>
-            TimeMate is designed for adults aged 18 and above.
-            Respect, consent, privacy and safety are essential.
-            Bookings are for non-sexual activities and companionship.
-          </p>
-        </div>
-      </section>
-
-      <section className="tm-join">
-        <div>
-          <div className="tm-small-label">YOUR TIME HAS VALUE</div>
-          <h2>Share your interests.<br />Earn on your time.</h2>
-          <p>Create a companion profile and set your own availability.</p>
-        </div>
-        <button
-          className="tm-primary-btn"
-          onClick={() => alert('Companion registration will be added later.')}
+        <footer
+          style={{
+            borderTop: '1px solid #243047',
+            padding: '22px 0',
+            textAlign: 'center',
+            color: '#64748b',
+            fontSize: '13px'
+          }}
         >
-          Become a Companion <ArrowRight size={18} />
-        </button>
-      </section>
-
-      <footer className="tm-footer">
-        <div className="tm-logo">
-          <span className="tm-logo-icon">T</span>
-          <span>TimeMate</span>
-        </div>
-        <p>Real connections. Shared experiences. Your time.</p>
-        <div className="tm-footer-links">
-          <span>18+ Platform</span>
-          <span>Privacy</span>
-          <span>Safety</span>
-          <span>Terms</span>
-        </div>
-        <small>© 2026 TimeMate. All rights reserved.</small>
-      </footer>
+          © {new Date().getFullYear()} TimeMate. All rights reserved.
+          <div style={{ marginTop: '6px' }}>
+            18+ only · Respect · Privacy · Safety
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }
-
-export default App;
