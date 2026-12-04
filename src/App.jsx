@@ -4,7 +4,7 @@ import {
   Clock, ShieldCheck, Users, CalendarDays, MessageCircle,
   LogOut, User, MapPin, Mail, Lock, Eye, EyeOff,
   ArrowRight, Loader2, Search, UserPlus, CheckCircle,
-  Briefcase, RefreshCw
+  Briefcase, RefreshCw, Shield, UserCog, ClipboardList, Check, X, Database
 } from 'lucide-react';
 import { supabase } from './lib/supabase';
 
@@ -53,8 +53,9 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .tm-stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0}
 .tm-stat{padding:17px;border-radius:16px;background:rgba(19,9,17,.55);border:1px solid rgba(255,184,205,.17)}
 .tm-stat strong{display:block;font-size:23px;font-weight:950;color:#ffb2c9}
+.tm-admin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.tm-admin-box{padding:17px;border:1px solid rgba(255,184,205,.22);border-radius:16px;background:linear-gradient(145deg,rgba(100,38,70,.62),rgba(28,13,25,.8))}.tm-admin-box strong{display:block;font-size:26px;color:#ffc0d2;font-weight:950;margin-top:7px}.tm-admin-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:15px;border:1px solid rgba(255,184,205,.16);border-radius:14px;background:rgba(16,8,14,.45);margin-top:10px}.tm-admin-actions{display:flex;gap:8px;flex-wrap:wrap}.tm-btn.small{padding:8px 12px;font-size:13px}.tm-table-wrap{overflow-x:auto}.tm-admin-table{width:100%;border-collapse:collapse;min-width:620px}.tm-admin-table th,.tm-admin-table td{text-align:left;padding:12px;border-bottom:1px solid rgba(255,184,205,.14);font-size:13px}.tm-admin-table th{color:#ffc0d2;font-weight:900}
 @keyframes tmspin{to{transform:rotate(360deg)}}
-@media(max-width:700px){.tm-list,.tm-grid{grid-template-columns:1fr}.tm-page{padding:12px}.tm-card{padding:17px;border-radius:19px}.tm-features{grid-template-columns:1fr 1fr}.tm-stat-row{grid-template-columns:1fr}.tm-brand{font-size:23px}}
+@media(max-width:700px){.tm-list,.tm-grid{grid-template-columns:1fr}.tm-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tm-page{padding:12px}.tm-card{padding:17px;border-radius:19px}.tm-features{grid-template-columns:1fr 1fr}.tm-stat-row{grid-template-columns:1fr}.tm-brand{font-size:23px}}
 @media(max-width:420px){.tm-features{grid-template-columns:1fr}.tm-tab{flex:1 1 100%;justify-content:center}}
 `;
 
@@ -82,6 +83,11 @@ export default function App() {
   const [companions, setCompanions] = useState([]);
   const [myApplication, setMyApplication] = useState(null);
   const [loadingData, setLoadingData] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminLoading, setAdminLoading] = useState(false);
+  const [adminUsers, setAdminUsers] = useState([]);
+  const [adminApplications, setAdminApplications] = useState([]);
+  const [adminBookings, setAdminBookings] = useState([]);
   const [search, setSearch] = useState('');
   const [profileData, setProfileData] = useState(null);
   const [profileForm, setProfileForm] = useState({
@@ -121,12 +127,64 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (session?.user) loadDashboardData();
-    else {
+    if (session?.user) {
+      loadDashboardData();
+      checkAdminAccess();
+    } else {
       setCompanions([]);
       setMyApplication(null);
+      setIsAdmin(false);
+      setAdminUsers([]);
+      setAdminApplications([]);
+      setAdminBookings([]);
     }
   }, [session?.user?.id]);
+
+  async function checkAdminAccess() {
+    if (!session?.user?.id) return;
+    const { data, error: adminError } = await supabase.rpc('timemate_is_admin');
+    if (adminError) {
+      console.error('Admin access check:', adminError.message);
+      setIsAdmin(false);
+      return;
+    }
+    setIsAdmin(data === true);
+  }
+
+  async function loadAdminData() {
+    if (!isAdmin) return;
+    setAdminLoading(true);
+    setError('');
+    const [usersResult, applicationsResult, bookingsResult] = await Promise.all([
+      supabase.from('profiles').select('id,full_name,city,created_at').order('created_at', { ascending: false }).limit(200),
+      supabase.from('companion_profiles').select('*').limit(200),
+      supabase.from('bookings').select('*').limit(200)
+    ]);
+    const failures = [usersResult, applicationsResult, bookingsResult].filter(x => x.error);
+    if (failures.length) setError('Admin data could not fully load: ' + failures.map(x => x.error.message).join(' | '));
+    setAdminUsers(usersResult.data || []);
+    setAdminApplications(applicationsResult.data || []);
+    setAdminBookings(bookingsResult.data || []);
+    setAdminLoading(false);
+  }
+
+  async function updateApplicationStatus(userId, status) {
+    if (!isAdmin) return;
+    setBusy(true);
+    setError('');
+    setMessage('');
+    const { error: updateError } = await supabase
+      .from('companion_profiles')
+      .update({ status })
+      .eq('user_id', userId);
+    if (updateError) setError(updateError.message);
+    else {
+      setMessage(`Application ${status}.`);
+      await loadAdminData();
+      await loadDashboardData();
+    }
+    setBusy(false);
+  }
 
   async function loadDashboardData() {
     setLoadingData(true);
@@ -479,6 +537,7 @@ export default function App() {
                 <button className={`tm-tab ${tab === 'apply' ? 'active' : ''}`} onClick={() => setTab('apply')}><UserPlus size={16} style={{ verticalAlign: 'middle' }} /> Become Companion</button>
                 <button className={`tm-tab ${tab === 'application' ? 'active' : ''}`} onClick={() => setTab('application')}><Briefcase size={16} style={{ verticalAlign: 'middle' }} /> My Application</button>
                 <button className={`tm-tab ${tab === 'profile' ? 'active' : ''}`} onClick={() => setTab('profile')}><User size={16} style={{ verticalAlign: 'middle' }} /> My Profile</button>
+                {isAdmin && <button className={`tm-tab ${tab === 'admin' ? 'active' : ''}`} onClick={() => { setTab('admin'); loadAdminData(); }}><Shield size={16} style={{ verticalAlign: 'middle' }} /> Admin Dashboard</button>}
               </div>
 
               {tab === 'explore' && (
@@ -488,7 +547,32 @@ export default function App() {
                   <div className="tm-stat"><span className="tm-muted">Profile</span><strong style={{fontSize:17}}>{profileData?.full_name ? 'Ready' : 'Complete it'}</strong></div>
                 </div>
               )}
-              {loadingData ? (
+              {tab === 'admin' && isAdmin ? (
+                <section>
+                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}>
+                    <div><h2 className="tm-section-title"><Shield size={25} style={{verticalAlign:'middle'}}/> Admin Control Center</h2><p className="tm-muted">Private administration area. Only approved admin accounts can access this panel.</p></div>
+                    <button className="tm-btn secondary" onClick={loadAdminData} disabled={adminLoading}><RefreshCw size={16}/> Refresh Data</button>
+                  </div>
+                  {adminLoading ? <div style={{padding:30,textAlign:'center'}}><Loader2 className="tm-spin" size={28}/><p className="tm-muted">Loading admin records...</p></div> : <>
+                    <div className="tm-admin-grid">
+                      <div className="tm-admin-box"><Users size={20}/><div className="tm-muted">Registered Profiles</div><strong>{adminUsers.length}</strong></div>
+                      <div className="tm-admin-box"><UserCog size={20}/><div className="tm-muted">Companion Applications</div><strong>{adminApplications.length}</strong></div>
+                      <div className="tm-admin-box"><ClipboardList size={20}/><div className="tm-muted">Pending Review</div><strong>{adminApplications.filter(a=>a.status==='pending').length}</strong></div>
+                      <div className="tm-admin-box"><CalendarDays size={20}/><div className="tm-muted">Bookings</div><strong>{adminBookings.length}</strong></div>
+                    </div>
+                    <h3><UserCog size={19} style={{verticalAlign:'middle'}}/> Companion Applications</h3>
+                    {adminApplications.length===0 ? <p className="tm-muted">No companion applications found.</p> : adminApplications.map(app=><article className="tm-admin-row" key={app.user_id}>
+                      <div style={{minWidth:220,flex:'1 1 240px'}}><strong>{adminUsers.find(u=>u.id===app.user_id)?.full_name || 'TimeMate member'}</strong><div className="tm-muted">{app.city || 'City not set'} · ₹{app.hourly_rate || 0}/hour</div><div className="tm-muted" style={{fontSize:13}}>{app.bio || 'No bio'} </div><span className={`tm-status ${app.status}`}>{app.status}</span></div>
+                      <div className="tm-admin-actions">{app.status!=='approved' && <button className="tm-btn small" disabled={busy} onClick={()=>updateApplicationStatus(app.user_id,'approved')}><Check size={15}/> Approve</button>}{app.status!=='rejected' && <button className="tm-btn secondary small" disabled={busy} onClick={()=>updateApplicationStatus(app.user_id,'rejected')}><X size={15}/> Reject</button>}</div>
+                    </article>)}
+                    <h3 style={{marginTop:28}}><Users size={19} style={{verticalAlign:'middle'}}/> Registered Users (latest 200)</h3>
+                    <div className="tm-table-wrap"><table className="tm-admin-table"><thead><tr><th>Name</th><th>City</th><th>User ID</th></tr></thead><tbody>{adminUsers.map(u=><tr key={u.id}><td>{u.full_name || 'Not provided'}</td><td>{u.city || '—'}</td><td>{u.id}</td></tr>)}</tbody></table></div>
+                    <h3 style={{marginTop:28}}><CalendarDays size={19} style={{verticalAlign:'middle'}}/> Booking Records (latest 200)</h3>
+                    {adminBookings.length===0 ? <p className="tm-muted">No booking records found.</p> : <div className="tm-table-wrap"><table className="tm-admin-table"><thead><tr><th>Booking ID</th><th>Customer</th><th>Companion</th><th>Status</th><th>Amount</th></tr></thead><tbody>{adminBookings.map((b,i)=><tr key={b.id || i}><td>{String(b.id || '—').slice(0,12)}</td><td>{String(b.customer_id || '—').slice(0,12)}</td><td>{String(b.companion_id || '—').slice(0,12)}</td><td>{b.status || '—'}</td><td>{b.total_amount ?? '—'}</td></tr>)}</tbody></table></div>}
+                    <p className="tm-muted" style={{fontSize:12,marginTop:18}}><Shield size={14} style={{verticalAlign:'middle'}}/> Account suspension/deletion and payment controls are intentionally not enabled here; those require separate audited server-side workflows.</p>
+                  </>}
+                </section>
+              ) : tab === 'admin' ? <div className="tm-error">Admin access is not enabled for this account.</div> : loadingData ? (
                 <div style={{ textAlign: 'center', padding: 35 }}><Loader2 className="tm-spin" size={28} /><p className="tm-muted">Loading your TimeMate data...</p></div>
               ) : (
                 <>
