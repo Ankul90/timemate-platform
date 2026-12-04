@@ -10,38 +10,52 @@ import { supabase } from './lib/supabase';
 
 const css = `
 *{box-sizing:border-box}
-body{margin:0;background:#080d19}
-button,input,textarea{font:inherit}
+:root{color-scheme:dark}
+html,body,#root{min-height:100%;margin:0}
+body{background:#120811;color:#fff}
+button,input,textarea,select{font:inherit}
 button:disabled{opacity:.6;cursor:not-allowed}
-.tm-page{min-height:100vh;background:#080d19;color:#f8fafc;font-family:Inter,system-ui,sans-serif;padding:18px}
-.tm-wrap{max-width:1120px;margin:auto}
-.tm-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0 22px;border-bottom:1px solid #263650}
-.tm-brand{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:900}
-.tm-logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#4f46e5);display:grid;place-items:center}
-.tm-btn{border:0;border-radius:11px;padding:12px 17px;background:#7c3aed;color:white;font-weight:750;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.tm-btn.secondary{background:#172238;border:1px solid #34435d}
-.tm-btn.full{width:100%;margin-top:16px;padding:14px}
-.tm-card{background:#111b2d;border:1px solid #263650;border-radius:19px;padding:22px}
-.tm-muted{color:#94a3b8;line-height:1.65}
-.tm-input{width:100%;padding:13px;border-radius:10px;border:1px solid #34435d;background:#0b1424;color:white;outline:none}
-.tm-input:focus{border-color:#8b5cf6}
-.tm-label{display:block;color:#cbd5e1;font-size:14px;font-weight:700;margin-bottom:7px}
-.tm-field{margin-top:16px}
-.tm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.tm-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:24px}
-.tm-feature{background:#111b2d;border:1px solid #263650;border-radius:15px;padding:17px}
-.tm-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:24px 0}
-.tm-tab{border:1px solid #34435d;background:#111b2d;color:#cbd5e1;border-radius:11px;padding:11px 14px;cursor:pointer;font-weight:700}
-.tm-tab.active{background:#6d28d9;border-color:#8b5cf6;color:white}
-.tm-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:18px}
-.tm-status{display:inline-block;padding:6px 10px;border-radius:20px;background:#3b2d16;color:#fcd34d;font-size:12px;font-weight:800;text-transform:uppercase}
-.tm-status.approved{background:#123b2e;color:#86efac}
-.tm-status.rejected,.tm-status.suspended{background:#451c28;color:#fda4af}
-.tm-error{margin-top:16px;padding:13px;border-radius:11px;background:#451c28;border:1px solid #9f354b;color:#fecdd3}
-.tm-success{margin-top:16px;padding:13px;border-radius:11px;background:#12352d;border:1px solid #23765c;color:#bbf7d0}
+.tm-page{min-height:100vh;color:#fff;font-family:Inter,system-ui,sans-serif;padding:18px;background:radial-gradient(ellipse at 12% 0%,rgba(180,54,103,.38),transparent 42%),radial-gradient(ellipse at 90% 18%,rgba(110,30,77,.42),transparent 38%),linear-gradient(135deg,#10090f 0%,#351426 48%,#160b16 100%)}
+.tm-wrap{max-width:1160px;margin:auto}
+.tm-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 0 22px;border-bottom:1px solid rgba(255,190,210,.2)}
+.tm-brand{display:flex;align-items:center;gap:11px;font-size:26px;font-weight:950;letter-spacing:-.7px;text-shadow:0 3px 20px rgba(255,100,160,.2)}
+.tm-logo{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,#ffb15e,#e94d83 58%,#a72d72);display:grid;place-items:center;box-shadow:0 8px 24px rgba(226,65,123,.28)}
+.tm-btn{border:1px solid rgba(255,193,207,.22);border-radius:13px;padding:12px 18px;background:linear-gradient(135deg,#f06b91,#c23b79 60%,#96366f);color:white;font-weight:850;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 22px rgba(190,47,105,.2);transition:transform .18s,filter .18s}
+.tm-btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.tm-btn.secondary{background:rgba(37,18,33,.82);border:1px solid rgba(255,184,205,.25);box-shadow:none}
+.tm-btn.full{width:100%;margin-top:18px;padding:15px}
+.tm-card{background:linear-gradient(145deg,rgba(77,35,58,.76),rgba(35,18,34,.9));border:1px solid rgba(255,184,205,.22);border-radius:23px;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.25);backdrop-filter:blur(16px)}
+.tm-muted{color:#d4b5c5;line-height:1.7}
+.tm-input{width:100%;padding:14px 15px;border-radius:11px;border:1px solid rgba(255,190,210,.22);background:rgba(10,7,13,.88);color:#fff;outline:none;transition:border-color .2s,box-shadow .2s}
+.tm-input:focus{border-color:#f078a2;box-shadow:0 0 0 3px rgba(240,102,151,.13)}
+.tm-input::placeholder{color:#9d8492}
+.tm-label{display:block;color:#ffe4ed;font-size:13px;font-weight:850;margin-bottom:8px}
+.tm-field{margin-top:17px}
+.tm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.tm-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:25px}
+.tm-feature{background:rgba(72,32,55,.65);border:1px solid rgba(255,184,205,.17);border-radius:17px;padding:18px}
+.tm-feature h3,.tm-card h2,.tm-card h3{font-weight:950;letter-spacing:-.25px}
+.tm-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0}
+.tm-tab{border:1px solid rgba(255,190,210,.2);background:rgba(29,14,26,.75);color:#f3d8e3;border-radius:13px;padding:12px 16px;cursor:pointer;font-weight:850;transition:.2s}
+.tm-tab.active{background:linear-gradient(135deg,#f0789a,#c23b79);border-color:#f59bb5;color:#fff;box-shadow:0 8px 20px rgba(194,59,121,.22)}
+.tm-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.tm-status{display:inline-block;padding:7px 11px;border-radius:20px;background:#593b24;color:#ffd28b;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.4px}
+.tm-status.approved{background:#1c513d;color:#a7f3c5}
+.tm-status.rejected,.tm-status.suspended{background:#5b2336;color:#ffc0cf}
+.tm-error{margin-top:16px;padding:14px;border-radius:12px;background:#571d31;border:1px solid #b84a6a;color:#ffd2df}
+.tm-success{margin-top:16px;padding:14px;border-radius:12px;background:#174533;border:1px solid #398763;color:#c2f6dc}
 .tm-spin{animation:tmspin 1s linear infinite}
+.tm-profile-head{display:flex;align-items:center;gap:15px;margin-bottom:22px}
+.tm-profile-avatar{width:62px;height:62px;border-radius:20px;background:linear-gradient(135deg,#ffb15e,#e94d83 58%,#a72d72);display:grid;place-items:center;box-shadow:0 9px 26px rgba(226,65,123,.25)}
+.tm-profile-form{max-width:850px}
+.tm-profile-form textarea{resize:vertical;min-height:105px}
+.tm-section-title{font-size:clamp(24px,3vw,32px);font-weight:950;margin:0 0 6px}
+.tm-stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0}
+.tm-stat{padding:17px;border-radius:16px;background:rgba(19,9,17,.55);border:1px solid rgba(255,184,205,.17)}
+.tm-stat strong{display:block;font-size:23px;font-weight:950;color:#ffb2c9}
 @keyframes tmspin{to{transform:rotate(360deg)}}
-@media(max-width:700px){.tm-list,.tm-grid{grid-template-columns:1fr}.tm-page{padding:13px}.tm-card{padding:18px}.tm-features{grid-template-columns:1fr}}
+@media(max-width:700px){.tm-list,.tm-grid{grid-template-columns:1fr}.tm-page{padding:12px}.tm-card{padding:17px;border-radius:19px}.tm-features{grid-template-columns:1fr 1fr}.tm-stat-row{grid-template-columns:1fr}.tm-brand{font-size:23px}}
+@media(max-width:420px){.tm-features{grid-template-columns:1fr}.tm-tab{flex:1 1 100%;justify-content:center}}
 `;
 
 function ageFromDate(value) {
@@ -69,6 +83,11 @@ export default function App() {
   const [myApplication, setMyApplication] = useState(null);
   const [loadingData, setLoadingData] = useState(false);
   const [search, setSearch] = useState('');
+  const [profileData, setProfileData] = useState(null);
+  const [profileForm, setProfileForm] = useState({
+    full_name: '', date_of_birth: '', gender: '', city: '',
+    bio: '', interests: '', looking_for: ''
+  });
 
   const [authForm, setAuthForm] = useState({
     full_name: '', email: '', password: '', date_of_birth: '', city: ''
@@ -119,7 +138,7 @@ export default function App() {
       return;
     }
 
-    const [publicResult, ownResult] = await Promise.all([
+    const [publicResult, ownResult, profileResult] = await Promise.all([
       supabase
         .from('companion_profiles')
         .select('user_id,bio,city,hourly_rate,activities,status,is_available')
@@ -129,6 +148,11 @@ export default function App() {
         .from('companion_profiles')
         .select('user_id,bio,city,hourly_rate,activities,status,is_available')
         .eq('user_id', userId)
+        .maybeSingle(),
+      supabase
+        .from('profiles')
+        .select('id,full_name,date_of_birth,city,gender,bio,interests,looking_for')
+        .eq('id', userId)
         .maybeSingle()
     ]);
 
@@ -148,6 +172,22 @@ export default function App() {
             : ''
         });
       }
+    }
+
+    if (profileResult.error) {
+      setError(profileResult.error.message);
+    } else if (profileResult.data) {
+      const row = profileResult.data;
+      setProfileData(row);
+      setProfileForm({
+        full_name: row.full_name || '',
+        date_of_birth: row.date_of_birth || '',
+        gender: row.gender || '',
+        city: row.city || '',
+        bio: row.bio || '',
+        interests: Array.isArray(row.interests) ? row.interests.join(', ') : '',
+        looking_for: row.looking_for || ''
+      });
     }
 
     setLoadingData(false);
@@ -226,6 +266,41 @@ export default function App() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault();
+    setError('');
+    setMessage('');
+    if (!profileForm.full_name.trim() || !profileForm.date_of_birth || !profileForm.city.trim()) {
+      setError('Please complete Display Name, Date of Birth and Location.');
+      return;
+    }
+    if (ageFromDate(profileForm.date_of_birth) < 18) {
+      setError('TimeMate profile is available only for adults aged 18 or above.');
+      return;
+    }
+    setBusy(true);
+    const interests = profileForm.interests.split(',').map(x => x.trim()).filter(Boolean);
+    const { error: updateError } = await supabase
+      .from('profiles')
+      .update({
+        full_name: profileForm.full_name.trim(),
+        date_of_birth: profileForm.date_of_birth,
+        city: profileForm.city.trim(),
+        gender: profileForm.gender || null,
+        bio: profileForm.bio.trim(),
+        interests,
+        looking_for: profileForm.looking_for.trim()
+      })
+      .eq('id', session.user.id);
+    if (updateError) {
+      setError(updateError.message);
+    } else {
+      setMessage('Your profile has been saved successfully.');
+      await loadDashboardData();
+    }
+    setBusy(false);
   }
 
   async function submitApplication(event) {
@@ -403,8 +478,16 @@ export default function App() {
                 <button className={`tm-tab ${tab === 'explore' ? 'active' : ''}`} onClick={() => setTab('explore')}><Search size={16} style={{ verticalAlign: 'middle' }} /> Explore People</button>
                 <button className={`tm-tab ${tab === 'apply' ? 'active' : ''}`} onClick={() => setTab('apply')}><UserPlus size={16} style={{ verticalAlign: 'middle' }} /> Become Companion</button>
                 <button className={`tm-tab ${tab === 'application' ? 'active' : ''}`} onClick={() => setTab('application')}><Briefcase size={16} style={{ verticalAlign: 'middle' }} /> My Application</button>
+                <button className={`tm-tab ${tab === 'profile' ? 'active' : ''}`} onClick={() => setTab('profile')}><User size={16} style={{ verticalAlign: 'middle' }} /> My Profile</button>
               </div>
 
+              {tab === 'explore' && (
+                <div className="tm-stat-row">
+                  <div className="tm-stat"><span className="tm-muted">Approved Companions</span><strong>{companions.length}</strong></div>
+                  <div className="tm-stat"><span className="tm-muted">Your Application</span><strong style={{fontSize:17}}>{myApplication?.status || 'Not applied'}</strong></div>
+                  <div className="tm-stat"><span className="tm-muted">Profile</span><strong style={{fontSize:17}}>{profileData?.full_name ? 'Ready' : 'Complete it'}</strong></div>
+                </div>
+              )}
               {loadingData ? (
                 <div style={{ textAlign: 'center', padding: 35 }}><Loader2 className="tm-spin" size={28} /><p className="tm-muted">Loading your TimeMate data...</p></div>
               ) : (
@@ -482,6 +565,59 @@ export default function App() {
                           </button>
                         </form>
                       )}
+                    </section>
+                  )}
+
+                  {tab === 'profile' && (
+                    <section className="tm-profile-form">
+                      <div className="tm-profile-head">
+                        <div className="tm-profile-avatar"><User size={30} color="white" /></div>
+                        <div>
+                          <h2 className="tm-section-title">Your Profile</h2>
+                          <p className="tm-muted" style={{margin:0}}>Tell others about yourself. Keep your information respectful and accurate.</p>
+                        </div>
+                      </div>
+                      <form onSubmit={saveProfile}>
+                        <div className="tm-grid">
+                          <div className="tm-field">
+                            <label className="tm-label">Display Name *</label>
+                            <input className="tm-input" value={profileForm.full_name} onChange={e => setProfileForm({...profileForm,full_name:e.target.value})} placeholder="How should others call you?" required />
+                          </div>
+                          <div className="tm-field">
+                            <label className="tm-label">Date of Birth *</label>
+                            <input className="tm-input" type="date" value={profileForm.date_of_birth} max={new Date().toISOString().slice(0,10)} onChange={e => setProfileForm({...profileForm,date_of_birth:e.target.value})} required />
+                            <p className="tm-muted" style={{fontSize:12,margin:'5px 0 0'}}>Age: {profileForm.date_of_birth ? ageFromDate(profileForm.date_of_birth) + ' years' : 'Not set'}</p>
+                          </div>
+                          <div className="tm-field">
+                            <label className="tm-label">Gender</label>
+                            <select className="tm-input" value={profileForm.gender} onChange={e => setProfileForm({...profileForm,gender:e.target.value})}>
+                              <option value="">Prefer not to say</option>
+                              <option value="Male">Male</option>
+                              <option value="Female">Female</option>
+                              <option value="Other">Other</option>
+                            </select>
+                          </div>
+                          <div className="tm-field">
+                            <label className="tm-label">Location *</label>
+                            <input className="tm-input" value={profileForm.city} onChange={e => setProfileForm({...profileForm,city:e.target.value})} placeholder="City, Country" required />
+                          </div>
+                        </div>
+                        <div className="tm-field">
+                          <label className="tm-label">Bio</label>
+                          <textarea className="tm-input" rows="4" maxLength="800" value={profileForm.bio} onChange={e => setProfileForm({...profileForm,bio:e.target.value})} placeholder="Tell us about yourself..." />
+                        </div>
+                        <div className="tm-field">
+                          <label className="tm-label">Interests</label>
+                          <textarea className="tm-input" rows="3" maxLength="500" value={profileForm.interests} onChange={e => setProfileForm({...profileForm,interests:e.target.value})} placeholder="Movies, music, hobbies... (separate with commas)" />
+                        </div>
+                        <div className="tm-field">
+                          <label className="tm-label">Looking For</label>
+                          <input className="tm-input" maxLength="250" value={profileForm.looking_for} onChange={e => setProfileForm({...profileForm,looking_for:e.target.value})} placeholder="What are you looking for on TimeMate?" />
+                        </div>
+                        <button className="tm-btn full" type="submit" disabled={busy}>
+                          {busy ? <Loader2 className="tm-spin" size={18} /> : <><CheckCircle size={18} /> Save Profile</>}
+                        </button>
+                      </form>
                     </section>
                   )}
 
