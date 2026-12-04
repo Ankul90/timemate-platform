@@ -7,57 +7,9 @@ import {
   Briefcase, RefreshCw, Shield, UserCog, ClipboardList, Check, X, Database
 } from 'lucide-react';
 import { supabase } from './lib/supabase';
+import './style.css';
 
-const css = `
-*{box-sizing:border-box}
-:root{color-scheme:dark}
-html,body,#root{min-height:100%;margin:0}
-body{background:#120811;color:#fff}
-button,input,textarea,select{font:inherit}
-button:disabled{opacity:.6;cursor:not-allowed}
-.tm-page{min-height:100vh;color:#fff;font-family:Inter,system-ui,sans-serif;padding:18px;background:radial-gradient(ellipse at 12% 0%,rgba(180,54,103,.38),transparent 42%),radial-gradient(ellipse at 90% 18%,rgba(110,30,77,.42),transparent 38%),linear-gradient(135deg,#10090f 0%,#351426 48%,#160b16 100%)}
-.tm-wrap{max-width:1160px;margin:auto}
-.tm-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 0 22px;border-bottom:1px solid rgba(255,190,210,.2)}
-.tm-brand{display:flex;align-items:center;gap:11px;font-size:26px;font-weight:950;letter-spacing:-.7px;text-shadow:0 3px 20px rgba(255,100,160,.2)}
-.tm-logo{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,#ffb15e,#e94d83 58%,#a72d72);display:grid;place-items:center;box-shadow:0 8px 24px rgba(226,65,123,.28)}
-.tm-btn{border:1px solid rgba(255,193,207,.22);border-radius:13px;padding:12px 18px;background:linear-gradient(135deg,#f06b91,#c23b79 60%,#96366f);color:white;font-weight:850;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 22px rgba(190,47,105,.2);transition:transform .18s,filter .18s}
-.tm-btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
-.tm-btn.secondary{background:rgba(37,18,33,.82);border:1px solid rgba(255,184,205,.25);box-shadow:none}
-.tm-btn.full{width:100%;margin-top:18px;padding:15px}
-.tm-card{background:linear-gradient(145deg,rgba(77,35,58,.76),rgba(35,18,34,.9));border:1px solid rgba(255,184,205,.22);border-radius:23px;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.25);backdrop-filter:blur(16px)}
-.tm-muted{color:#d4b5c5;line-height:1.7}
-.tm-input{width:100%;padding:14px 15px;border-radius:11px;border:1px solid rgba(255,190,210,.22);background:rgba(10,7,13,.88);color:#fff;outline:none;transition:border-color .2s,box-shadow .2s}
-.tm-input:focus{border-color:#f078a2;box-shadow:0 0 0 3px rgba(240,102,151,.13)}
-.tm-input::placeholder{color:#9d8492}
-.tm-label{display:block;color:#ffe4ed;font-size:13px;font-weight:850;margin-bottom:8px}
-.tm-field{margin-top:17px}
-.tm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
-.tm-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:25px}
-.tm-feature{background:rgba(72,32,55,.65);border:1px solid rgba(255,184,205,.17);border-radius:17px;padding:18px}
-.tm-feature h3,.tm-card h2,.tm-card h3{font-weight:950;letter-spacing:-.25px}
-.tm-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0}
-.tm-tab{border:1px solid rgba(255,190,210,.2);background:rgba(29,14,26,.75);color:#f3d8e3;border-radius:13px;padding:12px 16px;cursor:pointer;font-weight:850;transition:.2s}
-.tm-tab.active{background:linear-gradient(135deg,#f0789a,#c23b79);border-color:#f59bb5;color:#fff;box-shadow:0 8px 20px rgba(194,59,121,.22)}
-.tm-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
-.tm-status{display:inline-block;padding:7px 11px;border-radius:20px;background:#593b24;color:#ffd28b;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.4px}
-.tm-status.approved{background:#1c513d;color:#a7f3c5}
-.tm-status.rejected,.tm-status.suspended{background:#5b2336;color:#ffc0cf}
-.tm-error{margin-top:16px;padding:14px;border-radius:12px;background:#571d31;border:1px solid #b84a6a;color:#ffd2df}
-.tm-success{margin-top:16px;padding:14px;border-radius:12px;background:#174533;border:1px solid #398763;color:#c2f6dc}
-.tm-spin{animation:tmspin 1s linear infinite}
-.tm-profile-head{display:flex;align-items:center;gap:15px;margin-bottom:22px}
-.tm-profile-avatar{width:62px;height:62px;border-radius:20px;background:linear-gradient(135deg,#ffb15e,#e94d83 58%,#a72d72);display:grid;place-items:center;box-shadow:0 9px 26px rgba(226,65,123,.25)}
-.tm-profile-form{max-width:850px}
-.tm-profile-form textarea{resize:vertical;min-height:105px}
-.tm-section-title{font-size:clamp(24px,3vw,32px);font-weight:950;margin:0 0 6px}
-.tm-stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0}
-.tm-stat{padding:17px;border-radius:16px;background:rgba(19,9,17,.55);border:1px solid rgba(255,184,205,.17)}
-.tm-stat strong{display:block;font-size:23px;font-weight:950;color:#ffb2c9}
-.tm-admin-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.tm-admin-box{padding:17px;border:1px solid rgba(255,184,205,.22);border-radius:16px;background:linear-gradient(145deg,rgba(100,38,70,.62),rgba(28,13,25,.8))}.tm-admin-box strong{display:block;font-size:26px;color:#ffc0d2;font-weight:950;margin-top:7px}.tm-admin-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:15px;border:1px solid rgba(255,184,205,.16);border-radius:14px;background:rgba(16,8,14,.45);margin-top:10px}.tm-admin-actions{display:flex;gap:8px;flex-wrap:wrap}.tm-btn.small{padding:8px 12px;font-size:13px}.tm-table-wrap{overflow-x:auto}.tm-admin-table{width:100%;border-collapse:collapse;min-width:620px}.tm-admin-table th,.tm-admin-table td{text-align:left;padding:12px;border-bottom:1px solid rgba(255,184,205,.14);font-size:13px}.tm-admin-table th{color:#ffc0d2;font-weight:900}
-@keyframes tmspin{to{transform:rotate(360deg)}}
-@media(max-width:700px){.tm-list,.tm-grid{grid-template-columns:1fr}.tm-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tm-page{padding:12px}.tm-card{padding:17px;border-radius:19px}.tm-features{grid-template-columns:1fr 1fr}.tm-stat-row{grid-template-columns:1fr}.tm-brand{font-size:23px}}
-@media(max-width:420px){.tm-features{grid-template-columns:1fr}.tm-tab{flex:1 1 100%;justify-content:center}}
-`;
+
 
 function ageFromDate(value) {
   if (!value) return 0;
@@ -431,14 +383,12 @@ export default function App() {
     return (
       <div className="tm-page" style={{ display: 'grid', placeItems: 'center' }}>
         <Loader2 className="tm-spin" size={36} />
-        <style>{css}</style>
       </div>
     );
   }
 
   return (
     <div className="tm-page">
-      <style>{css}</style>
       <div className="tm-wrap">
         <header className="tm-header">
           <div className="tm-brand">
