@@ -1,73 +1,335 @@
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState
+} from 'react';
 
-import React, { useEffect, useState } from 'react';
 import {
-  Clock, ShieldCheck, Users, CalendarDays, MessageCircle,
-  LogOut, User, MapPin, Mail, Lock, Eye, EyeOff,
-  ArrowRight, Loader2, Search, UserPlus, CheckCircle,
-  Briefcase, RefreshCw, Shield, UserCog, ClipboardList, Check, X, Database
+  Activity,
+  Bell,
+  CalendarDays,
+  Check,
+  CheckCheck,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Compass,
+  Heart,
+  Home,
+  Image as ImageIcon,
+  LogIn,
+  LogOut,
+  MapPin,
+  Menu,
+  MessageCircle,
+  MoreHorizontal,
+  Search,
+  Send,
+  Settings,
+  ShieldCheck,
+  Star,
+  User,
+  UserPlus,
+  Users,
+  Wallet,
+  X
 } from 'lucide-react';
+
 import { supabase } from './lib/supabase';
 import './style.css';
 
+/* ==========================================
+   TIMEMATE CONFIGURATION
+========================================== */
 
+const APP_NAME = 'TimeMate';
+const MINIMUM_AGE = 18;
 
-function ageFromDate(value) {
-  if (!value) return 0;
-  const birth = new Date(value + 'T00:00:00');
-  const now = new Date();
-  let age = now.getFullYear() - birth.getFullYear();
+const ACTIVITIES = [
+  'Coffee & Conversation',
+  'City Exploration',
+  'Food & Dining',
+  'Shopping',
+  'Movies & Entertainment',
+  'Travel & Sightseeing',
+  'Sports & Fitness',
+  'Events & Social Activities'
+];
+
+const BOOKING_STATUSES = {
+  pending: 'Pending',
+  confirmed: 'Confirmed',
+  rejected: 'Rejected',
+  cancelled: 'Cancelled',
+  completed: 'Completed'
+};
+
+/* ==========================================
+   HELPER FUNCTIONS
+========================================== */
+
+function ageFromDate(dateOfBirth) {
+  if (!dateOfBirth) return 0;
+
+  const birthDate = new Date(`${dateOfBirth}T00:00:00`);
+
+  if (Number.isNaN(birthDate.getTime())) return 0;
+
+  const today = new Date();
+
+  let age = today.getFullYear() - birthDate.getFullYear();
+
+  const monthDifference =
+    today.getMonth() - birthDate.getMonth();
+
   if (
-    now.getMonth() < birth.getMonth() ||
-    (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate())
-  ) age--;
+    monthDifference < 0 ||
+    (monthDifference === 0 &&
+      today.getDate() < birthDate.getDate())
+  ) {
+    age--;
+  }
+
   return age;
 }
 
+function formatDate(value) {
+  if (!value) return 'Not available';
+
+  return new Date(value).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+}
+
+function formatDateTime(value) {
+  if (!value) return 'Not scheduled';
+
+  return new Date(value).toLocaleString('en-IN', {
+    dateStyle: 'medium',
+    timeStyle: 'short'
+  });
+}
+
+function formatCurrency(value) {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0
+  }).format(Number(value || 0));
+}
+
+function getInitials(name) {
+  return String(name || 'TimeMate')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
+}
+
+function getErrorMessage(error) {
+  return error?.message || 'Something went wrong. Please try again.';
+}
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+    String(email || '').trim()
+  );
+}
+
+/* ==========================================
+   REUSABLE COMPONENTS
+========================================== */
+
+function Avatar({ name, image, size = 'normal' }) {
+  return (
+    <div className={`tm-avatar tm-avatar-${size}`}>
+      {image ? (
+        <img src={image} alt={`${name || 'User'} profile`} />
+      ) : (
+        <span>{getInitials(name)}</span>
+      )}
+    </div>
+  );
+}
+
+function StatusBadge({ status }) {
+  const safeStatus = String(status || 'pending').toLowerCase();
+
+  return (
+    <span className={`tm-status tm-status-${safeStatus}`}>
+      {safeStatus.replaceAll('_', ' ')}
+    </span>
+  );
+}
+
+function EmptyState({
+  icon: Icon = Activity,
+  title,
+  description
+}) {
+  return (
+    <div className="tm-empty-state">
+      <div className="tm-empty-icon">
+        <Icon size={28} />
+      </div>
+
+      <h3>{title}</h3>
+      <p>{description}</p>
+    </div>
+  );
+}
+
+function LoadingScreen() {
+  return (
+    <div className="tm-loading-screen">
+      <div className="tm-loading-logo">T</div>
+      <h2>TimeMate</h2>
+      <p>Preparing your experience...</p>
+      <div className="tm-loader" />
+    </div>
+  );
+}
+
+/* ==========================================
+   MAIN APPLICATION
+========================================== */
+
 export default function App() {
   const [session, setSession] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [mode, setMode] = useState('login');
-  const [tab, setTab] = useState('explore');
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
+  const [user, setUser] = useState(null);
+
+  const [profile, setProfile] = useState(null);
+  const [companionProfile, setCompanionProfile] = useState(null);
+
   const [companions, setCompanions] = useState([]);
-  const [myApplication, setMyApplication] = useState(null);
-  const [loadingData, setLoadingData] = useState(false);
+  const [bookings, setBookings] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+  const [conversations, setConversations] = useState([]);
+  const [messages, setMessages] = useState([]);
+
   const [isAdmin, setIsAdmin] = useState(false);
-  const [adminLoading, setAdminLoading] = useState(false);
+
   const [adminUsers, setAdminUsers] = useState([]);
   const [adminApplications, setAdminApplications] = useState([]);
   const [adminBookings, setAdminBookings] = useState([]);
-  const [search, setSearch] = useState('');
-  const [profileData, setProfileData] = useState(null);
-  const [profileForm, setProfileForm] = useState({
-    full_name: '', date_of_birth: '', gender: '', city: '',
-    bio: '', interests: '', looking_for: ''
-  });
+
+  const [activeTab, setActiveTab] = useState('explore');
+
+  const [loading, setLoading] = useState(true);
+  const [dataLoading, setDataLoading] = useState(false);
+
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const [searchText, setSearchText] = useState('');
+
+  const [selectedCompanion, setSelectedCompanion] = useState(null);
+  const [selectedConversation, setSelectedConversation] = useState(null);
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+
+  const [authMode, setAuthMode] = useState('login');
 
   const [authForm, setAuthForm] = useState({
-    full_name: '', email: '', password: '', date_of_birth: '', city: ''
+    fullName: '',
+    email: '',
+    password: '',
+    dateOfBirth: '',
+    city: ''
   });
 
-  const [applyForm, setApplyForm] = useState({
-    bio: '', city: '', hourly_rate: '', activities: ''
+  const [profileForm, setProfileForm] = useState({
+    fullName: '',
+    city: '',
+    dateOfBirth: ''
   });
+
+  const [applicationForm, setApplicationForm] = useState({
+    bio: '',
+    city: '',
+    hourlyRate: '',
+    activities: []
+  });
+
+  const [bookingForm, setBookingForm] = useState({
+    startTime: '',
+    endTime: '',
+    location: '',
+    notes: ''
+  });
+
+  const [messageText, setMessageText] = useState('');
+
+  const unreadNotifications = useMemo(
+    () => notifications.filter((item) => !item.is_read).length,
+    [notifications]
+  );
+
+  const filteredCompanions = useMemo(() => {
+    const search = searchText.trim().toLowerCase();
+
+    if (!search) return companions;
+
+    return companions.filter((item) => {
+      const name =
+        item.profiles?.full_name || item.full_name || '';
+
+      const city =
+        item.city || item.profiles?.city || '';
+
+      const bio = item.bio || '';
+
+      return `${name} ${city} ${bio}`
+        .toLowerCase()
+        .includes(search);
+    });
+  }, [companions, searchText]);
+
+  /* ==========================================
+     AUTHENTICATION SESSION
+  ========================================== */
 
   useEffect(() => {
     let mounted = true;
 
-    supabase.auth.getSession().then(({ data, error: sessionError }) => {
-      if (!mounted) return;
-      if (sessionError) setError(sessionError.message);
-      setSession(data?.session ?? null);
-      setLoading(false);
-    });
+    async function initializeAuth() {
+      try {
+        const {
+          data: { session: currentSession },
+          error: sessionError
+        } = await supabase.auth.getSession();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+        if (sessionError) throw sessionError;
+
+        if (!mounted) return;
+
+        setSession(currentSession);
+        setUser(currentSession?.user || null);
+        setLoading(false);
+      } catch (err) {
+        if (mounted) {
+          setError(getErrorMessage(err));
+          setLoading(false);
+        }
+      }
+    }
+
+    initializeAuth();
+
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange(
       (_event, newSession) => {
+        if (!mounted) return;
+
         setSession(newSession);
+        setUser(newSession?.user || null);
         setLoading(false);
       }
     );
@@ -78,617 +340,2593 @@ export default function App() {
     };
   }, []);
 
+  /* ==========================================
+     LOAD USER DATA AFTER LOGIN
+  ========================================== */
+
   useEffect(() => {
-    if (session?.user) {
-      loadDashboardData();
-      checkAdminAccess();
-    } else {
+    if (!user) {
+      setProfile(null);
+      setCompanionProfile(null);
+      setIsAdmin(false);
       setCompanions([]);
-      setMyApplication(null);
-      setIsAdmin(false);
-      setAdminUsers([]);
-      setAdminApplications([]);
-      setAdminBookings([]);
-    }
-  }, [session?.user?.id]);
-
-  async function checkAdminAccess() {
-    if (!session?.user?.id) return;
-    const { data, error: adminError } = await supabase.rpc('timemate_is_admin');
-    if (adminError) {
-      console.error('Admin access check:', adminError.message);
-      setIsAdmin(false);
-      return;
-    }
-    setIsAdmin(data === true);
-  }
-
-  async function loadAdminData() {
-    if (!isAdmin) return;
-    setAdminLoading(true);
-    setError('');
-    const [usersResult, applicationsResult, bookingsResult] = await Promise.all([
-      supabase.from('profiles').select('id,full_name,city,created_at').order('created_at', { ascending: false }).limit(200),
-      supabase.from('companion_profiles').select('*').limit(200),
-      supabase.from('bookings').select('*').limit(200)
-    ]);
-    const failures = [usersResult, applicationsResult, bookingsResult].filter(x => x.error);
-    if (failures.length) setError('Admin data could not fully load: ' + failures.map(x => x.error.message).join(' | '));
-    setAdminUsers(usersResult.data || []);
-    setAdminApplications(applicationsResult.data || []);
-    setAdminBookings(bookingsResult.data || []);
-    setAdminLoading(false);
-  }
-
-  async function updateApplicationStatus(userId, status) {
-    if (!isAdmin) return;
-    setBusy(true);
-    setError('');
-    setMessage('');
-    const { error: updateError } = await supabase
-      .from('companion_profiles')
-      .update({ status })
-      .eq('user_id', userId);
-    if (updateError) setError(updateError.message);
-    else {
-      setMessage(`Application ${status}.`);
-      await loadAdminData();
-      await loadDashboardData();
-    }
-    setBusy(false);
-  }
-
-  async function loadDashboardData() {
-    setLoadingData(true);
-    setError('');
-
-    const userId = session?.user?.id;
-    if (!userId) {
-      setLoadingData(false);
+      setBookings([]);
+      setNotifications([]);
+      setConversations([]);
+      setMessages([]);
       return;
     }
 
-    const [publicResult, ownResult, profileResult] = await Promise.all([
-      supabase
-        .from('companion_profiles')
-        .select('user_id,bio,city,hourly_rate,activities,status,is_available')
-        .eq('status', 'approved')
-        .order('city', { ascending: true }),
-      supabase
-        .from('companion_profiles')
-        .select('user_id,bio,city,hourly_rate,activities,status,is_available')
-        .eq('user_id', userId)
-        .maybeSingle(),
-      supabase
-        .from('profiles')
-        .select('id,full_name,date_of_birth,city,gender,bio,interests,looking_for')
-        .eq('id', userId)
-        .maybeSingle()
-    ]);
+    loadDashboardData();
+  }, [user?.id]);
 
-    if (publicResult.error) setError(publicResult.error.message);
-    else setCompanions(publicResult.data || []);
+  /* ==========================================
+     LOAD PROFILE
+  ========================================== */
 
-    if (ownResult.error) setError(ownResult.error.message);
-    else {
-      setMyApplication(ownResult.data || null);
-      if (ownResult.data) {
-        setApplyForm({
-          bio: ownResult.data.bio || '',
-          city: ownResult.data.city || '',
-          hourly_rate: String(ownResult.data.hourly_rate ?? ''),
-          activities: Array.isArray(ownResult.data.activities)
-            ? ownResult.data.activities.join(', ')
-            : ''
-        });
-      }
-    }
+  const loadProfile = useCallback(async () => {
+    if (!user?.id) return null;
 
-    if (profileResult.error) {
-      setError(profileResult.error.message);
-    } else if (profileResult.data) {
-      const row = profileResult.data;
-      setProfileData(row);
+    const { data, error: profileError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    setProfile(data || null);
+
+    if (data) {
       setProfileForm({
-        full_name: row.full_name || '',
-        date_of_birth: row.date_of_birth || '',
-        gender: row.gender || '',
-        city: row.city || '',
-        bio: row.bio || '',
-        interests: Array.isArray(row.interests) ? row.interests.join(', ') : '',
-        looking_for: row.looking_for || ''
+        fullName: data.full_name || '',
+        city: data.city || '',
+        dateOfBirth: data.date_of_birth || ''
       });
     }
 
-    setLoadingData(false);
-  }
+    return data;
+  }, [user?.id]);
 
-  function updateAuth(event) {
-    setAuthForm({ ...authForm, [event.target.name]: event.target.value });
+  /* ==========================================
+     ADMIN ACCESS CHECK
+  ========================================== */
+
+  const checkAdminAccess = useCallback(async () => {
+    if (!user?.id) {
+      setIsAdmin(false);
+      return false;
+    }
+
+    const { data, error: adminError } = await supabase.rpc(
+      'timemate_is_admin'
+    );
+
+    if (adminError) {
+      setIsAdmin(false);
+      return false;
+    }
+
+    const allowed = data === true;
+
+    setIsAdmin(allowed);
+
+    return allowed;
+  }, [user?.id]);
+
+  /* ==========================================
+     LOAD APPROVED COMPANIONS
+  ========================================== */
+
+  const loadCompanions = useCallback(async () => {
+    const { data, error: companionError } = await supabase
+      .from('companion_profiles')
+      .select('*')
+      .eq('status', 'approved')
+      .order('created_at', { ascending: false });
+
+    if (companionError) throw companionError;
+
+    const rows = data || [];
+
+    const userIds = rows.map((item) => item.user_id);
+
+    let profileRows = [];
+
+    if (userIds.length) {
+      const { data: profilesData, error: profilesError } =
+        await supabase
+          .from('profiles')
+          .select('id, full_name, city, avatar_url')
+          .in('id', userIds);
+
+      if (profilesError) throw profilesError;
+
+      profileRows = profilesData || [];
+    }
+
+    const profileMap = new Map(
+      profileRows.map((item) => [item.id, item])
+    );
+
+    setCompanions(
+      rows.map((item) => ({
+        ...item,
+        profiles: profileMap.get(item.user_id) || null
+      }))
+    );
+  }, []);
+
+  /* ==========================================
+     LOAD BOOKINGS
+  ========================================== */
+
+  const loadBookings = useCallback(async () => {
+    if (!user?.id) return;
+
+    const { data, error: bookingError } = await supabase
+      .from('bookings')
+      .select('*')
+      .or(
+        `customer_id.eq.${user.id},companion_id.eq.${user.id}`
+      )
+      .order('created_at', { ascending: false });
+
+    if (bookingError) throw bookingError;
+
+    setBookings(data || []);
+  }, [user?.id]);
+
+  /* ==========================================
+     LOAD NOTIFICATIONS
+  ========================================== */
+
+  const loadNotifications = useCallback(async () => {
+    if (!user?.id) return;
+
+    const { data, error: notificationError } = await supabase
+      .from('pds_notifications')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (notificationError) {
+      if (notificationError.code === '42P01') {
+        setNotifications([]);
+        return;
+      }
+
+      throw notificationError;
+    }
+
+    setNotifications(data || []);
+  }, [user?.id]);
+
+  /* ==========================================
+     LOAD MY COMPANION APPLICATION
+  ========================================== */
+
+  const loadMyApplication = useCallback(async () => {
+    if (!user?.id) return null;
+
+    const { data, error: applicationError } = await supabase
+      .from('companion_profiles')
+      .select('*')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (applicationError) throw applicationError;
+
+    setCompanionProfile(data || null);
+
+    if (data) {
+      setApplicationForm({
+        bio: data.bio || '',
+        city: data.city || '',
+        hourlyRate: data.hourly_rate || '',
+        activities: data.activities || []
+      });
+    }
+
+    return data;
+  }, [user?.id]);     
+    /* ==========================================
+     LOAD CONVERSATIONS
+  ========================================== */
+
+  const loadConversations = useCallback(async () => {
+    if (!user?.id) return;
+
+    const { data, error: conversationError } = await supabase
+      .from('conversations')
+      .select('*')
+      .or(`customer_id.eq.${user.id},companion_id.eq.${user.id}`)
+      .order('created_at', { ascending: false });
+
+    if (conversationError) throw conversationError;
+
+    setConversations(data || []);
+  }, [user?.id]);
+
+  /* ==========================================
+     LOAD DASHBOARD DATA
+  ========================================== */
+
+  const loadDashboardData = useCallback(async () => {
+    if (!user?.id) return;
+
+    setDataLoading(true);
     setError('');
-    setMessage('');
-  }
+
+    try {
+      await Promise.all([
+        loadProfile(),
+        loadCompanions(),
+        loadBookings(),
+        loadNotifications(),
+        loadMyApplication(),
+        loadConversations()
+      ]);
+
+      await checkAdminAccess();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setDataLoading(false);
+    }
+  }, [
+    user?.id,
+    loadProfile,
+    loadCompanions,
+    loadBookings,
+    loadNotifications,
+    loadMyApplication,
+    loadConversations,
+    checkAdminAccess
+  ]);
+
+  /* ==========================================
+     LOGIN / SIGNUP
+  ========================================== */
 
   async function handleAuth(event) {
     event.preventDefault();
+
     setError('');
-    setMessage('');
+    setSuccess('');
 
-    if (!authForm.email.trim() || !authForm.password) {
-      setError('Please enter email and password.');
+    const email = authForm.email.trim().toLowerCase();
+    const password = authForm.password;
+
+    if (!isValidEmail(email)) {
+      setError('Please enter a valid email address.');
       return;
     }
 
-    if (authForm.password.length < 6) {
-      setError('Password must contain at least 6 characters.');
+    if (password.length < 8) {
+      setError('Password must contain at least 8 characters.');
       return;
     }
 
-    if (mode === 'signup') {
-      if (
-        !authForm.full_name.trim() ||
-        !authForm.date_of_birth ||
-        !authForm.city.trim()
-      ) {
-        setError('Please complete all required fields.');
-        return;
-      }
+    setLoading(true);
 
-      if (ageFromDate(authForm.date_of_birth) < 18) {
-        setError('TimeMate is only available to people aged 18 or above.');
-        return;
-      }
-    }
-
-    setBusy(true);
     try {
-      if (mode === 'signup') {
-        const { data, error: signupError } = await supabase.auth.signUp({
-          email: authForm.email.trim(),
-          password: authForm.password,
-          options: {
-            data: {
-              full_name: authForm.full_name.trim(),
-              date_of_birth: authForm.date_of_birth,
-              city: authForm.city.trim()
+      if (authMode === 'signup') {
+        const age = ageFromDate(authForm.dateOfBirth);
+
+        if (!authForm.fullName.trim()) {
+          throw new Error('Please enter your full name.');
+        }
+
+        if (!authForm.dateOfBirth || age < MINIMUM_AGE) {
+          throw new Error('You must be at least 18 years old.');
+        }
+
+        if (!authForm.city.trim()) {
+          throw new Error('Please enter your city.');
+        }
+
+        const { data, error: signupError } =
+          await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                full_name: authForm.fullName.trim(),
+                date_of_birth: authForm.dateOfBirth,
+                city: authForm.city.trim()
+              }
             }
-          }
-        });
+          });
 
         if (signupError) throw signupError;
 
         if (data.session) {
-          setMessage('Your account has been created successfully.');
+          setSuccess('Account created successfully.');
         } else {
-          setMessage('Account created. Check your email to confirm your account, then sign in.');
-          setMode('login');
+          setSuccess(
+            'Account created. Please verify your email before signing in.'
+          );
         }
       } else {
-        const { error: loginError } = await supabase.auth.signInWithPassword({
-          email: authForm.email.trim(),
-          password: authForm.password
-        });
+        const { error: loginError } =
+          await supabase.auth.signInWithPassword({
+            email,
+            password
+          });
+
         if (loginError) throw loginError;
-        setMessage('Login successful.');
+
+        setSuccess('Welcome back to TimeMate.');
       }
     } catch (err) {
-      setError(err.message || 'Unable to complete the request.');
+      setError(getErrorMessage(err));
     } finally {
-      setBusy(false);
+      setLoading(false);
     }
   }
+
+  /* ==========================================
+     LOGOUT
+  ========================================== */
+
+  async function logout() {
+    setError('');
+
+    const { error: logoutError } =
+      await supabase.auth.signOut();
+
+    if (logoutError) {
+      setError(getErrorMessage(logoutError));
+      return;
+    }
+
+    setSession(null);
+    setUser(null);
+    setActiveTab('explore');
+    setSuccess('You have signed out.');
+  }
+
+  /* ==========================================
+     SAVE USER PROFILE
+  ========================================== */
 
   async function saveProfile(event) {
     event.preventDefault();
+
+    if (!user?.id) return;
+
     setError('');
-    setMessage('');
-    if (!profileForm.full_name.trim() || !profileForm.date_of_birth || !profileForm.city.trim()) {
-      setError('Please complete Display Name, Date of Birth and Location.');
+    setSuccess('');
+
+    if (!profileForm.fullName.trim()) {
+      setError('Please enter your full name.');
       return;
     }
-    if (ageFromDate(profileForm.date_of_birth) < 18) {
-      setError('TimeMate profile is available only for adults aged 18 or above.');
+
+    if (
+      profileForm.dateOfBirth &&
+      ageFromDate(profileForm.dateOfBirth) < MINIMUM_AGE
+    ) {
+      setError('TimeMate is available only for adults aged 18+.');
       return;
     }
-    setBusy(true);
-    const interests = profileForm.interests.split(',').map(x => x.trim()).filter(Boolean);
-    const { error: updateError } = await supabase
-      .from('profiles')
-      .update({
-        full_name: profileForm.full_name.trim(),
-        date_of_birth: profileForm.date_of_birth,
-        city: profileForm.city.trim(),
-        gender: profileForm.gender || null,
-        bio: profileForm.bio.trim(),
-        interests,
-        looking_for: profileForm.looking_for.trim()
-      })
-      .eq('id', session.user.id);
-    if (updateError) {
-      setError(updateError.message);
-    } else {
-      setMessage('Your profile has been saved successfully.');
-      await loadDashboardData();
+
+    try {
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({
+          full_name: profileForm.fullName.trim(),
+          city: profileForm.city.trim(),
+          date_of_birth: profileForm.dateOfBirth || null,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', user.id);
+
+      if (updateError) throw updateError;
+
+      await loadProfile();
+
+      setSuccess('Profile updated successfully.');
+    } catch (err) {
+      setError(getErrorMessage(err));
     }
-    setBusy(false);
   }
+
+  /* ==========================================
+     SUBMIT COMPANION APPLICATION
+  ========================================== */
 
   async function submitApplication(event) {
     event.preventDefault();
+
+    if (!user?.id) {
+      setError('Please sign in first.');
+      return;
+    }
+
     setError('');
-    setMessage('');
+    setSuccess('');
 
-    if (!applyForm.bio.trim() || !applyForm.city.trim() ||
-        !applyForm.hourly_rate || !applyForm.activities.trim()) {
-      setError('Please complete all companion application fields.');
+    const rate = Number(applicationForm.hourlyRate);
+
+    if (!applicationForm.bio.trim()) {
+      setError('Please write a short introduction.');
       return;
     }
 
-    const rate = Number(applyForm.hourly_rate);
+    if (!applicationForm.city.trim()) {
+      setError('Please enter your city.');
+      return;
+    }
+
     if (!Number.isFinite(rate) || rate <= 0) {
-      setError('Enter a valid hourly rate greater than zero.');
+      setError('Please enter a valid hourly rate.');
       return;
     }
 
-    if (myApplication) {
-      setError('You have already submitted an application. Check its status below.');
+    if (!applicationForm.activities.length) {
+      setError('Please select at least one activity.');
       return;
     }
 
-    setBusy(true);
-    const activities = applyForm.activities
-      .split(',')
-      .map(item => item.trim())
-      .filter(Boolean);
+    try {
+      const existing = companionProfile;
 
-    const { error: insertError } = await supabase
-      .from('companion_profiles')
-      .insert({
-        user_id: session.user.id,
-        bio: applyForm.bio.trim(),
-        city: applyForm.city.trim(),
+      const payload = {
+        user_id: user.id,
+        bio: applicationForm.bio.trim(),
+        city: applicationForm.city.trim(),
         hourly_rate: rate,
-        activities,
-        status: 'pending',
-        is_available: false
+        activities: applicationForm.activities,
+        status: existing?.status || 'pending',
+        is_available: existing?.is_available ?? true
+      };
+
+      let query;
+
+      if (existing?.user_id) {
+        query = supabase
+          .from('companion_profiles')
+          .update(payload)
+          .eq('user_id', user.id);
+      } else {
+        query = supabase
+          .from('companion_profiles')
+          .insert(payload);
+      }
+
+      const { error: applicationError } = await query;
+
+      if (applicationError) throw applicationError;
+
+      await loadMyApplication();
+
+      setSuccess(
+        existing
+          ? 'Your application has been updated.'
+          : 'Your companion application has been submitted for review.'
+      );
+
+      setActiveTab('application');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  /* ==========================================
+     CREATE BOOKING
+  ========================================== */
+
+  async function createBooking(companion) {
+    if (!user?.id || !companion?.user_id) {
+      setError('Please sign in to make a booking.');
+      return;
+    }
+
+    setError('');
+    setSuccess('');
+
+    const start = new Date(bookingForm.startTime);
+    const end = new Date(bookingForm.endTime);
+
+    if (
+      !bookingForm.startTime ||
+      !bookingForm.endTime ||
+      Number.isNaN(start.getTime()) ||
+      Number.isNaN(end.getTime())
+    ) {
+      setError('Please select valid booking dates and times.');
+      return;
+    }
+
+    if (start <= new Date() || end <= start) {
+      setError('Please choose a future time range.');
+      return;
+    }
+
+    if (!bookingForm.location.trim()) {
+      setError('Please enter a meeting location.');
+      return;
+    }
+
+    const hourlyRate = Number(companion.hourly_rate);
+
+    const hours =
+      (end.getTime() - start.getTime()) / (1000 * 60 * 60);
+
+    const amount = Math.ceil(hours * hourlyRate);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setError('Unable to calculate booking amount.');
+      return;
+    }
+
+    try {
+      const { error: bookingError } = await supabase
+        .from('bookings')
+        .insert({
+          customer_id: user.id,
+          companion_id: companion.user_id,
+          start_time: start.toISOString(),
+          end_time: end.toISOString(),
+          total_amount: amount,
+          status: 'pending',
+          location: bookingForm.location.trim(),
+          notes: bookingForm.notes.trim()
+        });
+
+      if (bookingError) throw bookingError;
+
+      setSelectedCompanion(null);
+
+      setBookingForm({
+        startTime: '',
+        endTime: '',
+        location: '',
+        notes: ''
       });
 
-    if (insertError) {
-      setError(insertError.message);
-    } else {
-      setMessage('Your companion application has been submitted and is pending review.');
-      await loadDashboardData();
+      await loadBookings();
+
+      setSuccess('Booking request sent successfully.');
+      setActiveTab('bookings');
+    } catch (err) {
+      setError(getErrorMessage(err));
     }
-    setBusy(false);
   }
 
-  async function logout() {
-    setBusy(true);
-    const { error: logoutError } = await supabase.auth.signOut();
-    if (logoutError) setError(logoutError.message);
-    setBusy(false);
+  /* ==========================================
+     UPDATE BOOKING STATUS
+  ========================================== */
+
+  async function updateBookingStatus(bookingId, newStatus) {
+    if (!user?.id) return;
+
+    const allowedStatuses = [
+      'confirmed',
+      'rejected',
+      'cancelled',
+      'completed'
+    ];
+
+    if (!allowedStatuses.includes(newStatus)) {
+      setError('Invalid booking status.');
+      return;
+    }
+
+    setError('');
+    setSuccess('');
+
+    try {
+      let query = supabase
+        .from('bookings')
+        .update({
+          status: newStatus,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', bookingId);
+
+      if (newStatus === 'confirmed' || newStatus === 'rejected') {
+        query = query.eq('companion_id', user.id);
+      } else if (newStatus === 'completed') {
+        query = query.eq('companion_id', user.id);
+      } else {
+        query = query.or(
+          `customer_id.eq.${user.id},companion_id.eq.${user.id}`
+        );
+      }
+
+      const { error: updateError } = await query;
+
+      if (updateError) throw updateError;
+
+      await loadBookings();
+
+      setSuccess('Booking status updated.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
   }
 
-  const visibleCompanions = companions.filter(person => {
-    const query = search.toLowerCase();
-    const city = (person.city || '').toLowerCase();
-    const bio = (person.bio || '').toLowerCase();
-    const activities = Array.isArray(person.activities)
-      ? person.activities.join(' ').toLowerCase()
-      : '';
-    return city.includes(query) || bio.includes(query) || activities.includes(query);
-  });
+  /* ==========================================
+     MARK NOTIFICATION AS READ
+  ========================================== */
+
+  async function markNotificationRead(notificationId) {
+    if (!user?.id) return;
+
+    try {
+      const { error: notificationError } = await supabase
+        .from('pds_notifications')
+        .update({ is_read: true })
+        .eq('id', notificationId)
+        .eq('user_id', user.id);
+
+      if (notificationError) throw notificationError;
+
+      setNotifications((previous) =>
+        previous.map((item) =>
+          item.id === notificationId
+            ? { ...item, is_read: true }
+            : item
+        )
+      );
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  /* ==========================================
+     MARK ALL NOTIFICATIONS AS READ
+  ========================================== */
+
+  async function markAllNotificationsRead() {
+    if (!user?.id) return;
+
+    try {
+      const { error: notificationError } = await supabase
+        .from('pds_notifications')
+        .update({ is_read: true })
+        .eq('user_id', user.id)
+        .eq('is_read', false);
+
+      if (notificationError) throw notificationError;
+
+      setNotifications((previous) =>
+        previous.map((item) => ({
+          ...item,
+          is_read: true
+        }))
+      );
+
+      setSuccess('All notifications marked as read.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  /* ==========================================
+     TOGGLE COMPANION AVAILABILITY
+  ========================================== */
+
+  async function toggleAvailability() {
+    if (!user?.id || !companionProfile) return;
+
+    const nextValue = !companionProfile.is_available;
+
+    try {
+      const { error: availabilityError } = await supabase
+        .from('companion_profiles')
+        .update({ is_available: nextValue })
+        .eq('user_id', user.id);
+
+      if (availabilityError) throw availabilityError;
+
+      setCompanionProfile((previous) => ({
+        ...previous,
+        is_available: nextValue
+      }));
+
+      setSuccess(
+        nextValue
+          ? 'You are now available.'
+          : 'You are now unavailable.'
+      );
+
+      await loadCompanions();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  /* ==========================================
+     TOGGLE FAVORITE
+  ========================================== */
+
+  async function toggleFavorite(companionId) {
+    if (!user?.id) {
+      setError('Please sign in to save favorites.');
+      return;
+    }
+
+    try {
+      const { data: existing, error: findError } = await supabase
+        .from('favorites')
+        .select('id')
+        .eq('user_id', user.id)
+        .eq('companion_id', companionId)
+        .maybeSingle();
+
+      if (findError) throw findError;
+
+      if (existing) {
+        const { error: deleteError } = await supabase
+          .from('favorites')
+          .delete()
+          .eq('id', existing.id);
+
+        if (deleteError) throw deleteError;
+
+        setSuccess('Removed from favorites.');
+      } else {
+        const { error: insertError } = await supabase
+          .from('favorites')
+          .insert({
+            user_id: user.id,
+            companion_id: companionId
+          });
+
+        if (insertError) throw insertError;
+
+        setSuccess('Added to favorites.');
+      }
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+    /* ==========================================
+     OPEN PRIVATE CONVERSATION
+  ========================================== */
+
+  async function openConversation(booking) {
+    if (!user?.id || !booking) return;
+
+    setError('');
+    setSuccess('');
+
+    try {
+      if (booking.status !== 'confirmed') {
+        throw new Error(
+          'Private chat is available only after a booking is confirmed.'
+        );
+      }
+
+      const { data: existing, error: findError } = await supabase
+        .from('conversations')
+        .select('*')
+        .eq('booking_id', booking.id)
+        .maybeSingle();
+
+      if (findError) throw findError;
+
+      let conversation = existing;
+
+      if (!conversation) {
+        const { data, error: createError } = await supabase
+          .from('conversations')
+          .insert({
+            booking_id: booking.id,
+            customer_id: booking.customer_id,
+            companion_id: booking.companion_id
+          })
+          .select()
+          .single();
+
+        if (createError) throw createError;
+
+        conversation = data;
+      }
+
+      setSelectedConversation(conversation);
+      setActiveTab('chat');
+
+      await loadMessages(conversation.id);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  /* ==========================================
+     LOAD PRIVATE MESSAGES
+  ========================================== */
+
+  const loadMessages = useCallback(async (conversationId) => {
+    if (!conversationId) return;
+
+    try {
+      const { data, error: messageError } = await supabase
+        .from('messages')
+        .select('*')
+        .eq('conversation_id', conversationId)
+        .order('created_at', { ascending: true });
+
+      if (messageError) throw messageError;
+
+      setMessages(data || []);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }, []);
+
+  /* ==========================================
+     SEND MESSAGE
+  ========================================== */
+
+  async function sendMessage(event) {
+    event.preventDefault();
+
+    if (!user?.id || !selectedConversation?.id) return;
+
+    const content = messageText.trim();
+
+    if (!content) return;
+
+    if (content.length > 3000) {
+      setError('Message is too long. Maximum 3000 characters.');
+      return;
+    }
+
+    setError('');
+
+    try {
+      const { error: sendError } = await supabase
+        .from('messages')
+        .insert({
+          conversation_id: selectedConversation.id,
+          sender_id: user.id,
+          content
+        });
+
+      if (sendError) throw sendError;
+
+      setMessageText('');
+
+      await loadMessages(selectedConversation.id);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  /* ==========================================
+     REALTIME MESSAGE SUBSCRIPTION
+  ========================================== */
+
+  useEffect(() => {
+    if (!selectedConversation?.id) return;
+
+    const channel = supabase
+      .channel(`timemate-chat-${selectedConversation.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'messages',
+          filter: `conversation_id=eq.${selectedConversation.id}`
+        },
+        () => {
+          loadMessages(selectedConversation.id);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [selectedConversation?.id, loadMessages]);
+
+  /* ==========================================
+     PROFILE PHOTO UPLOAD
+  ========================================== */
+
+  async function uploadProfilePhoto(event) {
+    const file = event.target.files?.[0];
+
+    if (!file || !user?.id) return;
+
+    setError('');
+    setSuccess('');
+
+    if (!file.type.startsWith('image/')) {
+      setError('Please select an image file.');
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image size must be less than 5 MB.');
+      return;
+    }
+
+    try {
+      const extension = file.name.split('.').pop() || 'jpg';
+
+      const filePath =
+        `${user.id}/${Date.now()}.${extension}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, file, {
+          cacheControl: '3600',
+          upsert: true,
+          contentType: file.type
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: publicData } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      const avatarUrl = publicData.publicUrl;
+
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({
+          avatar_url: avatarUrl,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', user.id);
+
+      if (updateError) throw updateError;
+
+      await loadProfile();
+
+      setSuccess('Profile photo uploaded successfully.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      event.target.value = '';
+    }
+  }
+
+  /* ==========================================
+     ADMIN DASHBOARD DATA
+  ========================================== */
+
+  async function loadAdminData() {
+    if (!isAdmin && !(await checkAdminAccess())) {
+      setError('Admin access denied.');
+      return;
+    }
+
+    setDataLoading(true);
+    setError('');
+
+    try {
+      const [
+        usersResult,
+        applicationsResult,
+        bookingsResult
+      ] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('*')
+          .order('created_at', { ascending: false }),
+
+        supabase
+          .from('companion_profiles')
+          .select('*')
+          .order('created_at', { ascending: false }),
+
+        supabase
+          .from('bookings')
+          .select('*')
+          .order('created_at', { ascending: false })
+      ]);
+
+      if (usersResult.error) throw usersResult.error;
+      if (applicationsResult.error) throw applicationsResult.error;
+      if (bookingsResult.error) throw bookingsResult.error;
+
+      setAdminUsers(usersResult.data || []);
+      setAdminApplications(applicationsResult.data || []);
+      setAdminBookings(bookingsResult.data || []);
+    } catch (err) {
+      setError(
+        'Admin data could not be loaded. Check Admin database permissions. ' +
+        getErrorMessage(err)
+      );
+    } finally {
+      setDataLoading(false);
+    }
+  }
+
+  /* ==========================================
+     ADMIN APPLICATION REVIEW
+  ========================================== */
+
+  async function updateApplicationStatus(applicationId, status) {
+    if (!isAdmin) {
+      setError('Only an authorized admin can review applications.');
+      return;
+    }
+
+    if (!['approved', 'rejected', 'suspended'].includes(status)) {
+      setError('Invalid application status.');
+      return;
+    }
+
+    try {
+      const { error: updateError } = await supabase
+        .from('companion_profiles')
+        .update({ status })
+        .eq('id', applicationId);
+
+      if (updateError) throw updateError;
+
+      await loadAdminData();
+      await loadCompanions();
+
+      setSuccess(`Application ${status} successfully.`);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  /* ==========================================
+     REALTIME NOTIFICATIONS
+  ========================================== */
+
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const channel = supabase
+      .channel(`timemate-notifications-${user.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'pds_notifications',
+          filter: `user_id=eq.${user.id}`
+        },
+        () => {
+          loadNotifications();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id, loadNotifications]);
+
+  /* ==========================================
+     AUTH SCREEN
+  ========================================== */
 
   if (loading) {
+    return <LoadingScreen />;
+  }
+
+  if (!session || !user) {
     return (
-      <div className="tm-page" style={{ display: 'grid', placeItems: 'center' }}>
-        <Loader2 className="tm-spin" size={36} />
+      <div className="tm-page tm-auth-page">
+        <header className="tm-header">
+          <div className="tm-brand">
+            <div className="tm-logo">T</div>
+            <span>TimeMate</span>
+          </div>
+
+          <span className="tm-header-tag">
+            Connect. Explore. Enjoy.
+          </span>
+        </header>
+
+        <main className="tm-auth-layout">
+          <section className="tm-auth-hero">
+            <span className="tm-eyebrow">
+              REAL CONNECTIONS · SHARED EXPERIENCES
+            </span>
+
+            <h1>
+              Make time for
+              <span> meaningful moments.</span>
+            </h1>
+
+            <p>
+              Discover trusted adult companions for coffee,
+              city exploration, activities and social experiences.
+            </p>
+
+            <div className="tm-auth-features">
+              <div>
+                <ShieldCheck size={20} />
+                <span>Safety-focused platform</span>
+              </div>
+
+              <div>
+                <Users size={20} />
+                <span>Community of adults 18+</span>
+              </div>
+
+              <div>
+                <CalendarDays size={20} />
+                <span>Simple booking experience</span>
+              </div>
+            </div>
+          </section>
+
+          <section className="tm-auth-card">
+            <div className="tm-auth-heading">
+              <div className="tm-logo tm-logo-large">T</div>
+
+              <h2>
+                {authMode === 'login'
+                  ? 'Welcome back'
+                  : 'Create your account'}
+              </h2>
+
+              <p>
+                {authMode === 'login'
+                  ? 'Sign in to continue your TimeMate journey.'
+                  : 'Join TimeMate and discover new experiences.'}
+              </p>
+            </div>
+
+            {error && (
+              <div className="tm-alert tm-alert-error">
+                {error}
+              </div>
+            )}
+
+            {success && (
+              <div className="tm-alert tm-alert-success">
+                {success}
+              </div>
+            )}
+
+            <form onSubmit={handleAuth} className="tm-form">
+              {authMode === 'signup' && (
+                <>
+                  <label>Full Name</label>
+
+                  <input
+                    className="tm-input"
+                    type="text"
+                    placeholder="Enter your full name"
+                    value={authForm.fullName}
+                    onChange={(e) =>
+                      setAuthForm({
+                        ...authForm,
+                        fullName: e.target.value
+                      })
+                    }
+                    required
+                  />
+
+                  <label>Date of Birth</label>
+
+                  <input
+                    className="tm-input"
+                    type="date"
+                    value={authForm.dateOfBirth}
+                    onChange={(e) =>
+                      setAuthForm({
+                        ...authForm,
+                        dateOfBirth: e.target.value
+                      })
+                    }
+                    required
+                  />
+
+                  <label>City</label>
+
+                  <input
+                    className="tm-input"
+                    type="text"
+                    placeholder="Your city"
+                    value={authForm.city}
+                    onChange={(e) =>
+                      setAuthForm({
+                        ...authForm,
+                        city: e.target.value
+                      })
+                    }
+                    required
+                  />
+                </>
+              )}
+
+              <label>Email Address</label>
+
+              <input
+                className="tm-input"
+                type="email"
+                placeholder="you@example.com"
+                value={authForm.email}
+                onChange={(e) =>
+                  setAuthForm({
+                    ...authForm,
+                    email: e.target.value
+                  })
+                }
+                required
+              />
+
+              <label>Password</label>
+
+              <input
+                className="tm-input"
+                type="password"
+                placeholder="Minimum 8 characters"
+                minLength={8}
+                value={authForm.password}
+                onChange={(e) =>
+                  setAuthForm({
+                    ...authForm,
+                    password: e.target.value
+                  })
+                }
+                required
+              />
+
+              <button
+                type="submit"
+                className="tm-btn tm-btn-primary tm-btn-full"
+                disabled={loading}
+              >
+                {loading
+                  ? 'Please wait...'
+                  : authMode === 'login'
+                    ? 'Sign In'
+                    : 'Create Account'}
+
+                <ChevronRight size={18} />
+              </button>
+            </form>
+
+            <div className="tm-auth-switch">
+              {authMode === 'login'
+                ? "Don't have an account?"
+                : 'Already have an account?'}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode(
+                    authMode === 'login' ? 'signup' : 'login'
+                  );
+                  setError('');
+                  setSuccess('');
+                }}
+              >
+                {authMode === 'login' ? 'Sign Up' : 'Sign In'}
+              </button>
+            </div>
+
+            <p className="tm-auth-legal">
+              By continuing, you agree to use TimeMate responsibly.
+              TimeMate is intended for adults aged 18 and above.
+            </p>
+          </section>
+        </main>
+
+        <footer className="tm-footer">
+          © {new Date().getFullYear()} TimeMate. All rights reserved.
+        </footer>
       </div>
     );
   }
 
+  /* ==========================================
+     NAVIGATION
+  ========================================== */
+
+  const navigation = [
+    { id: 'explore', label: 'Explore', icon: Compass },
+    { id: 'bookings', label: 'My Bookings', icon: CalendarDays },
+    { id: 'chat', label: 'Messages', icon: MessageCircle },
+    { id: 'apply', label: 'Become a Companion', icon: UserPlus },
+    { id: 'application', label: 'My Application', icon: ShieldCheck },
+    { id: 'profile', label: 'My Profile', icon: User }
+  ];
+
+  if (isAdmin) {
+    navigation.push({
+      id: 'admin',
+      label: 'Admin Dashboard',
+      icon: Settings
+    });
+  }
+
+  const displayName =
+    profile?.full_name ||
+    user.user_metadata?.full_name ||
+    user.email ||
+    'TimeMate Member';
+
+  /* ==========================================
+     MAIN APPLICATION UI
+  ========================================== */
+
   return (
-    <div className="tm-page">
-      <div className="tm-wrap">
-        <header className="tm-header">
-          <div className="tm-brand">
-            <div className="tm-logo"><Clock color="white" size={24} /></div>
-            TimeMate
-          </div>
-          {session && (
-            <button className="tm-btn secondary" onClick={logout} disabled={busy}>
-              <LogOut size={17} /> Logout
+    <div className="tm-page tm-dashboard-page">
+
+      <header className="tm-header tm-dashboard-header">
+        <div className="tm-brand">
+          <div className="tm-logo">T</div>
+          <span>TimeMate</span>
+        </div>
+
+        <nav className="tm-desktop-nav">
+          {navigation.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <button
+                key={item.id}
+                className={
+                  activeTab === item.id
+                    ? 'tm-nav-link active'
+                    : 'tm-nav-link'
+                }
+                onClick={() => {
+                  setActiveTab(item.id);
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <Icon size={17} />
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="tm-header-actions">
+          <button
+            className="tm-icon-btn"
+            title="Notifications"
+            onClick={() =>
+              setShowNotifications(!showNotifications)
+            }
+          >
+            <Bell size={19} />
+
+            {unreadNotifications > 0 && (
+              <span className="tm-notification-dot">
+                {unreadNotifications}
+              </span>
+            )}
+          </button>
+
+          <button
+            className="tm-profile-shortcut"
+            onClick={() => setActiveTab('profile')}
+          >
+            <Avatar
+              name={displayName}
+              image={profile?.avatar_url}
+            />
+
+            <span>{displayName}</span>
+            <ChevronDown size={15} />
+          </button>
+
+          <button
+            className="tm-icon-btn"
+            title="Logout"
+            onClick={logout}
+          >
+            <LogOut size={18} />
+          </button>
+
+          <button
+            className="tm-icon-btn tm-mobile-menu-button"
+            onClick={() =>
+              setMobileMenuOpen(!mobileMenuOpen)
+            }
+          >
+            <Menu size={20} />
+          </button>
+        </div>
+      </header>
+
+      {mobileMenuOpen && (
+        <div className="tm-mobile-menu">
+          {navigation.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setActiveTab(item.id);
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <Icon size={18} />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {showNotifications && (
+        <div className="tm-notification-panel">
+          <div className="tm-panel-heading">
+            <h3>Notifications</h3>
+
+            <button
+              className="tm-text-btn"
+              onClick={markAllNotificationsRead}
+            >
+              Mark all read
             </button>
+          </div>
+
+          {notifications.length === 0 ? (
+            <EmptyState
+              icon={Bell}
+              title="No notifications"
+              description="Your updates will appear here."
+            />
+          ) : (
+            notifications.map((item) => (
+              <button
+                key={item.id}
+                className="tm-notification-item"
+                onClick={() => markNotificationRead(item.id)}
+              >
+                <span>{item.title || item.message || 'New update'}</span>
+                <small>{formatDateTime(item.created_at)}</small>
+
+                {!item.is_read && (
+                  <span className="tm-unread-mark" />
+                )}
+              </button>
+            ))
           )}
-        </header>
+        </div>
+      )}
 
-        {error && <div className="tm-error" role="alert">{error}</div>}
-        {message && <div className="tm-success" role="status">{message}</div>}
+      <main className="tm-dashboard-wrap">
 
-        {!session ? (
-          <main className="tm-grid" style={{ padding: '42px 0', alignItems: 'center' }}>
-            <section>
-              <div style={{ color: '#c4b5fd', fontWeight: 800, letterSpacing: 2, fontSize: 12 }}>
-                YOUR TIME. YOUR CONNECTIONS.
-              </div>
-              <h1 style={{ fontSize: 'clamp(38px,6vw,62px)', lineHeight: 1.08, margin: '18px 0' }}>
-                Make time<br /><span style={{ color: '#a78bfa' }}>more meaningful.</span>
-              </h1>
-              <p className="tm-muted" style={{ fontSize: 17 }}>
-                Connect with people for respectful companionship, shared activities and meaningful conversations.
-              </p>
-              <div className="tm-features">
-                <div className="tm-feature"><Users color="#a78bfa" /><h3>Real Connections</h3><p className="tm-muted">Meet people and share activities.</p></div>
-                <div className="tm-feature"><CalendarDays color="#a78bfa" /><h3>Flexible Booking</h3><p className="tm-muted">Plan time that works for you.</p></div>
-                <div className="tm-feature"><ShieldCheck color="#a78bfa" /><h3>Safety First</h3><p className="tm-muted">Respect, privacy and clear boundaries.</p></div>
-                <div className="tm-feature"><MessageCircle color="#a78bfa" /><h3>Private Chat</h3><p className="tm-muted">Connect through conversations.</p></div>
-              </div>
-            </section>
+        {error && (
+          <div className="tm-alert tm-alert-error">
+            <span>{error}</span>
 
-            <section className="tm-card">
-              <h2 style={{ marginTop: 0 }}>{mode === 'login' ? 'Welcome Back' : 'Create Your Account'}</h2>
-              <p className="tm-muted">{mode === 'login' ? 'Sign in to continue to TimeMate.' : 'Join TimeMate. You must be at least 18 years old.'}</p>
-              <form onSubmit={handleAuth}>
-                {mode === 'signup' && <>
-                  <div className="tm-field">
-                    <label className="tm-label">Full Name</label>
-                    <input className="tm-input" name="full_name" value={authForm.full_name} onChange={updateAuth} required placeholder="Your full name" />
-                  </div>
-                  <div className="tm-field">
-                    <label className="tm-label">Date of Birth</label>
-                    <input className="tm-input" type="date" name="date_of_birth" value={authForm.date_of_birth} onChange={updateAuth} max={new Date().toISOString().slice(0,10)} required />
-                  </div>
-                  <div className="tm-field">
-                    <label className="tm-label">City</label>
-                    <input className="tm-input" name="city" value={authForm.city} onChange={updateAuth} required placeholder="Your city" />
-                  </div>
-                </>}
-                <div className="tm-field">
-                  <label className="tm-label">Email Address</label>
-                  <input className="tm-input" type="email" name="email" value={authForm.email} onChange={updateAuth} required placeholder="you@example.com" autoComplete="email" />
-                </div>
-                <div className="tm-field">
-                  <label className="tm-label">Password</label>
-                  <div style={{ position: 'relative' }}>
-                    <input className="tm-input" style={{ paddingRight: 45 }} type={showPassword ? 'text' : 'password'} name="password" value={authForm.password} onChange={updateAuth} required minLength={6} placeholder="Minimum 6 characters" />
-                    <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: 10, top: 11, border: 0, background: 'transparent', color: '#94a3b8' }}>
-                      {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
-                    </button>
-                  </div>
-                </div>
-                <button className="tm-btn full" type="submit" disabled={busy}>
-                  {busy ? <Loader2 className="tm-spin" size={18} /> : <>{mode === 'login' ? 'Sign In' : 'Create Account'} <ArrowRight size={18} /></>}
-                </button>
-              </form>
-              <p className="tm-muted" style={{ textAlign: 'center', marginTop: 20 }}>
-                {mode === 'login' ? "Don't have an account?" : 'Already registered?'}
-                <button onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); setMessage(''); }} style={{ border: 0, background: 'transparent', color: '#c4b5fd', fontWeight: 800, cursor: 'pointer', marginLeft: 6 }}>
-                  {mode === 'login' ? 'Sign Up' : 'Sign In'}
-                </button>
-              </p>
-              <p className="tm-muted" style={{ fontSize: 12, textAlign: 'center' }}>
-                <ShieldCheck size={14} style={{ verticalAlign: 'middle' }} /> 18+ only · Respect · Privacy · Safety
-              </p>
-            </section>
-          </main>
-        ) : (
-          <main style={{ padding: '28px 0 45px' }}>
-            <section className="tm-card">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 13, flexWrap: 'wrap' }}>
-                <div className="tm-logo"><User color="white" size={24} /></div>
-                <div>
-                  <h1 style={{ margin: 0, fontSize: 26 }}>TimeMate Dashboard</h1>
-                  <p className="tm-muted" style={{ margin: '5px 0 0' }}>{session.user.email}</p>
-                </div>
-              </div>
-
-              <div className="tm-tabs">
-                <button className={`tm-tab ${tab === 'explore' ? 'active' : ''}`} onClick={() => setTab('explore')}><Search size={16} style={{ verticalAlign: 'middle' }} /> Explore People</button>
-                <button className={`tm-tab ${tab === 'apply' ? 'active' : ''}`} onClick={() => setTab('apply')}><UserPlus size={16} style={{ verticalAlign: 'middle' }} /> Become Companion</button>
-                <button className={`tm-tab ${tab === 'application' ? 'active' : ''}`} onClick={() => setTab('application')}><Briefcase size={16} style={{ verticalAlign: 'middle' }} /> My Application</button>
-                <button className={`tm-tab ${tab === 'profile' ? 'active' : ''}`} onClick={() => setTab('profile')}><User size={16} style={{ verticalAlign: 'middle' }} /> My Profile</button>
-                {isAdmin && <button className={`tm-tab ${tab === 'admin' ? 'active' : ''}`} onClick={() => { setTab('admin'); loadAdminData(); }}><Shield size={16} style={{ verticalAlign: 'middle' }} /> Admin Dashboard</button>}
-              </div>
-
-              {tab === 'explore' && (
-                <div className="tm-stat-row">
-                  <div className="tm-stat"><span className="tm-muted">Approved Companions</span><strong>{companions.length}</strong></div>
-                  <div className="tm-stat"><span className="tm-muted">Your Application</span><strong style={{fontSize:17}}>{myApplication?.status || 'Not applied'}</strong></div>
-                  <div className="tm-stat"><span className="tm-muted">Profile</span><strong style={{fontSize:17}}>{profileData?.full_name ? 'Ready' : 'Complete it'}</strong></div>
-                </div>
-              )}
-              {tab === 'admin' && isAdmin ? (
-                <section>
-                  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}>
-                    <div><h2 className="tm-section-title"><Shield size={25} style={{verticalAlign:'middle'}}/> Admin Control Center</h2><p className="tm-muted">Private administration area. Only approved admin accounts can access this panel.</p></div>
-                    <button className="tm-btn secondary" onClick={loadAdminData} disabled={adminLoading}><RefreshCw size={16}/> Refresh Data</button>
-                  </div>
-                  {adminLoading ? <div style={{padding:30,textAlign:'center'}}><Loader2 className="tm-spin" size={28}/><p className="tm-muted">Loading admin records...</p></div> : <>
-                    <div className="tm-admin-grid">
-                      <div className="tm-admin-box"><Users size={20}/><div className="tm-muted">Registered Profiles</div><strong>{adminUsers.length}</strong></div>
-                      <div className="tm-admin-box"><UserCog size={20}/><div className="tm-muted">Companion Applications</div><strong>{adminApplications.length}</strong></div>
-                      <div className="tm-admin-box"><ClipboardList size={20}/><div className="tm-muted">Pending Review</div><strong>{adminApplications.filter(a=>a.status==='pending').length}</strong></div>
-                      <div className="tm-admin-box"><CalendarDays size={20}/><div className="tm-muted">Bookings</div><strong>{adminBookings.length}</strong></div>
-                    </div>
-                    <h3><UserCog size={19} style={{verticalAlign:'middle'}}/> Companion Applications</h3>
-                    {adminApplications.length===0 ? <p className="tm-muted">No companion applications found.</p> : adminApplications.map(app=><article className="tm-admin-row" key={app.user_id}>
-                      <div style={{minWidth:220,flex:'1 1 240px'}}><strong>{adminUsers.find(u=>u.id===app.user_id)?.full_name || 'TimeMate member'}</strong><div className="tm-muted">{app.city || 'City not set'} · ₹{app.hourly_rate || 0}/hour</div><div className="tm-muted" style={{fontSize:13}}>{app.bio || 'No bio'} </div><span className={`tm-status ${app.status}`}>{app.status}</span></div>
-                      <div className="tm-admin-actions">{app.status!=='approved' && <button className="tm-btn small" disabled={busy} onClick={()=>updateApplicationStatus(app.user_id,'approved')}><Check size={15}/> Approve</button>}{app.status!=='rejected' && <button className="tm-btn secondary small" disabled={busy} onClick={()=>updateApplicationStatus(app.user_id,'rejected')}><X size={15}/> Reject</button>}</div>
-                    </article>)}
-                    <h3 style={{marginTop:28}}><Users size={19} style={{verticalAlign:'middle'}}/> Registered Users (latest 200)</h3>
-                    <div className="tm-table-wrap"><table className="tm-admin-table"><thead><tr><th>Name</th><th>City</th><th>User ID</th></tr></thead><tbody>{adminUsers.map(u=><tr key={u.id}><td>{u.full_name || 'Not provided'}</td><td>{u.city || '—'}</td><td>{u.id}</td></tr>)}</tbody></table></div>
-                    <h3 style={{marginTop:28}}><CalendarDays size={19} style={{verticalAlign:'middle'}}/> Booking Records (latest 200)</h3>
-                    {adminBookings.length===0 ? <p className="tm-muted">No booking records found.</p> : <div className="tm-table-wrap"><table className="tm-admin-table"><thead><tr><th>Booking ID</th><th>Customer</th><th>Companion</th><th>Status</th><th>Amount</th></tr></thead><tbody>{adminBookings.map((b,i)=><tr key={b.id || i}><td>{String(b.id || '—').slice(0,12)}</td><td>{String(b.customer_id || '—').slice(0,12)}</td><td>{String(b.companion_id || '—').slice(0,12)}</td><td>{b.status || '—'}</td><td>{b.total_amount ?? '—'}</td></tr>)}</tbody></table></div>}
-                    <p className="tm-muted" style={{fontSize:12,marginTop:18}}><Shield size={14} style={{verticalAlign:'middle'}}/> Account suspension/deletion and payment controls are intentionally not enabled here; those require separate audited server-side workflows.</p>
-                  </>}
-                </section>
-              ) : tab === 'admin' ? <div className="tm-error">Admin access is not enabled for this account.</div> : loadingData ? (
-                <div style={{ textAlign: 'center', padding: 35 }}><Loader2 className="tm-spin" size={28} /><p className="tm-muted">Loading your TimeMate data...</p></div>
-              ) : (
-                <>
-                  {tab === 'explore' && (
-                    <section>
-                      <h2 style={{ marginBottom: 5 }}>Explore Companions</h2>
-                      <p className="tm-muted">Browse companion profiles approved by TimeMate.</p>
-                      <div className="tm-field" style={{ position: 'relative' }}>
-                        <Search size={18} color="#94a3b8" style={{ position: 'absolute', left: 12, top: 13 }} />
-                        <input className="tm-input" style={{ paddingLeft: 40 }} value={search} onChange={e => setSearch(e.target.value)} placeholder="Search by city, activity or description" />
-                      </div>
-                      {visibleCompanions.length === 0 ? (
-                        <div className="tm-card" style={{ marginTop: 18, textAlign: 'center' }}>
-                          <Users size={35} color="#a78bfa" />
-                          <h3>No approved companions found</h3>
-                          <p className="tm-muted">There are no matching approved profiles yet. Please check again later.</p>
-                          <button className="tm-btn secondary" onClick={loadDashboardData}><RefreshCw size={16} /> Refresh</button>
-                        </div>
-                      ) : (
-                        <div className="tm-list">
-                          {visibleCompanions.map(person => (
-                            <article className="tm-card" key={person.user_id}>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center' }}>
-                                <div className="tm-logo"><User color="white" /></div>
-                                <span className="tm-status approved">Approved</span>
-                              </div>
-                              <h3 style={{ marginBottom: 6 }}>TimeMate Companion</h3>
-                              <p className="tm-muted" style={{ marginTop: 0 }}><MapPin size={14} style={{ verticalAlign: 'middle' }} /> {person.city}</p>
-                              <p style={{ lineHeight: 1.6 }}>{person.bio}</p>
-                              <p><strong>₹{person.hourly_rate}</strong> / hour</p>
-                              <p className="tm-muted">Activities: {Array.isArray(person.activities) ? person.activities.join(', ') : 'Not specified'}</p>
-                              <p className="tm-muted">{person.is_available ? 'Currently marked available' : 'Currently unavailable'}</p>
-                            </article>
-                          ))}
-                        </div>
-                      )}
-                    </section>
-                  )}
-
-                  {tab === 'apply' && (
-                    <section style={{ maxWidth: 700 }}>
-                      <h2 style={{ marginBottom: 5 }}>Become a Companion</h2>
-                      <p className="tm-muted">Submit your profile for review. Your profile will not appear publicly until it is approved.</p>
-                      {myApplication ? (
-                        <div className="tm-card" style={{ marginTop: 18 }}>
-                          <CheckCircle color="#a78bfa" size={30} />
-                          <h3>Application already submitted</h3>
-                          <p className="tm-muted">You can check the current status in My Application.</p>
-                          <span className={`tm-status ${myApplication.status}`}>{myApplication.status}</span>
-                        </div>
-                      ) : (
-                        <form onSubmit={submitApplication}>
-                          <div className="tm-field">
-                            <label className="tm-label">About You</label>
-                            <textarea className="tm-input" rows="4" value={applyForm.bio} onChange={e => setApplyForm({ ...applyForm, bio: e.target.value })} placeholder="Introduce yourself and explain what kind of activities you enjoy..." required />
-                          </div>
-                          <div className="tm-grid">
-                            <div className="tm-field">
-                              <label className="tm-label">City</label>
-                              <input className="tm-input" value={applyForm.city} onChange={e => setApplyForm({ ...applyForm, city: e.target.value })} placeholder="Your city" required />
-                            </div>
-                            <div className="tm-field">
-                              <label className="tm-label">Hourly Rate (₹)</label>
-                              <input className="tm-input" type="number" min="1" step="1" value={applyForm.hourly_rate} onChange={e => setApplyForm({ ...applyForm, hourly_rate: e.target.value })} placeholder="e.g. 500" required />
-                            </div>
-                          </div>
-                          <div className="tm-field">
-                            <label className="tm-label">Activities</label>
-                            <input className="tm-input" value={applyForm.activities} onChange={e => setApplyForm({ ...applyForm, activities: e.target.value })} placeholder="e.g. Coffee, Walking, Conversation" required />
-                            <p className="tm-muted" style={{ fontSize: 12 }}>Separate activities with commas.</p>
-                          </div>
-                          <button className="tm-btn full" type="submit" disabled={busy}>
-                            {busy ? <Loader2 className="tm-spin" size={18} /> : <><UserPlus size={18} /> Submit Application</>}
-                          </button>
-                        </form>
-                      )}
-                    </section>
-                  )}
-
-                  {tab === 'profile' && (
-                    <section className="tm-profile-form">
-                      <div className="tm-profile-head">
-                        <div className="tm-profile-avatar"><User size={30} color="white" /></div>
-                        <div>
-                          <h2 className="tm-section-title">Your Profile</h2>
-                          <p className="tm-muted" style={{margin:0}}>Tell others about yourself. Keep your information respectful and accurate.</p>
-                        </div>
-                      </div>
-                      <form onSubmit={saveProfile}>
-                        <div className="tm-grid">
-                          <div className="tm-field">
-                            <label className="tm-label">Display Name *</label>
-                            <input className="tm-input" value={profileForm.full_name} onChange={e => setProfileForm({...profileForm,full_name:e.target.value})} placeholder="How should others call you?" required />
-                          </div>
-                          <div className="tm-field">
-                            <label className="tm-label">Date of Birth *</label>
-                            <input className="tm-input" type="date" value={profileForm.date_of_birth} max={new Date().toISOString().slice(0,10)} onChange={e => setProfileForm({...profileForm,date_of_birth:e.target.value})} required />
-                            <p className="tm-muted" style={{fontSize:12,margin:'5px 0 0'}}>Age: {profileForm.date_of_birth ? ageFromDate(profileForm.date_of_birth) + ' years' : 'Not set'}</p>
-                          </div>
-                          <div className="tm-field">
-                            <label className="tm-label">Gender</label>
-                            <select className="tm-input" value={profileForm.gender} onChange={e => setProfileForm({...profileForm,gender:e.target.value})}>
-                              <option value="">Prefer not to say</option>
-                              <option value="Male">Male</option>
-                              <option value="Female">Female</option>
-                              <option value="Other">Other</option>
-                            </select>
-                          </div>
-                          <div className="tm-field">
-                            <label className="tm-label">Location *</label>
-                            <input className="tm-input" value={profileForm.city} onChange={e => setProfileForm({...profileForm,city:e.target.value})} placeholder="City, Country" required />
-                          </div>
-                        </div>
-                        <div className="tm-field">
-                          <label className="tm-label">Bio</label>
-                          <textarea className="tm-input" rows="4" maxLength="800" value={profileForm.bio} onChange={e => setProfileForm({...profileForm,bio:e.target.value})} placeholder="Tell us about yourself..." />
-                        </div>
-                        <div className="tm-field">
-                          <label className="tm-label">Interests</label>
-                          <textarea className="tm-input" rows="3" maxLength="500" value={profileForm.interests} onChange={e => setProfileForm({...profileForm,interests:e.target.value})} placeholder="Movies, music, hobbies... (separate with commas)" />
-                        </div>
-                        <div className="tm-field">
-                          <label className="tm-label">Looking For</label>
-                          <input className="tm-input" maxLength="250" value={profileForm.looking_for} onChange={e => setProfileForm({...profileForm,looking_for:e.target.value})} placeholder="What are you looking for on TimeMate?" />
-                        </div>
-                        <button className="tm-btn full" type="submit" disabled={busy}>
-                          {busy ? <Loader2 className="tm-spin" size={18} /> : <><CheckCircle size={18} /> Save Profile</>}
-                        </button>
-                      </form>
-                    </section>
-                  )}
-
-                  {tab === 'application' && (
-                    <section style={{ maxWidth: 700 }}>
-                      <h2>My Companion Application</h2>
-                      {!myApplication ? (
-                        <div className="tm-card">
-                          <p className="tm-muted">You have not submitted a companion application yet.</p>
-                          <button className="tm-btn" onClick={() => setTab('apply')}>Apply Now <ArrowRight size={17} /></button>
-                        </div>
-                      ) : (
-                        <div className="tm-card">
-                          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-                            <h3 style={{ marginTop: 0 }}>Application Status</h3>
-                            <span className={`tm-status ${myApplication.status}`}>{myApplication.status}</span>
-                          </div>
-                          <p><strong>City:</strong> {myApplication.city}</p>
-                          <p><strong>Hourly Rate:</strong> ₹{myApplication.hourly_rate}</p>
-                          <p><strong>About:</strong> {myApplication.bio}</p>
-                          <p><strong>Activities:</strong> {Array.isArray(myApplication.activities) ? myApplication.activities.join(', ') : ''}</p>
-                          <p className="tm-muted">Your profile becomes visible in Explore only after approval.</p>
-                          <button className="tm-btn secondary" onClick={loadDashboardData}><RefreshCw size={16} /> Refresh Status</button>
-                        </div>
-                      )}
-                    </section>
-                  )}
-                </>
-              )}
-            </section>
-          </main>
+            <button onClick={() => setError('')}>
+              <X size={17} />
+            </button>
+          </div>
         )}
 
-        <footer style={{ borderTop: '1px solid #263650', padding: '22px 0', textAlign: 'center', color: '#64748b', fontSize: 13 }}>
-          © {new Date().getFullYear()} TimeMate · 18+ only · Respect · Privacy · Safety
-        </footer>
-      </div>
+        {success && (
+          <div className="tm-alert tm-alert-success">
+            <span>{success}</span>
+
+            <button onClick={() => setSuccess('')}>
+              <X size={17} />
+            </button>
+          </div>
+        )}
+
+        {dataLoading && (
+          <div className="tm-loading-inline">
+            <div className="tm-loader" />
+            Loading your TimeMate data...
+          </div>
+        )}
+
+        {/* =================================
+            EXPLORE PAGE
+        ================================= */}
+
+        {activeTab === 'explore' && (
+          <section>
+            <div className="tm-welcome-section">
+              <div>
+                <span className="tm-eyebrow">
+                  DISCOVER NEW EXPERIENCES
+                </span>
+
+                <h1>
+                  Find your next
+                  <span> TimeMate.</span>
+                </h1>
+
+                <p>
+                  Connect with approved companions and plan
+                  meaningful activities together.
+                </p>
+              </div>
+
+              <button
+                className="tm-btn tm-btn-primary"
+                onClick={() => setActiveTab('apply')}
+              >
+                Become a Companion
+                <ChevronRight size={17} />
+              </button>
+            </div>
+
+            <div className="tm-search-bar">
+              <Search size={20} />
+
+              <input
+                type="search"
+                placeholder="Search by name, city or interest..."
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+              />
+
+              <button onClick={loadCompanions}>
+                Search
+              </button>
+            </div>
+
+            <div className="tm-section-heading">
+              <div>
+                <h2>Explore Companions</h2>
+                <p>
+                  {filteredCompanions.length} companions available
+                </p>
+              </div>
+            </div>
+
+            {filteredCompanions.length === 0 ? (
+              <EmptyState
+                icon={Users}
+                title="No companions found"
+                description="Try another search or check back later."
+              />
+            ) : (
+              <div className="tm-companion-grid">
+                {filteredCompanions.map((companion) => {
+                  const name =
+                    companion.profiles?.full_name ||
+                    'TimeMate Companion';
+
+                  return (
+                    <article
+                      className="tm-companion-card"
+                      key={companion.id}
+                    >
+                      <div className="tm-companion-cover">
+                        <div className="tm-verified-label">
+                          <ShieldCheck size={15} />
+                          Approved
+                        </div>
+
+                        <Avatar
+                          name={name}
+                          image={companion.profiles?.avatar_url}
+                          size="large"
+                        />
+
+                        <button
+                          className="tm-favorite-btn"
+                          title="Add to favorites"
+                          onClick={() =>
+                            toggleFavorite(companion.user_id)
+                          }
+                        >
+                          <Heart size={18} />
+                        </button>
+                      </div>
+
+                      <div className="tm-companion-body">
+                        <h3>{name}</h3>
+
+                        <p className="tm-location">
+                          <MapPin size={15} />
+                          {companion.city ||
+                            companion.profiles?.city ||
+                            'Location not provided'}
+                        </p>
+
+                        <p className="tm-companion-bio">
+                          {companion.bio ||
+                            'Discover activities and shared experiences.'}
+                        </p>
+
+                        <div className="tm-activity-tags">
+                          {(companion.activities || [])
+                            .slice(0, 3)
+                            .map((activity) => (
+                              <span key={activity}>
+                                {activity}
+                              </span>
+                            ))}
+                        </div>
+
+                        <div className="tm-companion-bottom">
+                          <div>
+                            <strong>
+                              {formatCurrency(companion.hourly_rate)}
+                            </strong>
+                            <small> / hour</small>
+                          </div>
+
+                          <button
+                            className="tm-btn tm-btn-primary tm-btn-small"
+                            disabled={companion.is_available === false}
+                            onClick={() =>
+                              setSelectedCompanion(companion)
+                            }
+                          >
+                            {companion.is_available === false
+                              ? 'Unavailable'
+                              : 'Book Now'}
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* =================================
+            BOOKING DIALOG
+        ================================= */}
+
+        {selectedCompanion && (
+          <div className="tm-modal-overlay">
+            <div className="tm-modal">
+              <div className="tm-modal-heading">
+                <div>
+                  <h2>Request a Booking</h2>
+                  <p>
+                    With{' '}
+                    {selectedCompanion.profiles?.full_name ||
+                      'TimeMate Companion'}
+                  </p>
+                </div>
+
+                <button
+                  className="tm-icon-btn"
+                  onClick={() => setSelectedCompanion(null)}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              <form
+                className="tm-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  createBooking(selectedCompanion);
+                }}
+              >
+                <label>Start Date & Time</label>
+
+                <input
+                  className="tm-input"
+                  type="datetime-local"
+                  value={bookingForm.startTime}
+                  min={new Date().toISOString().slice(0, 16)}
+                  onChange={(e) =>
+                    setBookingForm({
+                      ...bookingForm,
+                      startTime: e.target.value
+                    })
+                  }
+                  required
+                />
+
+                <label>End Date & Time</label>
+
+                <input
+                  className="tm-input"
+                  type="datetime-local"
+                  value={bookingForm.endTime}
+                  onChange={(e) =>
+                    setBookingForm({
+                      ...bookingForm,
+                      endTime: e.target.value
+                    })
+                  }
+                  required
+                />
+
+                <label>Meeting Location</label>
+
+                <input
+                  className="tm-input"
+                  type="text"
+                  placeholder="Enter agreed meeting place"
+                  value={bookingForm.location}
+                  onChange={(e) =>
+                    setBookingForm({
+                      ...bookingForm,
+                      location: e.target.value
+                    })
+                  }
+                  required
+                />
+
+                <label>Additional Notes</label>
+
+                <textarea
+                  className="tm-input"
+                  rows="3"
+                  placeholder="Tell the companion about your plan..."
+                  value={bookingForm.notes}
+                  onChange={(e) =>
+                    setBookingForm({
+                      ...bookingForm,
+                      notes: e.target.value
+                    })
+                  }
+                />
+
+                <p className="tm-muted">
+                  Estimated hourly rate:{' '}
+                  {formatCurrency(selectedCompanion.hourly_rate)}
+                </p>
+
+                <button
+                  type="submit"
+                  className="tm-btn tm-btn-primary tm-btn-full"
+                >
+                  Send Booking Request
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* =================================
+            BOOKINGS PAGE
+        ================================= */}
+
+        {activeTab === 'bookings' && (
+          <section>
+            <div className="tm-section-heading">
+              <div>
+                <h1>My Bookings</h1>
+                <p>Manage your companion appointments.</p>
+              </div>
+
+              <button
+                className="tm-btn tm-btn-secondary"
+                onClick={loadBookings}
+              >
+                Refresh
+              </button>
+            </div>
+
+            {bookings.length === 0 ? (
+              <EmptyState
+                icon={CalendarDays}
+                title="No bookings yet"
+                description="Your booking requests will appear here."
+              />
+            ) : (
+              <div className="tm-list">
+                {bookings.map((booking) => {
+                  const isCustomer =
+                    booking.customer_id === user.id;
+
+                  const isCompanion =
+                    booking.companion_id === user.id;
+
+                  return (
+                    <article
+                      className="tm-list-card"
+                      key={booking.id}
+                    >
+                      <div className="tm-list-card-main">
+                        <div className="tm-list-icon">
+                          <CalendarDays size={23} />
+                        </div>
+
+                        <div>
+                          <h3>
+                            {isCustomer
+                              ? 'Companion Booking'
+                              : 'Customer Booking'}
+                          </h3>
+
+                          <p>
+                            {formatDateTime(booking.start_time)}
+                          </p>
+
+                          <p>
+                            <MapPin size={14} />
+                            {booking.location ||
+                              'Location available after confirmation'}
+                          </p>
+
+                          <strong>
+                            {formatCurrency(booking.total_amount)}
+                          </strong>
+                        </div>
+                      </div>
+
+                      <div className="tm-list-actions">
+                        <StatusBadge status={booking.status} />
+
+                        {booking.status === 'pending' &&
+                          isCompanion && (
+                            <>
+                              <button
+                                className="tm-btn tm-btn-primary tm-btn-small"
+                                onClick={() =>
+                                  updateBookingStatus(
+                                    booking.id,
+                                    'confirmed'
+                                  )
+                                }
+                              >
+                                Accept
+                              </button>
+
+                              <button
+                                className="tm-btn tm-btn-danger tm-btn-small"
+                                onClick={() =>
+                                  updateBookingStatus(
+                                    booking.id,
+                                    'rejected'
+                                  )
+                                }
+                              >
+                                Reject
+                              </button>
+                            </>
+                          )}
+
+                        {['pending', 'confirmed'].includes(
+                          booking.status
+                        ) && (
+                          <button
+                            className="tm-btn tm-btn-secondary tm-btn-small"
+                            onClick={() =>
+                              updateBookingStatus(
+                                booking.id,
+                                'cancelled'
+                              )
+                            }
+                          >
+                            Cancel
+                          </button>
+                        )}
+
+                        {booking.status === 'confirmed' && (
+                          <button
+                            className="tm-btn tm-btn-primary tm-btn-small"
+                            onClick={() =>
+                              openConversation(booking)
+                            }
+                          >
+                            <MessageCircle size={15} />
+                            Chat
+                          </button>
+                        )}
+
+                        {booking.status === 'confirmed' &&
+                          isCompanion && (
+                            <button
+                              className="tm-btn tm-btn-secondary tm-btn-small"
+                              onClick={() =>
+                                updateBookingStatus(
+                                  booking.id,
+                                  'completed'
+                                )
+                              }
+                            >
+                              Complete
+                            </button>
+                          )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* =================================
+            CHAT PAGE
+        ================================= */}
+
+        {activeTab === 'chat' && (
+          <section>
+            <div className="tm-section-heading">
+              <div>
+                <h1>Private Messages</h1>
+                <p>
+                  Conversations connected to confirmed bookings.
+                </p>
+              </div>
+            </div>
+
+            {!selectedConversation ? (
+              <div className="tm-list">
+                {bookings
+                  .filter(
+                    (booking) => booking.status === 'confirmed'
+                  )
+                  .map((booking) => (
+                    <article
+                      className="tm-list-card"
+                      key={booking.id}
+                    >
+                      <div className="tm-list-card-main">
+                        <div className="tm-list-icon">
+                          <MessageCircle size={22} />
+                        </div>
+
+                        <div>
+                          <h3>Confirmed Booking</h3>
+                          <p>
+                            {formatDateTime(booking.start_time)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        className="tm-btn tm-btn-primary tm-btn-small"
+                        onClick={() =>
+                          openConversation(booking)
+                        }
+                      >
+                        Open Chat
+                      </button>
+                    </article>
+                  ))}
+
+                {bookings.filter(
+                  (booking) => booking.status === 'confirmed'
+                ).length === 0 && (
+                  <EmptyState
+                    icon={MessageCircle}
+                    title="No conversations available"
+                    description="Confirm a booking to start a private conversation."
+                  />
+                )}
+              </div>
+            ) : (
+              <div className="tm-chat-window">
+                <div className="tm-chat-header">
+                  <button
+                    className="tm-icon-btn"
+                    onClick={() => {
+                      setSelectedConversation(null);
+                      setMessages([]);
+                    }}
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+
+                  <div>
+                    <h3>TimeMate Conversation</h3>
+                    <p>Private booking conversation</p>
+                  </div>
+                </div>
+
+                <div className="tm-chat-messages">
+                  {messages.map((message) => (
+                    <div
+                      key={message.id}
+                      className={
+                        message.sender_id === user.id
+                          ? 'tm-message tm-message-own'
+                          : 'tm-message tm-message-other'
+                      }
+                    >
+                      <p>{message.content}</p>
+
+                      <small>
+                        {formatDateTime(message.created_at)}
+                      </small>
+                    </div>
+                  ))}
+
+                  {messages.length === 0 && (
+                    <EmptyState
+                      icon={MessageCircle}
+                      title="Start your conversation"
+                      description="Send a message to begin."
+                    />
+                  )}
+                </div>
+
+                <form
+                  className="tm-chat-input"
+                  onSubmit={sendMessage}
+                >
+                  <input
+                    className="tm-input"
+                    type="text"
+                    placeholder="Write a message..."
+                    value={messageText}
+                    onChange={(e) =>
+                      setMessageText(e.target.value)
+                    }
+                  />
+
+                  <button
+                    type="submit"
+                    className="tm-btn tm-btn-primary"
+                    disabled={!messageText.trim()}
+                  >
+                    <Send size={18} />
+                  </button>
+                </form>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* =================================
+            BECOME A COMPANION
+        ================================= */}
+
+        {activeTab === 'apply' && (
+          <section className="tm-content-card">
+            <div className="tm-section-heading">
+              <div>
+                <h1>Become a Companion</h1>
+                <p>
+                  Apply to join the TimeMate companion community.
+                </p>
+              </div>
+            </div>
+
+            {companionProfile && (
+              <div className="tm-alert tm-alert-info">
+                Your current application status:{' '}
+                <StatusBadge status={companionProfile.status} />
+              </div>
+            )}
+
+            <form
+              className="tm-form"
+              onSubmit={submitApplication}
+            >
+              <label>About You</label>
+
+              <textarea
+                className="tm-input"
+                rows="5"
+                maxLength="1000"
+                placeholder="Introduce yourself and describe the activities you enjoy..."
+                value={applicationForm.bio}
+                onChange={(e) =>
+                  setApplicationForm({
+                    ...applicationForm,
+                    bio: e.target.value
+                  })
+                }
+                required
+              />
+
+              <label>Your City</label>
+
+              <input
+                className="tm-input"
+                type="text"
+                placeholder="Enter your city"
+                value={applicationForm.city}
+                onChange={(e) =>
+                  setApplicationForm({
+                    ...applicationForm,
+                    city: e.target.value
+                  })
+                }
+                required
+              />
+
+              <label>Hourly Rate (INR)</label>
+
+              <input
+                className="tm-input"
+                type="number"
+                min="1"
+                placeholder="Enter your hourly rate"
+                value={applicationForm.hourlyRate}
+                onChange={(e) =>
+                  setApplicationForm({
+                    ...applicationForm,
+                    hourlyRate: e.target.value
+                  })
+                }
+                required
+              />
+
+              <label>Activities You Offer</label>
+
+              <div className="tm-checkbox-grid">
+                {ACTIVITIES.map((activity) => (
+                  <label
+                    className="tm-checkbox-option"
+                    key={activity}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={applicationForm.activities.includes(
+                        activity
+                      )}
+                      onChange={(e) => {
+                        setApplicationForm((previous) => ({
+                          ...previous,
+                          activities: e.target.checked
+                            ? [...previous.activities, activity]
+                            : previous.activities.filter(
+                                (item) => item !== activity
+                              )
+                        }));
+                      }}
+                    />
+
+                    {activity}
+                  </label>
+                ))}
+              </div>
+
+              <button
+                className="tm-btn tm-btn-primary"
+                type="submit"
+              >
+                Submit Application
+                <ChevronRight size={18} />
+              </button>
+            </form>
+          </section>
+        )}
+
+        {/* =================================
+            APPLICATION STATUS
+        ================================= */}
+
+        {activeTab === 'application' && (
+          <section className="tm-content-card">
+            <h1>My Companion Application</h1>
+
+            {!companionProfile ? (
+              <EmptyState
+                icon={ShieldCheck}
+                title="No application submitted"
+                description="Apply to become a TimeMate companion."
+              />
+            ) : (
+              <div className="tm-application-details">
+                <div className="tm-application-status">
+                  <ShieldCheck size={35} />
+
+                  <div>
+                    <h2>
+                      {COMPANION_STATUSES[
+                        companionProfile.status
+                      ] || companionProfile.status}
+                    </h2>
+
+                    <p>
+                      Your application status is shown here.
+                    </p>
+                  </div>
+
+                  <StatusBadge
+                    status={companionProfile.status}
+                  />
+                </div>
+
+                <div className="tm-detail-row">
+                  <strong>City</strong>
+                  <span>{companionProfile.city}</span>
+                </div>
+
+                <div className="tm-detail-row">
+                  <strong>Hourly Rate</strong>
+                  <span>
+                    {formatCurrency(
+                      companionProfile.hourly_rate
+                    )}
+                  </span>
+                </div>
+
+                <div className="tm-detail-row">
+                  <strong>About</strong>
+                  <span>{companionProfile.bio}</span>
+                </div>
+
+                <div className="tm-detail-row">
+                  <strong>Activities</strong>
+                  <span>
+                    {(companionProfile.activities || []).join(', ')}
+                  </span>
+                </div>
+
+                <div className="tm-detail-row">
+                  <strong>Submitted</strong>
+                  <span>
+                    {formatDate(companionProfile.created_at)}
+                  </span>
+                </div>
+
+                <button
+                  className="tm-btn tm-btn-secondary"
+                  onClick={() => setActiveTab('apply')}
+                >
+                  Edit Application
+                </button>
+
+                <button
+                  className="tm-btn tm-btn-secondary"
+                  onClick={toggleAvailability}
+                  disabled={
+                    companionProfile.status !== 'approved'
+                  }
+                >
+                  {companionProfile.is_available
+                    ? 'Set Unavailable'
+                    : 'Set Available'}
+                </button>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* =================================
+            PROFILE PAGE
+        ================================= */}
+
+        {activeTab === 'profile' && (
+          <section className="tm-content-card">
+            <div className="tm-section-heading">
+              <div>
+                <h1>My Profile</h1>
+                <p>Manage your personal information.</p>
+              </div>
+            </div>
+
+            <div className="tm-profile-photo-section">
+              <Avatar
+                name={displayName}
+                image={profile?.avatar_url}
+                size="large"
+              />
+
+              <div>
+                <h3>{displayName}</h3>
+                <p>{user.email}</p>
+
+                <label className="tm-btn tm-btn-secondary tm-upload-btn">
+                  <ImageIcon size={17} />
+                  Change Photo
+
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={uploadProfilePhoto}
+                    hidden
+                  />
+                </label>
+              </div>
+            </div>
+
+            <form className="tm-form" onSubmit={saveProfile}>
+              <label>Full Name</label>
+
+              <input
+                className="tm-input"
+                type="text"
+                value={profileForm.fullName}
+                onChange={(e) =>
+                  setProfileForm({
+                    ...profileForm,
+                    fullName: e.target.value
+                  })
+                }
+                required
+              />
+
+              <label>Email</label>
+
+              <input
+                className="tm-input"
+                type="email"
+                value={user.email || ''}
+                disabled
+              />
+
+              <label>Date of Birth</label>
+
+              <input
+                className="tm-input"
+                type="date"
+                value={profileForm.dateOfBirth}
+                onChange={(e) =>
+                  setProfileForm({
+                    ...profileForm,
+                    dateOfBirth: e.target.value
+                  })
+                }
+              />
+
+              <label>City</label>
+
+              <input
+                className="tm-input"
+                type="text"
+                value={profileForm.city}
+                onChange={(e) =>
+                  setProfileForm({
+                    ...profileForm,
+                    city: e.target.value
+                  })
+                }
+              />
+
+              <button
+                className="tm-btn tm-btn-primary"
+                type="submit"
+              >
+                Save Profile
+              </button>
+            </form>
+          </section>
+        )}
+
+        {/* =================================
+            ADMIN DASHBOARD
+        ================================= */}
+
+        {activeTab === 'admin' && (
+          <section>
+            {!isAdmin ? (
+              <EmptyState
+                icon={ShieldCheck}
+                title="Admin access required"
+                description="This area is restricted to authorized administrators."
+              />
+            ) : (
+              <>
+                <div className="tm-section-heading">
+                  <div>
+                    <span className="tm-eyebrow">
+                      TIMEMATE CONTROL CENTER
+                    </span>
+
+                    <h1>Admin Dashboard</h1>
+
+                    <p>
+                      Manage users, companion applications and bookings.
+                    </p>
+                  </div>
+
+                  <button
+                    className="tm-btn tm-btn-secondary"
+                    onClick={loadAdminData}
+                  >
+                    Refresh Data
+                  </button>
+                </div>
+
+                <div className="tm-stats-grid">
+                  <div className="tm-stat-card">
+                    <Users size={23} />
+                    <span>Total Profiles</span>
+                    <strong>{adminUsers.length}</strong>
+                  </div>
+
+                  <div className="tm-stat-card">
+                    <ShieldCheck size={23} />
+                    <span>Applications</span>
+                    <strong>
+                      {adminApplications.length}
+                    </strong>
+                  </div>
+
+                  <div className="tm-stat-card">
+                    <CalendarDays size={23} />
+                    <span>Total Bookings</span>
+                    <strong>{adminBookings.length}</strong>
+                  </div>
+
+                  <div className="tm-stat-card">
+                    <Clock size={23} />
+                    <span>Pending Applications</span>
+                    <strong>
+                      {
+                        adminApplications.filter(
+                          (item) => item.status === 'pending'
+                        ).length
+                      }
+                    </strong>
+                  </div>
+                </div>
+
+                <div className="tm-admin-section">
+                  <div className="tm-section-heading">
+                    <div>
+                      <h2>Companion Applications</h2>
+                      <p>Review and manage applications.</p>
+                    </div>
+                  </div>
+
+                  {adminApplications.length === 0 ? (
+                    <EmptyState
+                      icon={ShieldCheck}
+                      title="No applications"
+                      description="New applications will appear here."
+                    />
+                  ) : (
+                    <div className="tm-table-wrap">
+                      <table className="tm-table">
+                        <thead>
+                          <tr>
+                            <th>Applicant ID</th>
+                            <th>City</th>
+                            <th>Hourly Rate</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                          </tr>
+                        </thead>
+
+                        <tbody>
+                          {adminApplications.map((item) => (
+                            <tr key={item.id}>
+                              <td>{item.user_id}</td>
+                              <td>{item.city}</td>
+                              <td>
+                                {formatCurrency(item.hourly_rate)}
+                              </td>
+                              <td>
+                                <StatusBadge status={item.status} />
+                              </td>
+                              <td>
+                                {item.status === 'pending' && (
+                                  <div className="tm-table-actions">
+                                    <button
+                                      className="tm-btn tm-btn-primary tm-btn-small"
+                                      onClick={() =>
+                                        updateApplicationStatus(
+                                          item.id,
+                                          'approved'
+                                        )
+                                      }
+                                    >
+                                      Approve
+                                    </button>
+
+                                    <button
+                                      className="tm-btn tm-btn-danger tm-btn-small"
+                                      onClick={() =>
+                                        updateApplicationStatus(
+                                          item.id,
+                                          'rejected'
+                                        )
+                                      }
+                                    >
+                                      Reject
+                                    </button>
+                                  </div>
+                                )}
+
+                                {item.status === 'approved' && (
+                                  <button
+                                    className="tm-btn tm-btn-secondary tm-btn-small"
+                                    onClick={() =>
+                                      updateApplicationStatus(
+                                        item.id,
+                                        'suspended'
+                                      )
+                                    }
+                                  >
+                                    Suspend
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+
+                <div className="tm-admin-section">
+                  <h2>Registered Profiles</h2>
+
+                  <div className="tm-table-wrap">
+                    <table className="tm-table">
+                      <thead>
+                        <tr>
+                          <th>Name</th>
+                          <th>City</th>
+                          <th>Date Joined</th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        {adminUsers.map((item) => (
+                          <tr key={item.id}>
+                            <td>{item.full_name || 'Member'}</td>
+                            <td>{item.city || 'Not provided'}</td>
+                            <td>{formatDate(item.created_at)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="tm-admin-section">
+                  <h2>Booking Records</h2>
+
+                  <div className="tm-table-wrap">
+                    <table className="tm-table">
+                      <thead>
+                        <tr>
+                          <th>Booking ID</th>
+                          <th>Amount</th>
+                          <th>Status</th>
+                          <th>Date</th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        {adminBookings.map((item) => (
+                          <tr key={item.id}>
+                            <td>{item.id}</td>
+                            <td>
+                              {formatCurrency(item.total_amount)}
+                            </td>
+                            <td>
+                              <StatusBadge status={item.status} />
+                            </td>
+                            <td>{formatDate(item.created_at)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
+            )}
+          </section>
+        )}
+      </main>
+
+      <footer className="tm-footer tm-dashboard-footer">
+        <span>© {new Date().getFullYear()} TimeMate</span>
+        <span>Connect. Explore. Enjoy.</span>
+        <span>Adults 18+ only</span>
+      </footer>
+
+      <nav className="tm-mobile-dock">
+        {[
+          { id: 'explore', icon: Home, label: 'Explore' },
+          { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
+          { id: 'chat', icon: MessageCircle, label: 'Chat' },
+          { id: 'profile', icon: User, label: 'Profile' }
+        ].map((item) => {
+          const Icon = item.icon;
+
+          return (
+            <button
+              key={item.id}
+              className={
+                activeTab === item.id ? 'active' : ''
+              }
+              onClick={() => setActiveTab(item.id)}
+            >
+              <Icon size={20} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }
