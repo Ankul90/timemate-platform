@@ -541,7 +541,7 @@ export default function App() {
     const { data, error: conversationError } = await supabase
       .from('conversations')
       .select('*')
-      .or(`customer_id.eq.${user.id},companion_id.eq.${user.id}`)
+      .or(`participant_a.eq.${user.id},participant_b.eq.${user.id}`)
       .order('created_at', { ascending: false });
 
     if (conversationError) throw conversationError;
@@ -872,9 +872,7 @@ export default function App() {
           start_time: start.toISOString(),
           end_time: end.toISOString(),
           total_amount: amount,
-          status: 'pending',
-          location: bookingForm.location.trim(),
-          notes: bookingForm.notes.trim()
+          status: 'pending'
         });
 
       if (bookingError) throw bookingError;
@@ -923,8 +921,7 @@ export default function App() {
       let query = supabase
         .from('bookings')
         .update({
-          status: newStatus,
-          updated_at: new Date().toISOString()
+          status: newStatus
         })
         .eq('id', bookingId);
 
@@ -1188,7 +1185,7 @@ export default function App() {
         .insert({
           conversation_id: selectedConversation.id,
           sender_id: user.id,
-          content
+          message_text: content
         });
 
       if (sendError) throw sendError;
@@ -2340,7 +2337,7 @@ export default function App() {
                           : 'tm-message tm-message-other'
                       }
                     >
-                      <p>{message.content}</p>
+                      <p>{message.message_text}</p>
 
                       <small>
                         {formatDateTime(message.created_at)}
@@ -2522,9 +2519,9 @@ export default function App() {
 
                   <div>
                     <h2>
-                      {COMPANION_STATUSES[
-                        companionProfile.status
-                      ] || companionProfile.status}
+                      {String(companionProfile.status || 'pending')
+                        .replaceAll('_', ' ')
+                        .replace(/^\w/, (letter) => letter.toUpperCase())}
                     </h2>
 
                     <p>
