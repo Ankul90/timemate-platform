@@ -1,0 +1,31 @@
+
+{
+  "id": "/",
+  "name": "TimeMate - Connect & Spend Time",
+  "short_name": "TimeMate",
+  "description": "Connect with trusted adult companions for activities and social experiences.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3f5fb",
+  "theme_color": "#8caee8",
+  "categories": [
+    "lifestyle",
+    "social"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
