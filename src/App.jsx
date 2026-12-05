@@ -1119,7 +1119,9 @@ export default function App() {
           .insert({
             booking_id: booking.id,
             customer_id: booking.customer_id,
-            companion_id: booking.companion_id
+            companion_id: booking.companion_id,
+            participant_a: booking.customer_id,
+            participant_b: booking.companion_id
           })
           .select()
           .single();
