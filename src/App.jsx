@@ -485,7 +485,7 @@ export default function App() {
     if (!user?.id) return;
 
     const { data, error: notificationError } = await supabase
-      .from('pds_notifications')
+      .from('timemate_notifications')
       .select('*')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
@@ -959,7 +959,7 @@ export default function App() {
 
     try {
       const { error: notificationError } = await supabase
-        .from('pds_notifications')
+        .from('timemate_notifications')
         .update({ is_read: true })
         .eq('id', notificationId)
         .eq('user_id', user.id);
@@ -987,7 +987,7 @@ export default function App() {
 
     try {
       const { error: notificationError } = await supabase
-        .from('pds_notifications')
+        .from('timemate_notifications')
         .update({ is_read: true })
         .eq('user_id', user.id)
         .eq('is_read', false);
@@ -1250,10 +1250,13 @@ export default function App() {
     }
 
     try {
-      const extension = file.name.split('.').pop() || 'jpg';
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+      if (!allowedTypes.includes(file.type)) {
+        throw new Error('Please upload a JPG, PNG, WEBP or GIF image.');
+      }
 
-      const filePath =
-        `${user.id}/${Date.now()}.${extension}`;
+      const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
+      const filePath = `${user.id}/${Date.now()}.${extension}`;
 
       const { error: uploadError } = await supabase.storage
         .from('avatars')
@@ -1263,7 +1266,15 @@ export default function App() {
           contentType: file.type
         });
 
-      if (uploadError) throw uploadError;
+      if (uploadError) {
+        if (uploadError.message?.toLowerCase().includes('bucket')) {
+          throw new Error('Storage bucket "avatars" is missing. Run TimeMate-Supabase-FINAL.sql in Supabase SQL Editor.');
+        }
+        if (uploadError.message?.toLowerCase().includes('row-level security') || uploadError.message?.toLowerCase().includes('permission')) {
+          throw new Error('Photo upload permission denied. Run the Storage policies in TimeMate-Supabase-FINAL.sql.');
+        }
+        throw uploadError;
+      }
 
       const { data: publicData } = supabase.storage
         .from('avatars')
@@ -1359,12 +1370,16 @@ export default function App() {
     }
 
     try {
-      const { error: updateError } = await supabase
+      const { data: updatedRows, error: updateError } = await supabase
         .from('companion_profiles')
         .update({ status })
-        .eq('id', applicationId);
+        .eq('id', applicationId)
+        .select('id,status');
 
       if (updateError) throw updateError;
+      if (!updatedRows?.length) {
+        throw new Error('No application was updated. Check that this account is listed in timemate_admins and the admin UPDATE policy is installed.');
+      }
 
       await loadAdminData();
       await loadCompanions();
@@ -1389,7 +1404,7 @@ export default function App() {
         {
           event: '*',
           schema: 'public',
-          table: 'pds_notifications',
+          table: 'timemate_notifications',
           filter: `user_id=eq.${user.id}`
         },
         () => {
