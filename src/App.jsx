@@ -39,6 +39,7 @@ import {
 
 import { supabase } from './lib/supabase';
 import './style.css';
+import './owner-dashboard.css';
 
 /* ==========================================
    TIMEMATE CONFIGURATION
@@ -219,6 +220,7 @@ export default function App() {
   const [adminBookings, setAdminBookings] = useState([]);
 
   const [activeTab, setActiveTab] = useState('explore');
+  const [ownerSection, setOwnerSection] = useState('overview');
 
   const [loading, setLoading] = useState(true);
   const [dataLoading, setDataLoading] = useState(false);
@@ -1353,6 +1355,12 @@ export default function App() {
     }
   }
 
+  useEffect(() => {
+    if (isAdmin && activeTab === 'admin') {
+      loadAdminData();
+    }
+  }, [isAdmin, activeTab]);
+
   /* ==========================================
      ADMIN APPLICATION REVIEW
   ========================================== */
@@ -1416,8 +1424,7 @@ export default function App() {
       supabase.removeChannel(channel);
     };
   }, [user?.id, loadNotifications]);
-
-  /* ==========================================
+    /* ==========================================
      AUTH SCREEN
   ========================================== */
 
@@ -2692,218 +2699,120 @@ export default function App() {
         )}
 
         {/* =================================
-            ADMIN DASHBOARD
+            OWNER / SUPER ADMIN CONTROL CENTER
         ================================= */}
-
         {activeTab === 'admin' && (
-          <section>
+          <section className="tm-owner-dashboard">
             {!isAdmin ? (
               <EmptyState
                 icon={ShieldCheck}
-                title="Admin access required"
-                description="This area is restricted to authorized administrators."
+                title="Owner access required"
+                description="This control center is restricted to your authorized Founder account."
               />
             ) : (
               <>
-                <div className="tm-section-heading">
+                <div className="tm-owner-topbar">
                   <div>
-                    <span className="tm-eyebrow">
-                      TIMEMATE CONTROL CENTER
-                    </span>
-
-                    <h1>Admin Dashboard</h1>
-
-                    <p>
-                      Manage users, companion applications and bookings.
-                    </p>
+                    <span className="tm-owner-eyebrow">TIMEMATE · FOUNDER CONTROL CENTER</span>
+                    <h1>Owner Dashboard</h1>
+                    <p>Manage your platform, review activity and control your business from one place.</p>
                   </div>
-
-                  <button
-                    className="tm-btn tm-btn-secondary"
-                    onClick={loadAdminData}
-                  >
-                    Refresh Data
-                  </button>
-                </div>
-
-                <div className="tm-stats-grid">
-                  <div className="tm-stat-card">
-                    <Users size={23} />
-                    <span>Total Profiles</span>
-                    <strong>{adminUsers.length}</strong>
-                  </div>
-
-                  <div className="tm-stat-card">
-                    <ShieldCheck size={23} />
-                    <span>Applications</span>
-                    <strong>
-                      {adminApplications.length}
-                    </strong>
-                  </div>
-
-                  <div className="tm-stat-card">
-                    <CalendarDays size={23} />
-                    <span>Total Bookings</span>
-                    <strong>{adminBookings.length}</strong>
-                  </div>
-
-                  <div className="tm-stat-card">
-                    <Clock size={23} />
-                    <span>Pending Applications</span>
-                    <strong>
-                      {
-                        adminApplications.filter(
-                          (item) => item.status === 'pending'
-                        ).length
-                      }
-                    </strong>
+                  <div className="tm-owner-top-actions">
+                    <span className="tm-owner-secure"><ShieldCheck size={15}/> Owner access</span>
+                    <button className="tm-btn tm-btn-secondary" onClick={loadAdminData} disabled={dataLoading}>
+                      <Activity size={16}/> {dataLoading ? 'Refreshing…' : 'Refresh data'}
+                    </button>
                   </div>
                 </div>
 
-                <div className="tm-admin-section">
-                  <div className="tm-section-heading">
-                    <div>
-                      <h2>Companion Applications</h2>
-                      <p>Review and manage applications.</p>
+                <div className="tm-owner-layout">
+                  <aside className="tm-owner-sidebar">
+                    <div className="tm-owner-side-label">BUSINESS MANAGEMENT</div>
+                    {[
+                      ['overview','Overview','Home'],
+                      ['users','Users','Users'],
+                      ['companions','Companions','Companions'],
+                      ['bookings','Bookings','Bookings'],
+                      ['finance','Revenue & Finance','Finance'],
+                      ['payouts','Payouts','Payouts'],
+                      ['countries','Countries & Currencies','Global'],
+                      ['activities','Activities & Categories','Activities'],
+                      ['safety','Safety & Verification','Safety'],
+                      ['support','Support Center','Support'],
+                      ['settings','Platform Settings','Settings']
+                    ].map(([id,label,shortLabel]) => (
+                      <button key={id} className={ownerSection === id ? 'tm-owner-side-link active' : 'tm-owner-side-link'} onClick={() => setOwnerSection(id)}>
+                        <span className="tm-owner-side-dot" />
+                        <span>{label}</span>
+                        {['finance','payouts','countries','activities','safety','support','settings'].includes(id) && <small>Setup</small>}
+                      </button>
+                    ))}
+                    <div className="tm-owner-side-note">
+                      <ShieldCheck size={17}/>
+                      <strong>Founder controls</strong>
+                      <span>Financial settings and payout approvals are reserved for your Owner account.</span>
                     </div>
-                  </div>
+                  </aside>
 
-                  {adminApplications.length === 0 ? (
-                    <EmptyState
-                      icon={ShieldCheck}
-                      title="No applications"
-                      description="New applications will appear here."
-                    />
-                  ) : (
-                    <div className="tm-table-wrap">
-                      <table className="tm-table">
-                        <thead>
-                          <tr>
-                            <th>Applicant ID</th>
-                            <th>City</th>
-                            <th>Hourly Rate</th>
-                            <th>Status</th>
-                            <th>Actions</th>
-                          </tr>
-                        </thead>
+                  <div className="tm-owner-content">
+                    {ownerSection === 'overview' && (
+                      <>
+                        <div className="tm-owner-welcome">
+                          <div><span>BUSINESS OVERVIEW</span><h2>Welcome back, Founder</h2><p>Here is the current live activity available from your connected database.</p></div>
+                          <div className="tm-owner-live"><i/> Live database summary</div>
+                        </div>
+                        <div className="tm-owner-metrics">
+                          <article className="tm-owner-metric"><span>Total registered users</span><strong>{adminUsers.length}</strong><small>Profiles currently loaded</small></article>
+                          <article className="tm-owner-metric"><span>Companion applications</span><strong>{adminApplications.length}</strong><small>{adminApplications.filter(x => x.status === 'pending').length} awaiting review</small></article>
+                          <article className="tm-owner-metric"><span>Total bookings</span><strong>{adminBookings.length}</strong><small>Booking records currently loaded</small></article>
+                          <article className="tm-owner-metric tm-owner-metric-finance"><span>TimeMate commission</span><strong>Not connected</strong><small>Payment engine setup pending · No fake revenue shown</small></article>
+                        </div>
+                        <div className="tm-owner-grid-two">
+                          <article className="tm-owner-panel">
+                            <div className="tm-owner-panel-heading"><div><h3>Companion applications</h3><p>Review new applications and account status.</p></div><button onClick={() => setOwnerSection('companions')}>View all →</button></div>
+                            {adminApplications.length === 0 ? <p className="tm-owner-empty">No companion applications found.</p> : adminApplications.slice(0,5).map(item => <div className="tm-owner-list-row" key={item.id}><div><strong>{adminUsers.find(u => u.id === item.user_id)?.full_name || 'TimeMate member'}</strong><small>{item.city || 'City not set'} · {formatCurrency(item.hourly_rate)}/hour</small></div><StatusBadge status={item.status}/></div>)}
+                          </article>
+                          <article className="tm-owner-panel">
+                            <div className="tm-owner-panel-heading"><div><h3>Recent bookings</h3><p>Latest booking activity from the database.</p></div><button onClick={() => setOwnerSection('bookings')}>View all →</button></div>
+                            {adminBookings.length === 0 ? <p className="tm-owner-empty">No booking records found.</p> : adminBookings.slice(0,5).map(item => <div className="tm-owner-list-row" key={item.id}><div><strong>{formatCurrency(item.total_amount)}</strong><small>{formatDate(item.created_at)}</small></div><StatusBadge status={item.status}/></div>)}
+                          </article>
+                        </div>
+                        <article className="tm-owner-panel tm-owner-setup-panel">
+                          <div className="tm-owner-panel-heading"><div><h3>Business systems setup</h3><p>These modules are listed now and will be connected to real database workflows in the next development steps.</p></div></div>
+                          <div className="tm-owner-setup-grid">
+                            {['Commission & payments','Companion payouts','Country / currency setup','Activity management','Identity verification','Support & disputes'].map(label => <div key={label}><span className="tm-owner-pending-dot"/><strong>{label}</strong><small>Setup pending</small></div>)}
+                          </div>
+                        </article>
+                      </>
+                    )}
 
-                        <tbody>
-                          {adminApplications.map((item) => (
-                            <tr key={item.id}>
-                              <td>{item.user_id}</td>
-                              <td>{item.city}</td>
-                              <td>
-                                {formatCurrency(item.hourly_rate)}
-                              </td>
-                              <td>
-                                <StatusBadge status={item.status} />
-                              </td>
-                              <td>
-                                {item.status === 'pending' && (
-                                  <div className="tm-table-actions">
-                                    <button
-                                      className="tm-btn tm-btn-primary tm-btn-small"
-                                      onClick={() =>
-                                        updateApplicationStatus(
-                                          item.id,
-                                          'approved'
-                                        )
-                                      }
-                                    >
-                                      Approve
-                                    </button>
+                    {ownerSection === 'users' && (
+                      <article className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Registered users</h2><p>Profiles currently available in TimeMate.</p></div><span className="tm-owner-count">{adminUsers.length} users</span></div>
+                        <div className="tm-owner-table-wrap"><table><thead><tr><th>Name</th><th>City</th><th>Joined</th><th>Account ID</th></tr></thead><tbody>{adminUsers.map(item => <tr key={item.id}><td>{item.full_name || 'Member'}</td><td>{item.city || '—'}</td><td>{formatDate(item.created_at)}</td><td>{String(item.id).slice(0,12)}…</td></tr>)}</tbody></table></div>
+                      </article>
+                    )}
 
-                                    <button
-                                      className="tm-btn tm-btn-danger tm-btn-small"
-                                      onClick={() =>
-                                        updateApplicationStatus(
-                                          item.id,
-                                          'rejected'
-                                        )
-                                      }
-                                    >
-                                      Reject
-                                    </button>
-                                  </div>
-                                )}
+                    {ownerSection === 'companions' && (
+                      <article className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Companion management</h2><p>Approve, reject or suspend companion applications.</p></div><span className="tm-owner-count">{adminApplications.length} applications</span></div>
+                        <div className="tm-owner-table-wrap"><table><thead><tr><th>Applicant</th><th>City</th><th>Hourly rate</th><th>Status</th><th>Owner actions</th></tr></thead><tbody>{adminApplications.map(item => <tr key={item.id}><td>{adminUsers.find(u => u.id === item.user_id)?.full_name || String(item.user_id).slice(0,12)}</td><td>{item.city || '—'}</td><td>{formatCurrency(item.hourly_rate)}</td><td><StatusBadge status={item.status}/></td><td><div className="tm-owner-row-actions">{item.status !== 'approved' && <button onClick={() => updateApplicationStatus(item.id,'approved')}>Approve</button>}{item.status !== 'rejected' && <button className="danger" onClick={() => updateApplicationStatus(item.id,'rejected')}>Reject</button>}{item.status === 'approved' && <button className="danger" onClick={() => updateApplicationStatus(item.id,'suspended')}>Suspend</button>}</div></td></tr>)}</tbody></table></div>
+                      </article>
+                    )}
 
-                                {item.status === 'approved' && (
-                                  <button
-                                    className="tm-btn tm-btn-secondary tm-btn-small"
-                                    onClick={() =>
-                                      updateApplicationStatus(
-                                        item.id,
-                                        'suspended'
-                                      )
-                                    }
-                                  >
-                                    Suspend
-                                  </button>
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
+                    {ownerSection === 'bookings' && (
+                      <article className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Booking management</h2><p>Current booking records. Payment status will be connected with the payment engine.</p></div><span className="tm-owner-count">{adminBookings.length} bookings</span></div>
+                        <div className="tm-owner-table-wrap"><table><thead><tr><th>Booking</th><th>Customer</th><th>Companion</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>{adminBookings.map(item => <tr key={item.id}><td>{String(item.id).slice(0,10)}…</td><td>{String(item.customer_id || '—').slice(0,10)}…</td><td>{String(item.companion_id || '—').slice(0,10)}…</td><td>{formatCurrency(item.total_amount)}</td><td><StatusBadge status={item.status}/></td><td>{formatDate(item.created_at)}</td></tr>)}</tbody></table></div>
+                      </article>
+                    )}
 
-                <div className="tm-admin-section">
-                  <h2>Registered Profiles</h2>
-
-                  <div className="tm-table-wrap">
-                    <table className="tm-table">
-                      <thead>
-                        <tr>
-                          <th>Name</th>
-                          <th>City</th>
-                          <th>Date Joined</th>
-                        </tr>
-                      </thead>
-
-                      <tbody>
-                        {adminUsers.map((item) => (
-                          <tr key={item.id}>
-                            <td>{item.full_name || 'Member'}</td>
-                            <td>{item.city || 'Not provided'}</td>
-                            <td>{formatDate(item.created_at)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <div className="tm-admin-section">
-                  <h2>Booking Records</h2>
-
-                  <div className="tm-table-wrap">
-                    <table className="tm-table">
-                      <thead>
-                        <tr>
-                          <th>Booking ID</th>
-                          <th>Amount</th>
-                          <th>Status</th>
-                          <th>Date</th>
-                        </tr>
-                      </thead>
-
-                      <tbody>
-                        {adminBookings.map((item) => (
-                          <tr key={item.id}>
-                            <td>{item.id}</td>
-                            <td>
-                              {formatCurrency(item.total_amount)}
-                            </td>
-                            <td>
-                              <StatusBadge status={item.status} />
-                            </td>
-                            <td>{formatDate(item.created_at)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    {['finance','payouts','countries','activities','safety','support','settings'].includes(ownerSection) && (
+                      <article className="tm-owner-panel tm-owner-module-pending">
+                        <div className="tm-owner-module-icon"><ShieldCheck size={28}/></div>
+                        <span className="tm-owner-eyebrow">OWNER CONTROL MODULE</span>
+                        <h2>{{finance:'Revenue & Finance',payouts:'Companion Payouts',countries:'Countries & Currencies',activities:'Activities & Categories',safety:'Safety & Verification',support:'Support Center',settings:'Platform Settings'}[ownerSection]}</h2>
+                        <p>This module is included in your Owner Dashboard structure. Its real database tables, secure actions and reports will be connected next. No sample transactions or fake financial totals are displayed.</p>
+                        <span className="tm-owner-module-status">Setup pending · Not active yet</span>
+                      </article>
+                    )}
                   </div>
                 </div>
               </>
@@ -2943,4 +2852,5 @@ export default function App() {
       </nav>
     </div>
   );
-}
+      }
+
