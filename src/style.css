@@ -2489,3 +2489,51 @@ body {
 .tm-maintenance-screen .tm-auth-card {
   text-align: center;
 }
+
+
+/* TimeMate Owner Display Settings */
+.tm-display-color-control { display:flex; align-items:center; gap:12px; min-height:44px; }
+.tm-display-color-control input[type="color"] { width:54px; height:38px; padding:3px; border:1px solid rgba(130,150,190,.3); border-radius:10px; background:transparent; cursor:pointer; }
+.tm-display-color-control span { color:#c5d3e8; font-size:13px; font-family:monospace; }
+.tm-display-settings-note { margin:4px 0 0; color:#93a6c2; font-size:12px; line-height:1.6; }
+.tm-dashboard-page { --tm-accent:var(--tm-display-accent,#6d5dfc); }
+.tm-dashboard-page .tm-btn-primary,
+.tm-dashboard-page .tm-search-bar button,
+.tm-dashboard-page .tm-social-comment-form button { background:var(--tm-accent); }
+.tm-dashboard-page .tm-nav-link.active,
+.tm-dashboard-page .tm-mobile-dock button.active { color:var(--tm-accent); }
+.tm-dashboard-page.tm-font-small { font-size:14px; }
+.tm-dashboard-page.tm-font-medium { font-size:16px; }
+.tm-dashboard-page.tm-font-large { font-size:18px; }
+.tm-dashboard-page.tm-density-compact .tm-content-card,
+.tm-dashboard-page.tm-density-compact .tm-owner-panel,
+.tm-dashboard-page.tm-density-compact .tm-social-post,
+.tm-dashboard-page.tm-density-compact .tm-social-compose { padding:14px; }
+.tm-dashboard-page.tm-density-compact .tm-companion-grid { gap:12px; }
+.tm-dashboard-page.tm-density-comfortable .tm-content-card,
+.tm-dashboard-page.tm-density-comfortable .tm-owner-panel { padding:24px; }
+.tm-dashboard-page.tm-theme-light { background:#f4f6fb; color:#202945; }
+.tm-dashboard-page.tm-theme-light .tm-header,
+.tm-dashboard-page.tm-theme-light .tm-mobile-dock { background:#fff; color:#202945; border-color:#e4e8f1; }
+.tm-dashboard-page.tm-theme-light .tm-brand,
+.tm-dashboard-page.tm-theme-light .tm-profile-shortcut,
+.tm-dashboard-page.tm-theme-light .tm-nav-link { color:#28334d; }
+.tm-dashboard-page.tm-theme-light .tm-content-card,
+.tm-dashboard-page.tm-theme-light .tm-owner-panel,
+.tm-dashboard-page.tm-theme-light .tm-list-card,
+.tm-dashboard-page.tm-theme-light .tm-chat-window { background:#fff; color:#26324b; border-color:#e2e7f0; }
+.tm-dashboard-page.tm-theme-light .tm-section-heading h1,
+.tm-dashboard-page.tm-theme-light .tm-section-heading h2,
+.tm-dashboard-page.tm-theme-light .tm-owner-panel h2,
+.tm-dashboard-page.tm-theme-light .tm-owner-panel h3 { color:#202945; }
+.tm-dashboard-page.tm-theme-light .tm-social-compose,
+.tm-dashboard-page.tm-theme-light .tm-social-post { background:#fff; color:#26324b; border-color:#e2e7f0; }
+.tm-dashboard-page.tm-theme-light .tm-social-compose textarea,
+.tm-dashboard-page.tm-theme-light .tm-social-comment-form input { background:#f7f8fc; color:#26324b; }
+.tm-dashboard-page.tm-theme-system { color-scheme:light dark; }
+@media (prefers-color-scheme: dark) {
+  .tm-dashboard-page.tm-theme-system { background:#0b1423; color:#eaf1ff; }
+}
+@media (prefers-color-scheme: light) {
+  .tm-dashboard-page.tm-theme-system { background:#f4f6fb; color:#202945; }
+}
