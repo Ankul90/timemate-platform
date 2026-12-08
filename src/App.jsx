@@ -1444,7 +1444,21 @@ export default function App() {
       if (data?.error) throw new Error(data.error);
       await loadAdminData(); await loadCompanions();
       setSuccess(data?.message || (displayLabel + ' deleted successfully.'));
-    } catch (err) { setError(getErrorMessage(err)); }
+    } catch (err) {
+      let message = getErrorMessage(err);
+      // Supabase FunctionsHttpError keeps the Edge Function response in context.
+      // Read its JSON body so the Owner sees the actual server-side reason.
+      try {
+        if (err?.context && typeof err.context.json === 'function') {
+          const payload = await err.context.json();
+          if (payload?.error) message = payload.error;
+          else if (payload?.message) message = payload.message;
+        }
+      } catch {
+        // Keep the original error when the response body is unavailable.
+      }
+      setError(message);
+    }
   }
 
   /* ==========================================
