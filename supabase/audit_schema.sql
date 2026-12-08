@@ -63,7 +63,7 @@ SELECT jsonb_pretty(
       SELECT COALESCE(
         jsonb_agg(
           jsonb_build_object(
-            'table_name', policyname,
+            'table_name', tablename,
             'policy_name', policyname,
             'command', cmd,
             'roles', roles,
