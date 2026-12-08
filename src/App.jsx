@@ -757,6 +757,22 @@ export default function App() {
      SUBMIT COMPANION APPLICATION
   ========================================== */
 
+  async function deleteMyApplication() {
+    if (!user?.id || !companionProfile?.id) return;
+    if (!window.confirm('Delete your companion application? This cannot be undone.')) return;
+    setError(''); setSuccess('');
+    try {
+      const { count, error: checkError } = await supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('companion_id', companionProfile.id);
+      if (checkError) throw checkError;
+      if (count > 0) throw new Error('This application has booking history and cannot be deleted. Contact support.');
+      const { data, error: deleteError } = await supabase.from('companion_profiles').delete().eq('user_id', user.id).select('id');
+      if (deleteError) throw deleteError;
+      if (!data?.length) throw new Error('Application was not deleted. Check database permissions.');
+      setCompanionProfile(null); setApplicationForm({ bio: '', city: profile?.city || '', hourlyRate: '', activities: [] });
+      await loadCompanions(); setSuccess('Your companion application has been deleted.'); setActiveTab('apply');
+    } catch (err) { setError(getErrorMessage(err)); }
+  }
+
   async function submitApplication(event) {
     event.preventDefault();
 
