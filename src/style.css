@@ -2679,3 +2679,25 @@ body {
   .tm-platform-setting-row strong { font-size: 14px !important; }
   .tm-platform-setting-row small { font-size: 12px !important; }
 }
+
+
+/* Improve TimeMate feed composer text contrast */
+.tm-dashboard-page .tm-social-compose textarea {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border: 1px solid #cbd5e1 !important;
+  caret-color: #111827 !important;
+  font-weight: 500;
+  color-scheme: light;
+}
+.tm-dashboard-page .tm-social-compose textarea::placeholder {
+  color: #475569 !important;
+  opacity: 1 !important;
+  font-weight: 500;
+}
+.tm-dashboard-page .tm-social-compose textarea:focus {
+  background: #ffffff !important;
+  color: #111827 !important;
+  border-color: #6d5dfc !important;
+  box-shadow: 0 0 0 3px rgba(109, 93, 252, 0.16) !important;
+}
