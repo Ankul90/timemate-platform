@@ -226,7 +226,12 @@ export default function App() {
     allow_companion_applications: true,
     require_companion_verification: true,
     public_feed_enabled: true,
-    comments_enabled: true
+    comments_enabled: true,
+    display_theme: 'dark',
+    display_accent: '#6d5dfc',
+    display_font_size: 'medium',
+    display_density: 'comfortable',
+    display_home: 'explore'
   });
   const [platformSettingsLoaded, setPlatformSettingsLoaded] = useState(false);
   const [platformSettingsSaving, setPlatformSettingsSaving] = useState(false);
@@ -932,7 +937,12 @@ export default function App() {
         allow_companion_applications: Boolean(platformSettings.allow_companion_applications),
         require_companion_verification: Boolean(platformSettings.require_companion_verification),
         public_feed_enabled: Boolean(platformSettings.public_feed_enabled),
-        comments_enabled: Boolean(platformSettings.comments_enabled)
+        comments_enabled: Boolean(platformSettings.comments_enabled),
+        display_theme: ['dark', 'light', 'system'].includes(platformSettings.display_theme) ? platformSettings.display_theme : 'dark',
+        display_accent: /^#[0-9A-Fa-f]{6}$/.test(platformSettings.display_accent || '') ? platformSettings.display_accent : '#6d5dfc',
+        display_font_size: ['small', 'medium', 'large'].includes(platformSettings.display_font_size) ? platformSettings.display_font_size : 'medium',
+        display_density: ['compact', 'comfortable'].includes(platformSettings.display_density) ? platformSettings.display_density : 'comfortable',
+        display_home: ['explore', 'feed'].includes(platformSettings.display_home) ? platformSettings.display_home : 'explore'
       };
 
       if (payload.support_email && !isValidEmail(payload.support_email)) {
@@ -2366,7 +2376,11 @@ export default function App() {
   ========================================== */
 
   return (
-    <div className="tm-page tm-dashboard-page">
+    <div
+      className={`tm-page tm-dashboard-page tm-theme-${platformSettings.display_theme || 'dark'} tm-font-${platformSettings.display_font_size || 'medium'} tm-density-${platformSettings.display_density || 'comfortable'}`}
+      style={{ '--tm-display-accent': platformSettings.display_accent || '#6d5dfc' }}
+      data-display-theme={platformSettings.display_theme || 'dark'}
+    >
 
       <header className="tm-header tm-dashboard-header">
         <div className="tm-brand">
@@ -3775,8 +3789,40 @@ export default function App() {
                               ))}
                             </section>
 
+                            <section className="tm-platform-settings-group">
+                              <h3>Display & Appearance</h3>
+                              <label>Website Theme</label>
+                              <select className="tm-input" value={platformSettings.display_theme || 'dark'} onChange={(event) => updatePlatformSetting('display_theme', event.target.value)}>
+                                <option value="dark">Dark</option>
+                                <option value="light">Light</option>
+                                <option value="system">Use device setting</option>
+                              </select>
+                              <label>Primary Accent Colour</label>
+                              <div className="tm-display-color-control">
+                                <input type="color" aria-label="Primary accent colour" value={platformSettings.display_accent || '#6d5dfc'} onChange={(event) => updatePlatformSetting('display_accent', event.target.value)} />
+                                <span>{platformSettings.display_accent || '#6d5dfc'}</span>
+                              </div>
+                              <label>Font Size</label>
+                              <select className="tm-input" value={platformSettings.display_font_size || 'medium'} onChange={(event) => updatePlatformSetting('display_font_size', event.target.value)}>
+                                <option value="small">Small</option>
+                                <option value="medium">Medium</option>
+                                <option value="large">Large</option>
+                              </select>
+                              <label>Layout Spacing</label>
+                              <select className="tm-input" value={platformSettings.display_density || 'comfortable'} onChange={(event) => updatePlatformSetting('display_density', event.target.value)}>
+                                <option value="comfortable">Comfortable</option>
+                                <option value="compact">Compact</option>
+                              </select>
+                              <label>Default Member Home Page</label>
+                              <select className="tm-input" value={platformSettings.display_home || 'explore'} onChange={(event) => updatePlatformSetting('display_home', event.target.value)}>
+                                <option value="explore">Explore Companions</option>
+                                <option value="feed">Home Feed</option>
+                              </select>
+                              <p className="tm-display-settings-note">These options control the appearance and first screen shown to members. Changes apply after saving and refreshing the website.</p>
+                            </section>
+
                             <button className="tm-btn tm-btn-primary" type="submit" disabled={platformSettingsSaving || !isAdmin}>
-                              {platformSettingsSaving ? 'Saving settings…' : 'Save Platform Settings'}
+                              {platformSettingsSaving ? 'Saving settings…' : 'Save All Settings'}
                             </button>
                           </form>
                         )}
