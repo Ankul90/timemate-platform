@@ -3043,11 +3043,18 @@ export default function App() {
                             {formatDateTime(booking.start_time)}
                           </p>
 
-                          <p>
+                          <p className="tm-booking-detail">
                             <MapPin size={14} />
-                            {booking.location ||
-                              'Location available after confirmation'}
+                            <strong>Meeting location:</strong>{' '}
+                            {booking.meeting_location || 'Not provided'}
                           </p>
+
+                          {booking.notes && (
+                            <p className="tm-booking-detail">
+                              <strong>Customer notes:</strong>{' '}
+                              {booking.notes}
+                            </p>
+                          )}
 
                           <strong>
                             {formatCurrency(booking.total_amount)}
