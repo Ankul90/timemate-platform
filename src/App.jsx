@@ -1299,6 +1299,8 @@ export default function App() {
           companion_id: companion.id,
           start_time: start.toISOString(),
           end_time: end.toISOString(),
+          meeting_location: bookingForm.location.trim(),
+          notes: bookingForm.notes.trim() || null,
           total_amount: amount,
           status: 'pending'
         });
