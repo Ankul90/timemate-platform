@@ -466,12 +466,29 @@ export default function App() {
   const loadBookings = useCallback(async () => {
     if (!user?.id) return;
 
-    const { data, error: bookingError } = await supabase
+    // bookings.companion_id stores companion_profiles.id,
+    // not the companion's auth user ID.
+    const { data: myApplication, error: applicationError } = await supabase
+      .from('companion_profiles')
+      .select('id')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (applicationError) throw applicationError;
+
+    let query = supabase
       .from('bookings')
       .select('*')
-      .or(
-        `customer_id.eq.${user.id},companion_id.eq.${user.id}`
-      )
+      .eq('customer_id', user.id);
+
+    if (myApplication?.id) {
+      query = supabase
+        .from('bookings')
+        .select('*')
+        .or(`customer_id.eq.${user.id},companion_id.eq.${myApplication.id}`);
+    }
+
+    const { data, error: bookingError } = await query
       .order('created_at', { ascending: false });
 
     if (bookingError) throw bookingError;
@@ -822,7 +839,7 @@ export default function App() {
   ========================================== */
 
   async function createBooking(companion) {
-    if (!user?.id || !companion?.user_id) {
+    if (!user?.id || !companion?.id || !companion?.user_id) {
       setError('Please sign in to make a booking.');
       return;
     }
@@ -870,7 +887,7 @@ export default function App() {
         .from('bookings')
         .insert({
           customer_id: user.id,
-          companion_id: companion.user_id,
+          companion_id: companion.id,
           start_time: start.toISOString(),
           end_time: end.toISOString(),
           total_amount: amount,
@@ -920,24 +937,12 @@ export default function App() {
     setSuccess('');
 
     try {
-      let query = supabase
+      // Database RLS + trigger validate whether this user may perform
+      // this exact status transition (customer or companion).
+      const { error: updateError } = await supabase
         .from('bookings')
-        .update({
-          status: newStatus
-        })
+        .update({ status: newStatus })
         .eq('id', bookingId);
-
-      if (newStatus === 'confirmed' || newStatus === 'rejected') {
-        query = query.eq('companion_id', user.id);
-      } else if (newStatus === 'completed') {
-        query = query.eq('companion_id', user.id);
-      } else {
-        query = query.or(
-          `customer_id.eq.${user.id},companion_id.eq.${user.id}`
-        );
-      }
-
-      const { error: updateError } = await query;
 
       if (updateError) throw updateError;
 
@@ -1110,6 +1115,21 @@ export default function App() {
 
       if (findError) throw findError;
 
+      // bookings.companion_id is a companion_profiles.id.
+      // conversations.companion_id and participants use auth user IDs.
+      const { data: companionRow, error: companionLookupError } = await supabase
+        .from('companion_profiles')
+        .select('user_id')
+        .eq('id', booking.companion_id)
+        .maybeSingle();
+
+      if (companionLookupError) throw companionLookupError;
+      if (!companionRow?.user_id) {
+        throw new Error('The companion account for this booking could not be found.');
+      }
+
+      const companionUserId = companionRow.user_id;
+
       let conversation = existing;
 
       if (!conversation) {
@@ -1118,9 +1138,9 @@ export default function App() {
           .insert({
             booking_id: booking.id,
             customer_id: booking.customer_id,
-            companion_id: booking.companion_id,
+            companion_id: companionUserId,
             participant_a: booking.customer_id,
-            participant_b: booking.companion_id
+            participant_b: companionUserId
           })
           .select()
           .single();
@@ -2137,7 +2157,7 @@ export default function App() {
                     booking.customer_id === user.id;
 
                   const isCompanion =
-                    booking.companion_id === user.id;
+                    booking.companion_id === companionProfile?.id;
 
                   return (
                     <article
