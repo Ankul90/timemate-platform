@@ -319,6 +319,9 @@ export default function App() {
 
       if (data?.settings) {
         setPlatformSettings((current) => ({ ...current, ...data.settings }));
+        if (data.settings.display_home === 'feed' && data.settings.public_feed_enabled !== false) {
+          setActiveTab('feed');
+        }
       }
       setPlatformSettingsLoaded(true);
     }
