@@ -172,7 +172,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 
 declare
   profile_owner uuid;
@@ -198,7 +198,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists timemate_guard_companion_verification on public.companion_verification_submissions;
 create trigger timemate_guard_companion_verification
