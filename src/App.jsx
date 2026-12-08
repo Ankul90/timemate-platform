@@ -1433,6 +1433,20 @@ export default function App() {
     }
   }
 
+  async function deleteAdminRecord(action, recordId, displayLabel) {
+    if (!isAdmin) { setError('Only an authorized Owner can delete records.'); return; }
+    if (action === 'delete_user' && recordId === user?.id) { setError('You cannot delete the account you are currently using as Owner.'); return; }
+    if (!window.confirm('Permanently delete this ' + displayLabel + '? This action cannot be undone.')) return;
+    setError(''); setSuccess('');
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke('timemate-owner-delete', { body: { action, recordId } });
+      if (invokeError) throw invokeError;
+      if (data?.error) throw new Error(data.error);
+      await loadAdminData(); await loadCompanions();
+      setSuccess(data?.message || (displayLabel + ' deleted successfully.'));
+    } catch (err) { setError(getErrorMessage(err)); }
+  }
+
   /* ==========================================
      REALTIME NOTIFICATIONS
   ========================================== */
@@ -2618,6 +2632,13 @@ export default function App() {
                 </button>
 
                 <button
+                  className="tm-btn tm-btn-danger"
+                  onClick={deleteMyApplication}
+                >
+                  Delete My Application
+                </button>
+
+                <button
                   className="tm-btn tm-btn-secondary"
                   onClick={toggleAvailability}
                   disabled={
@@ -2780,7 +2801,7 @@ export default function App() {
                       <button key={id} className={ownerSection === id ? 'tm-owner-side-link active' : 'tm-owner-side-link'} onClick={() => setOwnerSection(id)}>
                         <span className="tm-owner-side-dot" />
                         <span>{label}</span>
-                        {['finance','payouts','countries','activities','safety','support','settings'].includes(id) && <small>Setup</small>}
+                        {['finance','payouts','countries','activities','safety','support','settings'].includes(id) && <small>Coming soon</small>}
                       </button>
                     ))}
                     <div className="tm-owner-side-note">
@@ -2824,13 +2845,13 @@ export default function App() {
 
                     {ownerSection === 'users' && (
                       <article className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Registered users</h2><p>Profiles currently available in TimeMate.</p></div><span className="tm-owner-count">{adminUsers.length} users</span></div>
-                        <div className="tm-owner-table-wrap"><table><thead><tr><th>Name</th><th>City</th><th>Joined</th><th>Account ID</th></tr></thead><tbody>{adminUsers.map(item => <tr key={item.id}><td>{item.full_name || 'Member'}</td><td>{item.city || '—'}</td><td>{formatDate(item.created_at)}</td><td>{String(item.id).slice(0,12)}…</td></tr>)}</tbody></table></div>
+                        <div className="tm-owner-table-wrap"><table><thead><tr><th>Name</th><th>City</th><th>Joined</th><th>Account ID</th><th>Owner actions</th></tr></thead><tbody>{adminUsers.map(item => <tr key={item.id}><td>{item.full_name || 'Member'}</td><td>{item.city || '—'}</td><td>{formatDate(item.created_at)}</td><td>{String(item.id).slice(0,12)}…</td><td><div className="tm-owner-row-actions"><button className="danger" disabled={item.id === user?.id} onClick={() => deleteAdminRecord('delete_user', item.id, 'user account')}>Delete account</button></div></td></tr>)}</tbody></table></div>
                       </article>
                     )}
 
                     {ownerSection === 'companions' && (
                       <article className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Companion management</h2><p>Approve, reject or suspend companion applications.</p></div><span className="tm-owner-count">{adminApplications.length} applications</span></div>
-                        <div className="tm-owner-table-wrap"><table><thead><tr><th>Applicant</th><th>City</th><th>Hourly rate</th><th>Status</th><th>Owner actions</th></tr></thead><tbody>{adminApplications.map(item => <tr key={item.id}><td>{adminUsers.find(u => u.id === item.user_id)?.full_name || String(item.user_id).slice(0,12)}</td><td>{item.city || '—'}</td><td>{formatCurrency(item.hourly_rate)}</td><td><StatusBadge status={item.status}/></td><td><div className="tm-owner-row-actions">{item.status !== 'approved' && <button onClick={() => updateApplicationStatus(item.id,'approved')}>Approve</button>}{item.status !== 'rejected' && <button className="danger" onClick={() => updateApplicationStatus(item.id,'rejected')}>Reject</button>}{item.status === 'approved' && <button className="danger" onClick={() => updateApplicationStatus(item.id,'suspended')}>Suspend</button>}</div></td></tr>)}</tbody></table></div>
+                        <div className="tm-owner-table-wrap"><table><thead><tr><th>Applicant</th><th>City</th><th>Hourly rate</th><th>Status</th><th>Owner actions</th></tr></thead><tbody>{adminApplications.map(item => <tr key={item.id}><td>{adminUsers.find(u => u.id === item.user_id)?.full_name || String(item.user_id).slice(0,12)}</td><td>{item.city || '—'}</td><td>{formatCurrency(item.hourly_rate)}</td><td><StatusBadge status={item.status}/></td><td><div className="tm-owner-row-actions">{item.status !== 'approved' && <button onClick={() => updateApplicationStatus(item.id,'approved')}>Approve</button>}{item.status !== 'rejected' && <button className="danger" onClick={() => updateApplicationStatus(item.id,'rejected')}>Reject</button>}{item.status === 'approved' && <button className="danger" onClick={() => updateApplicationStatus(item.id,'suspended')}>Suspend</button>}<button className="danger" onClick={() => deleteAdminRecord('delete_application', item.id, 'companion application')}>Delete application</button></div></td></tr>)}</tbody></table></div>
                       </article>
                     )}
 
