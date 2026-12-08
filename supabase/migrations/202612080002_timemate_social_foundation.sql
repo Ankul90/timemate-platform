@@ -203,4 +203,19 @@ using (
   and (storage.foldername(name))[1] = auth.uid()::text
 );
 
+
+-- API role grants; row-level security above remains the access boundary.
+grant usage on schema public to anon, authenticated;
+grant select on public.timemate_social_profiles,
+  public.timemate_posts,
+  public.timemate_post_likes,
+  public.timemate_post_comments
+to anon, authenticated;
+grant insert, update, delete on public.timemate_social_profiles,
+  public.timemate_posts,
+  public.timemate_post_comments
+to authenticated;
+grant insert, delete on public.timemate_post_likes
+to authenticated;
+
 commit;
