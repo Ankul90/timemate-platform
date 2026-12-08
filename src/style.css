@@ -2277,3 +2277,69 @@ body {
     height: 96px;
   }
 }
+
+
+/* TimeMate Point 3 - identity verification */
+.tm-verification-panel {
+  margin: 24px 0;
+  padding: 22px;
+  border: 1px solid rgba(115, 145, 190, 0.22);
+  border-radius: 18px;
+  background: rgba(18, 31, 52, 0.72);
+}
+.tm-verification-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tm-verification-heading > div { flex: 1; min-width: 0; }
+.tm-verification-heading h3 { margin: 0 0 5px; }
+.tm-verification-heading p,
+.tm-verification-note,
+.tm-verification-upload small {
+  margin: 0;
+  color: var(--muted, #9aabc2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.tm-verification-note { margin-top: 14px; }
+.tm-verification-upload {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.tm-verification-upload input[type="file"] {
+  width: 100%;
+  padding: 12px;
+  border: 1px dashed rgba(115, 145, 190, 0.38);
+  border-radius: 12px;
+  color: inherit;
+  background: rgba(5, 13, 25, 0.35);
+}
+.tm-verification-success {
+  margin: 14px 0 0;
+  color: #55d6a2;
+  font-weight: 600;
+}
+.tm-verification-admin-panel { margin-top: 22px; }
+.tm-verification-admin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid rgba(115, 145, 190, 0.16);
+}
+.tm-verification-admin-row > div:first-child {
+  display: grid;
+  gap: 5px;
+}
+.tm-verification-admin-row small {
+  color: var(--muted, #9aabc2);
+}
+@media (max-width: 700px) {
+  .tm-verification-panel { padding: 16px; }
+  .tm-verification-heading { align-items: flex-start; flex-wrap: wrap; }
+  .tm-verification-admin-row { align-items: flex-start; flex-direction: column; }
+  .tm-verification-admin-row .tm-owner-row-actions { width: 100%; flex-wrap: wrap; }
+}
