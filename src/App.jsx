@@ -615,7 +615,11 @@ export default function App() {
     setError('');
 
     try {
-      await Promise.all([
+      // Check Owner access independently so a missing optional feature table
+      // cannot prevent the Admin Dashboard from appearing.
+      await checkAdminAccess();
+
+      const results = await Promise.allSettled([
         loadProfile(),
         loadCompanions(),
         loadBookings(),
@@ -625,7 +629,14 @@ export default function App() {
         loadConversations()
       ]);
 
-      await checkAdminAccess();
+      const failedLoads = results
+        .map((result, index) => ({ result, index }))
+        .filter(({ result }) => result.status === 'rejected');
+
+      if (failedLoads.length) {
+        const firstError = failedLoads[0].result.reason;
+        setError(getErrorMessage(firstError));
+      }
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
