@@ -2283,7 +2283,7 @@ export default function App() {
               </div>
             )}
 
-            {authMode !== 'reset' && (
+            {authMode !== 'reset' && (platformSettings.allow_new_signups || authMode !== 'login') && (
               <div className="tm-auth-switch">
                 {authMode === 'signup'
                   ? 'Already have an account?'
@@ -2345,6 +2345,21 @@ export default function App() {
     user.user_metadata?.full_name ||
     user.email ||
     'TimeMate Member';
+
+  if (session && user && platformSettings.maintenance_mode && !isAdmin) {
+    return (
+      <div className="tm-page tm-auth-page tm-maintenance-screen">
+        <main className="tm-auth-main">
+          <section className="tm-auth-card">
+            <div className="tm-logo tm-logo-large">T</div>
+            <h1>TimeMate is under maintenance</h1>
+            <p>We are making improvements. Please check back soon.</p>
+            <button className="tm-btn tm-btn-primary tm-btn-full" onClick={logout}>Sign Out</button>
+          </section>
+        </main>
+      </div>
+    );
+  }
 
   /* ==========================================
      MAIN APPLICATION UI
@@ -2523,6 +2538,10 @@ export default function App() {
         {/* =================================
             SOCIAL HOME FEED
         ================================= */}
+        {activeTab === 'feed' && !platformSettings.public_feed_enabled && (
+          <section className="tm-content-card"><EmptyState icon={Home} title="Home Feed is temporarily unavailable" description="The TimeMate Owner has temporarily disabled the community feed." /></section>
+        )}
+
         {activeTab === 'feed' && platformSettings.public_feed_enabled && (
           <section className="tm-social-feed">
             <div className="tm-welcome-section">
@@ -3175,7 +3194,7 @@ export default function App() {
             BECOME A COMPANION
         ================================= */}
 
-        {activeTab === 'apply' && (
+        {activeTab === 'apply' && platformSettings.allow_companion_applications && (
           <section className="tm-content-card">
             <div className="tm-section-heading">
               <div>
