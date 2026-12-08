@@ -2422,3 +2422,70 @@ body {
 .tm-profile-song-form .tm-section-heading {
   margin-bottom: 8px;
 }
+
+
+/* TimeMate Owner Platform Settings */
+.tm-platform-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.tm-platform-settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid rgba(120, 150, 195, 0.18);
+  border-radius: 16px;
+  background: rgba(10, 22, 40, 0.42);
+}
+.tm-platform-settings-group h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+.tm-platform-settings-group > label:not(.tm-platform-setting-row) {
+  font-size: 13px;
+  font-weight: 600;
+  color: #c5d3e8;
+}
+.tm-platform-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-top: 1px solid rgba(120, 150, 195, 0.13);
+  cursor: pointer;
+}
+.tm-platform-setting-row > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tm-platform-setting-row strong {
+  font-size: 14px;
+  color: #e8f0ff;
+}
+.tm-platform-setting-row small {
+  max-width: 620px;
+  color: #93a6c2;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.tm-platform-setting-row input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  accent-color: #7c83ff;
+  cursor: pointer;
+}
+.tm-platform-settings-form > .tm-btn {
+  align-self: flex-start;
+}
+.tm-maintenance-screen {
+  min-height: 100vh;
+}
+.tm-maintenance-screen .tm-auth-card {
+  text-align: center;
+}
