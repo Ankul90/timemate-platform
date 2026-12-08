@@ -80,7 +80,7 @@ with check (
   and verification_status = 'unverified'
   and verified_by is null
   and verified_at is null
-  and admin_notes is null
+
 );
 
 drop policy if exists "Companion profiles user update own" on public.companion_profiles;
@@ -173,6 +173,7 @@ language plpgsql
 security definer
 set search_path = public
 as $
+
 declare
   profile_owner uuid;
 begin
