@@ -1662,21 +1662,24 @@ export default function App() {
                 </>
               )}
 
-              <label>Email Address</label>
-
-              <input
-                className="tm-input"
-                type="email"
-                placeholder="you@example.com"
-                value={authForm.email}
-                onChange={(e) =>
-                  setAuthForm({
-                    ...authForm,
-                    email: e.target.value
-                  })
-                }
-                required
-              />
+              {authMode !== 'reset' && (
+                <>
+                  <label>Email Address</label>
+                  <input
+                    className="tm-input"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={authForm.email}
+                    onChange={(e) =>
+                      setAuthForm({
+                        ...authForm,
+                        email: e.target.value
+                      })
+                    }
+                    required
+                  />
+                </>
+              )}
 
               {authMode !== 'forgot' && (
                 <>
