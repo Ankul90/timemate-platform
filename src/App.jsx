@@ -3456,13 +3456,13 @@ export default function App() {
                 onChange={(event) => setProfileSongUrl(event.target.value)}
               />
 
-              {profileSongUrl && /\\.(mp3|m4a|ogg|wav)(\\?.*)?$/i.test(profileSongUrl) && (
+              {profileSongUrl && /\.(mp3|m4a|ogg|wav)(\?.*)?$/i.test(profileSongUrl) && (
                 <audio className="tm-profile-song-player" controls preload="none" src={profileSongUrl}>
                   Your browser does not support audio playback.
                 </audio>
               )}
 
-              {profileSongUrl && !/\\.(mp3|m4a|ogg|wav)(\\?.*)?$/i.test(profileSongUrl) && (
+              {profileSongUrl && !/\.(mp3|m4a|ogg|wav)(\?.*)?$/i.test(profileSongUrl) && (
                 <a className="tm-btn tm-btn-secondary" href={profileSongUrl} target="_blank" rel="noopener noreferrer">
                   Open Song Link
                 </a>
