@@ -207,6 +207,9 @@ export default function App() {
   const [profile, setProfile] = useState(null);
   const [companionProfile, setCompanionProfile] = useState(null);
   const [companionPhotoPath, setCompanionPhotoPath] = useState('');
+  const [myVerification, setMyVerification] = useState(null);
+  const [verificationFile, setVerificationFile] = useState(null);
+  const [adminVerifications, setAdminVerifications] = useState([]);
 
   const [companions, setCompanions] = useState([]);
   const [bookings, setBookings] = useState([]);
@@ -534,6 +537,20 @@ export default function App() {
      LOAD MY COMPANION APPLICATION
   ========================================== */
 
+  const loadMyVerification = useCallback(async () => {
+    if (!user?.id) return null;
+    const { data, error: verificationError } = await supabase
+      .from('companion_verification_submissions')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('submitted_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (verificationError) throw verificationError;
+    setMyVerification(data || null);
+    return data;
+  }, [user?.id]);
+
   const loadMyApplication = useCallback(async () => {
     if (!user?.id) return null;
 
@@ -596,6 +613,7 @@ export default function App() {
         loadBookings(),
         loadNotifications(),
         loadMyApplication(),
+        loadMyVerification(),
         loadConversations()
       ]);
 
@@ -612,6 +630,7 @@ export default function App() {
     loadBookings,
     loadNotifications,
     loadMyApplication,
+    loadMyVerification,
     loadConversations,
     checkAdminAccess
   ]);
@@ -919,6 +938,56 @@ export default function App() {
       );
 
       setActiveTab('application');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  async function submitCompanionVerification() {
+    if (!user?.id || !companionProfile?.id) {
+      setError('Submit your companion application before verification.');
+      return;
+    }
+    if (!verificationFile) {
+      setError('Please select your identity document or verification photo.');
+      return;
+    }
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+    if (!allowedTypes.includes(verificationFile.type)) {
+      setError('Upload a JPG, PNG, WEBP or PDF file.');
+      return;
+    }
+    if (verificationFile.size > 10 * 1024 * 1024) {
+      setError('Verification file must be smaller than 10 MB.');
+      return;
+    }
+    setError('');
+    setSuccess('');
+    try {
+      const extension = verificationFile.name.split('.').pop()?.toLowerCase() || 'file';
+      const filePath = `${user.id}/${Date.now()}.${extension}`;
+      const { error: uploadError } = await supabase.storage
+        .from('timemate-companion-verification')
+        .upload(filePath, verificationFile, {
+          cacheControl: '3600',
+          upsert: false,
+          contentType: verificationFile.type
+        });
+      if (uploadError) throw uploadError;
+
+      const { error: insertError } = await supabase
+        .from('companion_verification_submissions')
+        .insert({
+          companion_id: companionProfile.id,
+          user_id: user.id,
+          file_path: filePath,
+          status: 'pending'
+        });
+      if (insertError) throw insertError;
+
+      setVerificationFile(null);
+      await loadMyVerification();
+      setSuccess('Verification document submitted securely. The Owner will review it.');
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -1430,7 +1499,8 @@ export default function App() {
       const [
         usersResult,
         applicationsResult,
-        bookingsResult
+        bookingsResult,
+        verificationsResult
       ] = await Promise.all([
         supabase
           .from('profiles')
@@ -1445,16 +1515,23 @@ export default function App() {
         supabase
           .from('bookings')
           .select('*')
-          .order('created_at', { ascending: false })
+          .order('created_at', { ascending: false }),
+
+        supabase
+          .from('companion_verification_submissions')
+          .select('*')
+          .order('submitted_at', { ascending: false })
       ]);
 
       if (usersResult.error) throw usersResult.error;
       if (applicationsResult.error) throw applicationsResult.error;
       if (bookingsResult.error) throw bookingsResult.error;
+      if (verificationsResult.error) throw verificationsResult.error;
 
       setAdminUsers(usersResult.data || []);
       setAdminApplications(applicationsResult.data || []);
       setAdminBookings(bookingsResult.data || []);
+      setAdminVerifications(verificationsResult.data || []);
     } catch (err) {
       setError(
         'Admin data could not be loaded. Check Admin database permissions. ' +
@@ -1502,6 +1579,58 @@ export default function App() {
       await loadCompanions();
 
       setSuccess(`Application ${status} successfully.`);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  async function reviewCompanionVerification(submission, status) {
+    if (!isAdmin) {
+      setError('Only an authorized Owner can review verification documents.');
+      return;
+    }
+    if (!submission?.id || !['approved', 'rejected'].includes(status)) return;
+    setError('');
+    setSuccess('');
+    try {
+      const reviewedAt = new Date().toISOString();
+      const { error: submissionError } = await supabase
+        .from('companion_verification_submissions')
+        .update({
+          status,
+          reviewed_at: reviewedAt,
+          reviewed_by: user.id
+        })
+        .eq('id', submission.id);
+      if (submissionError) throw submissionError;
+
+      const { error: profileError } = await supabase
+        .from('companion_profiles')
+        .update({
+          verification_status: status === 'approved' ? 'verified' : 'rejected',
+          verification_submitted_at: submission.submitted_at,
+          verified_at: status === 'approved' ? reviewedAt : null,
+          verified_by: status === 'approved' ? user.id : null
+        })
+        .eq('id', submission.companion_id);
+      if (profileError) throw profileError;
+
+      await loadAdminData();
+      await loadMyApplication();
+      setSuccess(`Companion identity verification ${status}.`);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  async function openVerificationDocument(filePath) {
+    if (!isAdmin || !filePath) return;
+    try {
+      const { data, error: signedUrlError } = await supabase.storage
+        .from('timemate-companion-verification')
+        .createSignedUrl(filePath, 60);
+      if (signedUrlError) throw signedUrlError;
+      window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -2793,6 +2922,27 @@ export default function App() {
                   </span>
                 </div>
 
+                <div className="tm-verification-panel">
+                  <div className="tm-verification-heading">
+                    <ShieldCheck size={22} />
+                    <div><h3>Identity Verification</h3><p>Your document is private and visible only to you and the authorized Owner.</p></div>
+                    <StatusBadge status={companionProfile.verification_status || 'unverified'} />
+                  </div>
+                  {myVerification && (
+                    <p className="tm-verification-note">Latest submission: <strong>{myVerification.status}</strong> · {formatDate(myVerification.submitted_at)}</p>
+                  )}
+                  {companionProfile.verification_status !== 'verified' && myVerification?.status !== 'pending' && (
+                    <div className="tm-verification-upload">
+                      <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(event) => setVerificationFile(event.target.files?.[0] || null)} />
+                      <small>Accepted: JPG, PNG, WEBP or PDF · Maximum 10 MB</small>
+                      <button className="tm-btn tm-btn-primary" type="button" onClick={submitCompanionVerification} disabled={!verificationFile}>Submit for Verification</button>
+                    </div>
+                  )}
+                  {myVerification?.status === 'pending' && <p className="tm-verification-note">Your document is under Owner review. You can submit another document after this review is complete.</p>}
+                  {companionProfile.verification_status === 'verified' && <p className="tm-verification-success">Your identity has been verified by TimeMate.</p>}
+                  {companionProfile.verification_status === 'rejected' && <p className="tm-verification-note">Your last verification was rejected. Please submit a clear, valid document again.</p>}
+                </div>
+
                 <button
                   className="tm-btn tm-btn-secondary"
                   onClick={() => setActiveTab('apply')}
@@ -3021,6 +3171,20 @@ export default function App() {
                     {ownerSection === 'companions' && (
                       <article className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Companion management</h2><p>Approve, reject or suspend companion applications.</p></div><span className="tm-owner-count">{adminApplications.length} applications</span></div>
                         <div className="tm-owner-table-wrap"><table><thead><tr><th>Applicant</th><th>City</th><th>Hourly rate</th><th>Status</th><th>Owner actions</th></tr></thead><tbody>{adminApplications.map(item => <tr key={item.id}><td>{adminUsers.find(u => u.id === item.user_id)?.full_name || String(item.user_id).slice(0,12)}</td><td>{item.city || '—'}</td><td>{formatCurrency(item.hourly_rate)}</td><td><StatusBadge status={item.status}/></td><td><div className="tm-owner-row-actions">{item.status !== 'approved' && <button onClick={() => updateApplicationStatus(item.id,'approved')}>Approve</button>}{item.status !== 'rejected' && <button className="danger" onClick={() => updateApplicationStatus(item.id,'rejected')}>Reject</button>}{item.status === 'approved' && <button className="danger" onClick={() => updateApplicationStatus(item.id,'suspended')}>Suspend</button>}<button className="danger" onClick={() => deleteAdminRecord('delete_application', item.id, 'companion application')}>Delete application</button></div></td></tr>)}</tbody></table></div>
+                      </article>
+                    )}
+
+                    {ownerSection === 'companions' && (
+                      <article className="tm-owner-panel tm-verification-admin-panel">
+                        <div className="tm-owner-panel-heading"><div><h2>Identity verification queue</h2><p>Private documents submitted by companions for Owner review.</p></div><span className="tm-owner-count">{adminVerifications.filter(item => item.status === 'pending').length} pending</span></div>
+                        {adminVerifications.length === 0 ? <p className="tm-owner-empty">No identity verification submissions yet.</p> : adminVerifications.map(item => {
+                          const applicant = adminUsers.find(person => person.id === item.user_id);
+                          const companion = adminApplications.find(person => person.id === item.companion_id);
+                          return <div className="tm-verification-admin-row" key={item.id}>
+                            <div><strong>{applicant?.full_name || 'TimeMate member'}</strong><small>{companion?.city || 'City not set'} · Submitted {formatDate(item.submitted_at)}</small><StatusBadge status={item.status} /></div>
+                            <div className="tm-owner-row-actions"><button onClick={() => openVerificationDocument(item.file_path)}>View document</button>{item.status === 'pending' && <><button onClick={() => reviewCompanionVerification(item, 'approved')}>Verify</button><button className="danger" onClick={() => reviewCompanionVerification(item, 'rejected')}>Reject</button></>}</div>
+                          </div>;
+                        })}
                       </article>
                     )}
 
