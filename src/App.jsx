@@ -2837,7 +2837,7 @@ export default function App() {
                         <article className="tm-owner-panel tm-owner-setup-panel">
                           <div className="tm-owner-panel-heading"><div><h3>Business systems setup</h3><p>These modules are listed now and will be connected to real database workflows in the next development steps.</p></div></div>
                           <div className="tm-owner-setup-grid">
-                            {['Commission & payments','Companion payouts','Country / currency setup','Activity management','Identity verification','Support & disputes'].map(label => <div key={label}><span className="tm-owner-pending-dot"/><strong>{label}</strong><small>Setup pending</small></div>)}
+                            {['Commission & payments','Companion payouts','Country / currency setup','Activity management','Identity verification','Support & disputes'].map(label => <div key={label}><span className="tm-owner-pending-dot"/><strong>{label}</strong><small>Coming soon</small></div>)}
                           </div>
                         </article>
                       </>
@@ -2867,7 +2867,7 @@ export default function App() {
                         <span className="tm-owner-eyebrow">OWNER CONTROL MODULE</span>
                         <h2>{{finance:'Revenue & Finance',payouts:'Companion Payouts',countries:'Countries & Currencies',activities:'Activities & Categories',safety:'Safety & Verification',support:'Support Center',settings:'Platform Settings'}[ownerSection]}</h2>
                         <p>This module is included in your Owner Dashboard structure. Its real database tables, secure actions and reports will be connected next. No sample transactions or fake financial totals are displayed.</p>
-                        <span className="tm-owner-module-status">Setup pending · Not active yet</span>
+                        <span className="tm-owner-module-status">Coming soon · Not active yet</span>
                       </article>
                     )}
                   </div>
