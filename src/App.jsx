@@ -274,6 +274,7 @@ export default function App() {
   const [messageText, setMessageText] = useState('');
   const [socialPosts, setSocialPosts] = useState([]);
   const [socialPostDraft, setSocialPostDraft] = useState('');
+  const [socialPostMediaFile, setSocialPostMediaFile] = useState(null);
   const [socialCommentDrafts, setSocialCommentDrafts] = useState({});
   const [socialFeedLoading, setSocialFeedLoading] = useState(false);
 
@@ -1485,10 +1486,28 @@ export default function App() {
   async function createSocialPost(event) {
     event.preventDefault();
     const body = socialPostDraft.trim();
-    if (!body || !user?.id) return;
+    const mediaFile = socialPostMediaFile;
+    if ((!body && !mediaFile) || !user?.id) return;
     setError('');
     setSuccess('');
     try {
+      let mediaPath = null;
+      if (mediaFile) {
+        const isImage = mediaFile.type.startsWith('image/');
+        const isVideo = mediaFile.type.startsWith('video/');
+        if (!isImage && !isVideo) throw new Error('Choose an image or video file.');
+        const maxBytes = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+        if (mediaFile.size > maxBytes) {
+          throw new Error(isVideo ? 'Video must be 50 MB or smaller.' : 'Image must be 10 MB or smaller.');
+        }
+        const extension = mediaFile.name.split('.').pop()?.toLowerCase() || (isVideo ? 'mp4' : 'jpg');
+        mediaPath = `${user.id}/posts/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+        const { error: uploadError } = await supabase.storage
+          .from('timemate-social-media')
+          .upload(mediaPath, mediaFile, { cacheControl: '3600', upsert: false, contentType: mediaFile.type });
+        if (uploadError) throw uploadError;
+      }
+
       const { error: insertError } = await supabase
         .from('timemate_posts')
         .insert({
@@ -1496,10 +1515,12 @@ export default function App() {
           author_name_snapshot: displayName,
           author_avatar_url_snapshot: profile?.avatar_url || null,
           body,
+          media_path: mediaPath,
           status: 'active'
         });
       if (insertError) throw insertError;
       setSocialPostDraft('');
+      setSocialPostMediaFile(null);
       await loadSocialFeed();
       setSuccess('Your post has been shared.');
     } catch (err) {
@@ -2328,8 +2349,17 @@ export default function App() {
                 />
               </div>
               <div className="tm-social-compose-bottom">
-                <small>Keep your posts respectful. Do not share private contact details publicly.</small>
-                <button className="tm-btn tm-btn-primary" type="submit" disabled={!socialPostDraft.trim()}>
+                <label className="tm-btn tm-btn-secondary tm-upload-btn">
+                  <ImageIcon size={16} /> Add Photo / Video
+                  <input
+                    type="file"
+                    accept="image/*,video/mp4,video/webm,video/quicktime"
+                    hidden
+                    onChange={(event) => setSocialPostMediaFile(event.target.files?.[0] || null)}
+                  />
+                </label>
+                <small>{socialPostMediaFile ? socialPostMediaFile.name : 'Photos up to 10 MB · Videos up to 50 MB'}</small>
+                <button className="tm-btn tm-btn-primary" type="submit" disabled={!socialPostDraft.trim() && !socialPostMediaFile}>
                   Share Post <Send size={16} />
                 </button>
               </div>
@@ -2352,7 +2382,14 @@ export default function App() {
                       <small>{formatDateTime(post.created_at)}</small>
                     </div>
                   </div>
-                  <p className="tm-social-post-body">{post.body}</p>
+                  {post.body && <p className="tm-social-post-body">{post.body}</p>}
+                  {post.media_path && (() => {
+                    const mediaUrl = supabase.storage.from('timemate-social-media').getPublicUrl(post.media_path).data.publicUrl;
+                    const isVideo = /\\.(mp4|webm|mov|m4v)$/i.test(post.media_path);
+                    return isVideo
+                      ? <video className="tm-social-post-media" src={mediaUrl} controls playsInline preload="metadata" />
+                      : <img className="tm-social-post-media" src={mediaUrl} alt="Community post" loading="lazy" />;
+                  })()}
                   <div className="tm-social-post-actions">
                     <button
                       type="button"
