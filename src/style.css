@@ -2238,3 +2238,42 @@ body {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Companion application photo upload */
+.tm-companion-photo-preview {
+  display: block;
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  border-radius: 18px;
+  border: 1px solid rgba(120, 150, 190, 0.28);
+  background: #101d30;
+}
+.tm-companion-photo-placeholder {
+  width: 112px;
+  height: 112px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed rgba(120, 150, 190, 0.45);
+  border-radius: 18px;
+  color: #8da4c2;
+  background: rgba(16, 29, 48, 0.65);
+  font-size: 12px;
+  text-align: center;
+}
+.tm-companion-status-photo-wrap {
+  display: flex;
+  justify-content: flex-start;
+  margin: 14px 0 20px;
+}
+@media (max-width: 600px) {
+  .tm-companion-photo-preview,
+  .tm-companion-photo-placeholder {
+    width: 96px;
+    height: 96px;
+  }
+}
