@@ -2384,3 +2384,24 @@ body {
   .tm-social-comment-form { flex-direction:column; }
   .tm-social-comment-form button { min-height:42px; }
 }
+
+
+/* TimeMate social feed media */
+.tm-social-post-media {
+  display: block;
+  width: 100%;
+  max-height: 620px;
+  margin: 12px 0;
+  border-radius: 16px;
+  object-fit: contain;
+  background: #080d18;
+}
+.tm-social-compose-bottom {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tm-social-compose-bottom small {
+  flex: 1 1 180px;
+}
