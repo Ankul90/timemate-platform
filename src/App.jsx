@@ -2385,7 +2385,7 @@ export default function App() {
                   {post.body && <p className="tm-social-post-body">{post.body}</p>}
                   {post.media_path && (() => {
                     const mediaUrl = supabase.storage.from('timemate-social-media').getPublicUrl(post.media_path).data.publicUrl;
-                    const isVideo = /\\.(mp4|webm|mov|m4v)$/i.test(post.media_path);
+                    const isVideo = /\.(mp4|webm|mov|m4v)$/i.test(post.media_path);
                     return isVideo
                       ? <video className="tm-social-post-media" src={mediaUrl} controls playsInline preload="metadata" />
                       : <img className="tm-social-post-media" src={mediaUrl} alt="Community post" loading="lazy" />;
