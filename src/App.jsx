@@ -2113,7 +2113,7 @@ export default function App() {
 
                         <Avatar
                           name={name}
-                          image={companion.profiles?.avatar_url}
+                          image={companion.profile_photo_path ? supabase.storage.from('timemate-companion-photos').getPublicUrl(companion.profile_photo_path).data.publicUrl : companion.profiles?.avatar_url}
                           size="large"
                         />
 
