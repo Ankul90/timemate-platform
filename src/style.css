@@ -2405,3 +2405,20 @@ body {
 .tm-social-compose-bottom small {
   flex: 1 1 180px;
 }
+
+
+/* TimeMate profile song controls */
+.tm-profile-song-form {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(115, 145, 190, 0.2);
+}
+.tm-profile-song-player {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  margin: 8px 0;
+}
+.tm-profile-song-form .tm-section-heading {
+  margin-bottom: 8px;
+}
