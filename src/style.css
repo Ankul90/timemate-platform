@@ -2567,3 +2567,16 @@ body {
   .tm-public-header-actions .tm-header-action-button { min-height:38px; }
   .tm-personal-settings-group { padding:15px; }
 }
+
+
+.tm-public-display-panel { position:absolute; z-index:1000; top:76px; right:22px; width:min(300px,calc(100vw - 32px)); display:grid; gap:10px; padding:18px; border:1px solid #d5dbea; border-radius:16px; background:#fff; color:#17233a; box-shadow:0 16px 44px rgba(15,25,45,.18); }
+.tm-public-display-panel strong,.tm-public-display-panel label { color:#17233a; }
+.tm-public-display-panel .tm-input { color:#17233a; background:#f8faff; border-color:#cbd5e5; }
+.tm-public-display-panel input[type="color"] { width:54px; height:38px; padding:3px; border:1px solid #cbd5e5; border-radius:9px; background:#fff; }
+.tm-auth-page .tm-header-action-button { color:#18243b !important; }
+.tm-auth-page .tm-header-action-button svg { color:#18243b !important; }
+.tm-auth-page.tm-theme-dark { color:#edf2ff; }
+.tm-auth-page.tm-theme-light { background:#f4f6fb; color:#202945; }
+.tm-auth-page.tm-font-small { font-size:14px; }
+.tm-auth-page.tm-font-medium { font-size:16px; }
+.tm-auth-page.tm-font-large { font-size:18px; }
