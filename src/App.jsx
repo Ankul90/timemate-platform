@@ -2064,7 +2064,7 @@ export default function App() {
         <header className="tm-header">
           <div className="tm-brand">
             <div className="tm-logo">T</div>
-            <span>TimeMate</span>
+            <span>{platformSettings.site_name || 'TimeMate'}</span>
           </div>
 
           <span className="tm-header-tag">
@@ -2371,7 +2371,7 @@ export default function App() {
       <header className="tm-header tm-dashboard-header">
         <div className="tm-brand">
           <div className="tm-logo">T</div>
-          <span>TimeMate</span>
+          <span>{platformSettings.site_name || 'TimeMate'}</span>
         </div>
 
         <nav className="tm-desktop-nav">
@@ -3194,6 +3194,10 @@ export default function App() {
             BECOME A COMPANION
         ================================= */}
 
+        {activeTab === 'apply' && !platformSettings.allow_companion_applications && (
+          <section className="tm-content-card"><EmptyState icon={UserPlus} title="Applications are paused" description="TimeMate is not accepting new companion applications right now." /></section>
+        )}
+
         {activeTab === 'apply' && platformSettings.allow_companion_applications && (
           <section className="tm-content-card">
             <div className="tm-section-heading">
@@ -3800,6 +3804,7 @@ export default function App() {
         <span>© {new Date().getFullYear()} TimeMate</span>
         <span>Connect. Explore. Enjoy.</span>
         <span>Adults 18+ only</span>
+        {platformSettings.support_email && <span><a href={`mailto:${platformSettings.support_email}`}>Support: {platformSettings.support_email}</a></span>}
       </footer>
 
       <nav className="tm-mobile-dock">
