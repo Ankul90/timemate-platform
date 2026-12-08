@@ -257,6 +257,10 @@ export default function App() {
     dateOfBirth: ''
   });
 
+  const [profileSongTitle, setProfileSongTitle] = useState('');
+  const [profileSongUrl, setProfileSongUrl] = useState('');
+  const [profileSongLoading, setProfileSongLoading] = useState(false);
+
   const [applicationForm, setApplicationForm] = useState({
     bio: '',
     city: '',
@@ -281,6 +285,40 @@ export default function App() {
   useEffect(() => {
     if (activeTab === 'feed' && user?.id) loadSocialFeed();
   }, [activeTab, user?.id]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadProfileSong() {
+      if (!user?.id) {
+        setProfileSongTitle('');
+        setProfileSongUrl('');
+        return;
+      }
+
+      const { data, error: songError } = await supabase
+        .from('timemate_social_profiles')
+        .select('profile_song_title, profile_song_url')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (cancelled) return;
+
+      if (songError) {
+        console.error('Could not load profile song:', songError.message);
+        return;
+      }
+
+      setProfileSongTitle(data?.profile_song_title || '');
+      setProfileSongUrl(data?.profile_song_url || '');
+    }
+
+    loadProfileSong();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
 
   const unreadNotifications = useMemo(
     () => notifications.filter((item) => !item.is_read).length,
@@ -822,6 +860,57 @@ export default function App() {
       setSuccess('Profile updated successfully.');
     } catch (err) {
       setError(getErrorMessage(err));
+    }
+  }
+
+  async function saveProfileSong(event) {
+    event.preventDefault();
+
+    if (!user?.id) return;
+
+    setError('');
+    setSuccess('');
+
+    const title = profileSongTitle.trim();
+    const songUrl = profileSongUrl.trim();
+
+    if (songUrl) {
+      try {
+        const parsedUrl = new URL(songUrl);
+        if (parsedUrl.protocol !== 'https:') {
+          throw new Error('Please use a secure HTTPS song link.');
+        }
+      } catch (urlError) {
+        setError(urlError.message || 'Please enter a valid song URL.');
+        return;
+      }
+    }
+
+    if (title.length > 120 || songUrl.length > 2048) {
+      setError('Song title or link is too long.');
+      return;
+    }
+
+    setProfileSongLoading(true);
+
+    try {
+      const { error: saveError } = await supabase
+        .from('timemate_social_profiles')
+        .upsert({
+          user_id: user.id,
+          display_name: displayName,
+          profile_song_title: title || null,
+          profile_song_url: songUrl || null,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' });
+
+      if (saveError) throw saveError;
+
+      setSuccess('Profile song saved successfully.');
+    } catch (saveError) {
+      setError(getErrorMessage(saveError));
+    } finally {
+      setProfileSongLoading(false);
     }
   }
 
@@ -3336,6 +3425,51 @@ export default function App() {
                 type="submit"
               >
                 Save Profile
+              </button>
+            </form>
+
+            <form className="tm-form tm-profile-song-form" onSubmit={saveProfileSong}>
+              <div className="tm-section-heading">
+                <div>
+                  <h2>Profile Song</h2>
+                  <p>Add a song link that represents you. It will be saved with your social profile.</p>
+                </div>
+              </div>
+
+              <label>Song Title</label>
+              <input
+                className="tm-input"
+                type="text"
+                maxLength={120}
+                placeholder="Enter song name"
+                value={profileSongTitle}
+                onChange={(event) => setProfileSongTitle(event.target.value)}
+              />
+
+              <label>Song Link (HTTPS)</label>
+              <input
+                className="tm-input"
+                type="url"
+                maxLength={2048}
+                placeholder="https://..."
+                value={profileSongUrl}
+                onChange={(event) => setProfileSongUrl(event.target.value)}
+              />
+
+              {profileSongUrl && /\\.(mp3|m4a|ogg|wav)(\\?.*)?$/i.test(profileSongUrl) && (
+                <audio className="tm-profile-song-player" controls preload="none" src={profileSongUrl}>
+                  Your browser does not support audio playback.
+                </audio>
+              )}
+
+              {profileSongUrl && !/\\.(mp3|m4a|ogg|wav)(\\?.*)?$/i.test(profileSongUrl) && (
+                <a className="tm-btn tm-btn-secondary" href={profileSongUrl} target="_blank" rel="noopener noreferrer">
+                  Open Song Link
+                </a>
+              )}
+
+              <button className="tm-btn tm-btn-primary" type="submit" disabled={profileSongLoading}>
+                {profileSongLoading ? 'Saving...' : 'Save Profile Song'}
               </button>
             </form>
           </section>
