@@ -55,4 +55,6 @@ insert into public.timemate_platform_settings (id)
 values (1)
 on conflict (id) do nothing;
 
+notify pgrst, 'reload schema';
+
 commit;
