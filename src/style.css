@@ -2537,3 +2537,33 @@ body {
 @media (prefers-color-scheme: light) {
   .tm-dashboard-page.tm-theme-system { background:#f4f6fb; color:#202945; }
 }
+
+
+/* Global header actions and member personal settings */
+.tm-public-header-actions { display:flex; align-items:center; gap:10px; margin-left:auto; }
+.tm-header-action-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:9px 13px; border:1px solid #d5dbea; border-radius:12px; background:#f4f6fb; color:#18243b !important; font-weight:700; font-size:13px; cursor:pointer; }
+.tm-header-action-button svg { color:#18243b; flex-shrink:0; }
+.tm-header-action-button:hover { background:#e8edf7; border-color:#aebbd2; }
+.tm-dashboard-header .tm-header-action-button { background:#f4f6fb; color:#18243b !important; border-color:#d5dbea; }
+.tm-dashboard-header .tm-header-action-button svg { color:#18243b; }
+.tm-personal-settings-page { display:grid; gap:22px; }
+.tm-personal-settings-page .tm-section-heading h1 { display:flex; align-items:center; gap:10px; color:#17233a; }
+.tm-personal-settings-group { display:grid; gap:12px; padding:20px; border:1px solid #dce3ef; border-radius:16px; background:#fff; color:#17233a; }
+.tm-personal-settings-group h2,
+.tm-personal-settings-group p,
+.tm-personal-settings-group label { color:#17233a; }
+.tm-personal-settings-group h2 { margin:0; font-size:18px; }
+.tm-personal-settings-group p { margin:0; line-height:1.6; color:#45536c; }
+.tm-personal-settings-group .tm-input { color:#17233a; background:#f8faff; border-color:#cbd5e5; }
+.tm-personal-activity-note { display:flex; align-items:flex-start; gap:10px; padding:12px; border-radius:12px; background:#eef3fb; color:#263650; font-size:13px; line-height:1.5; }
+.tm-personal-activity-note svg { flex-shrink:0; color:#344968; }
+.tm-dashboard-page .tm-header-action-button,
+.tm-dashboard-page .tm-header-action-button span { color:#18243b !important; }
+.tm-dashboard-page .tm-header-action-button svg { color:#18243b !important; }
+.tm-theme-dark .tm-personal-settings-group { background:#fff; }
+@media (max-width:760px) {
+  .tm-dashboard-header .tm-header-action-button { min-width:40px; padding:9px; }
+  .tm-dashboard-header .tm-header-action-button span { display:none; }
+  .tm-public-header-actions .tm-header-action-button { min-height:38px; }
+  .tm-personal-settings-group { padding:15px; }
+}
