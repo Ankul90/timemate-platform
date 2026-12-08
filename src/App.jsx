@@ -218,6 +218,18 @@ export default function App() {
   const [messages, setMessages] = useState([]);
 
   const [isAdmin, setIsAdmin] = useState(false);
+  const [platformSettings, setPlatformSettings] = useState({
+    site_name: 'TimeMate',
+    support_email: '',
+    allow_new_signups: true,
+    maintenance_mode: false,
+    allow_companion_applications: true,
+    require_companion_verification: true,
+    public_feed_enabled: true,
+    comments_enabled: true
+  });
+  const [platformSettingsLoaded, setPlatformSettingsLoaded] = useState(false);
+  const [platformSettingsSaving, setPlatformSettingsSaving] = useState(false);
 
   const [adminUsers, setAdminUsers] = useState([]);
   const [adminApplications, setAdminApplications] = useState([]);
@@ -283,8 +295,36 @@ export default function App() {
   const [socialFeedLoading, setSocialFeedLoading] = useState(false);
 
   useEffect(() => {
-    if (activeTab === 'feed' && user?.id) loadSocialFeed();
-  }, [activeTab, user?.id]);
+    let cancelled = false;
+
+    async function loadPlatformSettings() {
+      const { data, error: settingsError } = await supabase
+        .from('timemate_platform_settings')
+        .select('settings')
+        .eq('id', 1)
+        .maybeSingle();
+
+      if (cancelled) return;
+
+      if (settingsError) {
+        console.error('Could not load platform settings:', settingsError.message);
+        setPlatformSettingsLoaded(true);
+        return;
+      }
+
+      if (data?.settings) {
+        setPlatformSettings((current) => ({ ...current, ...data.settings }));
+      }
+      setPlatformSettingsLoaded(true);
+    }
+
+    loadPlatformSettings();
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (activeTab === 'feed' && user?.id && platformSettings.public_feed_enabled) loadSocialFeed();
+  }, [activeTab, user?.id, platformSettings.public_feed_enabled]);
 
   useEffect(() => {
     let cancelled = false;
@@ -706,6 +746,11 @@ export default function App() {
     const email = authForm.email.trim().toLowerCase();
     const password = authForm.password;
 
+    if (authMode === 'signup' && !platformSettings.allow_new_signups) {
+      setError('New registrations are temporarily disabled by TimeMate.');
+      return;
+    }
+
     if (authMode === 'reset') {
       if (password.length < 8) {
         setError('New password must contain at least 8 characters.');
@@ -863,6 +908,56 @@ export default function App() {
     }
   }
 
+  function updatePlatformSetting(key, value) {
+    setPlatformSettings((current) => ({ ...current, [key]: value }));
+  }
+
+  async function savePlatformSettings(event) {
+    event.preventDefault();
+    if (!isAdmin || !user?.id) {
+      setError('Only the authorized Owner can change platform settings.');
+      return;
+    }
+
+    setError('');
+    setSuccess('');
+    setPlatformSettingsSaving(true);
+
+    try {
+      const payload = {
+        site_name: String(platformSettings.site_name || 'TimeMate').trim().slice(0, 80) || 'TimeMate',
+        support_email: String(platformSettings.support_email || '').trim().slice(0, 254),
+        allow_new_signups: Boolean(platformSettings.allow_new_signups),
+        maintenance_mode: Boolean(platformSettings.maintenance_mode),
+        allow_companion_applications: Boolean(platformSettings.allow_companion_applications),
+        require_companion_verification: Boolean(platformSettings.require_companion_verification),
+        public_feed_enabled: Boolean(platformSettings.public_feed_enabled),
+        comments_enabled: Boolean(platformSettings.comments_enabled)
+      };
+
+      if (payload.support_email && !isValidEmail(payload.support_email)) {
+        throw new Error('Please enter a valid support email address.');
+      }
+
+      const { error: saveError } = await supabase
+        .from('timemate_platform_settings')
+        .upsert({
+          id: 1,
+          settings: payload,
+          updated_by: user.id,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'id' });
+
+      if (saveError) throw saveError;
+      setPlatformSettings(payload);
+      setSuccess('Platform settings saved successfully.');
+    } catch (saveError) {
+      setError(getErrorMessage(saveError));
+    } finally {
+      setPlatformSettingsSaving(false);
+    }
+  }
+
   async function saveProfileSong(event) {
     event.preventDefault();
 
@@ -979,6 +1074,11 @@ export default function App() {
 
     if (!user?.id) {
       setError('Please sign in first.');
+      return;
+    }
+
+    if (!platformSettings.allow_companion_applications) {
+      setError('New companion applications are currently paused by TimeMate.');
       return;
     }
 
@@ -1812,6 +1912,16 @@ export default function App() {
       return;
     }
 
+    if (status === 'approved' && platformSettings.require_companion_verification) {
+      const verified = adminVerifications.some(
+        (item) => item.companion_id === applicationId && item.status === 'approved'
+      );
+      if (!verified) {
+        setError('Approve the companion identity verification before approving this application. You can change this rule in Platform Settings.');
+        return;
+      }
+    }
+
     try {
       const { data: updatedRows, error: updateError } = await supabase
         .from('companion_profiles')
@@ -2217,7 +2327,7 @@ export default function App() {
     { id: 'explore', label: 'Explore', icon: Compass },
     { id: 'bookings', label: 'My Bookings', icon: CalendarDays },
     { id: 'chat', label: 'Messages', icon: MessageCircle },
-    { id: 'apply', label: 'Become a Companion', icon: UserPlus },
+    ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: 'Become a Companion', icon: UserPlus }] : []),
     { id: 'application', label: 'My Application', icon: ShieldCheck },
     { id: 'profile', label: 'My Profile', icon: User }
   ];
@@ -2413,7 +2523,7 @@ export default function App() {
         {/* =================================
             SOCIAL HOME FEED
         ================================= */}
-        {activeTab === 'feed' && (
+        {activeTab === 'feed' && platformSettings.public_feed_enabled && (
           <section className="tm-social-feed">
             <div className="tm-welcome-section">
               <div>
@@ -2499,7 +2609,7 @@ export default function App() {
                       ))}
                     </div>
                   )}
-                  {post.comments_enabled && (
+                  {post.comments_enabled && platformSettings.comments_enabled && (
                     <form className="tm-social-comment-form" onSubmit={(event) => addSocialComment(event, post.id)}>
                       <input
                         value={socialCommentDrafts[post.id] || ''}
@@ -3521,7 +3631,7 @@ export default function App() {
                       <button key={id} className={ownerSection === id ? 'tm-owner-side-link active' : 'tm-owner-side-link'} onClick={() => setOwnerSection(id)}>
                         <span className="tm-owner-side-dot" />
                         <span>{label}</span>
-                        {['finance','payouts','countries','activities','safety','support','settings'].includes(id) && <small>Coming soon</small>}
+                        {['finance','payouts','countries','activities','safety','support'].includes(id) && <small>Coming soon</small>}
                       </button>
                     ))}
                     <div className="tm-owner-side-note">
@@ -3595,11 +3705,66 @@ export default function App() {
                       </article>
                     )}
 
-                    {['finance','payouts','countries','activities','safety','support','settings'].includes(ownerSection) && (
+                    {ownerSection === 'settings' && (
+                      <article className="tm-owner-panel tm-platform-settings-panel">
+                        <div className="tm-owner-panel-heading">
+                          <div><h2>Platform Settings</h2><p>Control TimeMate website behaviour. Changes are saved securely to Supabase.</p></div>
+                          <span className="tm-owner-count">{platformSettingsLoaded ? 'Settings loaded' : 'Loading settings…'}</span>
+                        </div>
+
+                        {!platformSettingsLoaded ? (
+                          <p className="tm-owner-empty">Loading saved platform settings…</p>
+                        ) : (
+                          <form className="tm-platform-settings-form" onSubmit={savePlatformSettings}>
+                            <section className="tm-platform-settings-group">
+                              <h3>General Website</h3>
+                              <label>Website Name</label>
+                              <input className="tm-input" maxLength={80} value={platformSettings.site_name} onChange={(event) => updatePlatformSetting('site_name', event.target.value)} />
+                              <label>Support Email</label>
+                              <input className="tm-input" type="email" maxLength={254} placeholder="support@example.com" value={platformSettings.support_email} onChange={(event) => updatePlatformSetting('support_email', event.target.value)} />
+                            </section>
+
+                            <section className="tm-platform-settings-group">
+                              <h3>Access & Availability</h3>
+                              {[
+                                ['allow_new_signups','Allow new user registrations','When disabled, new account creation is blocked.'],
+                                ['maintenance_mode','Maintenance mode','Temporarily restricts the member experience. Owner access remains available.'],
+                                ['allow_companion_applications','Allow companion applications','Show the application option and accept new companion applications.']
+                              ].map(([key,label,description]) => (
+                                <label className="tm-platform-setting-row" key={key}>
+                                  <span><strong>{label}</strong><small>{description}</small></span>
+                                  <input type="checkbox" checked={Boolean(platformSettings[key])} onChange={(event) => updatePlatformSetting(key, event.target.checked)} />
+                                </label>
+                              ))}
+                            </section>
+
+                            <section className="tm-platform-settings-group">
+                              <h3>Community & Trust</h3>
+                              {[
+                                ['require_companion_verification','Require identity verification','A companion application cannot be approved until its verification is approved.'],
+                                ['public_feed_enabled','Enable public Home Feed','Turn the community feed on or off for members.'],
+                                ['comments_enabled','Allow comments','Members cannot add new comments when this is disabled.']
+                              ].map(([key,label,description]) => (
+                                <label className="tm-platform-setting-row" key={key}>
+                                  <span><strong>{label}</strong><small>{description}</small></span>
+                                  <input type="checkbox" checked={Boolean(platformSettings[key])} onChange={(event) => updatePlatformSetting(key, event.target.checked)} />
+                                </label>
+                              ))}
+                            </section>
+
+                            <button className="tm-btn tm-btn-primary" type="submit" disabled={platformSettingsSaving || !isAdmin}>
+                              {platformSettingsSaving ? 'Saving settings…' : 'Save Platform Settings'}
+                            </button>
+                          </form>
+                        )}
+                      </article>
+                    )}
+
+                    {['finance','payouts','countries','activities','safety','support'].includes(ownerSection) && (
                       <article className="tm-owner-panel tm-owner-module-pending">
                         <div className="tm-owner-module-icon"><ShieldCheck size={28}/></div>
                         <span className="tm-owner-eyebrow">OWNER CONTROL MODULE</span>
-                        <h2>{{finance:'Revenue & Finance',payouts:'Companion Payouts',countries:'Countries & Currencies',activities:'Activities & Categories',safety:'Safety & Verification',support:'Support Center',settings:'Platform Settings'}[ownerSection]}</h2>
+                        <h2>{{finance:'Revenue & Finance',payouts:'Companion Payouts',countries:'Countries & Currencies',activities:'Activities & Categories',safety:'Safety & Verification',support:'Support Center'}[ownerSection]}</h2>
                         <p>This module is included in your Owner Dashboard structure. Its real database tables, secure actions and reports will be connected next. No sample transactions or fake financial totals are displayed.</p>
                         <span className="tm-owner-module-status">Coming soon · Not active yet</span>
                       </article>
