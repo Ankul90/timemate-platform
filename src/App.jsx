@@ -237,6 +237,7 @@ export default function App() {
   const [showNotifications, setShowNotifications] = useState(false);
 
   const [authMode, setAuthMode] = useState('login');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   const [authForm, setAuthForm] = useState({
     fullName: '',
@@ -327,8 +328,14 @@ export default function App() {
     const {
       data: { subscription }
     } = supabase.auth.onAuthStateChange(
-      (_event, newSession) => {
+      (event, newSession) => {
         if (!mounted) return;
+
+        if (event === 'PASSWORD_RECOVERY') {
+          setAuthMode('reset');
+          setError('');
+          setSuccess('Choose a new password for your TimeMate account.');
+        }
 
         setSession(newSession);
         setUser(newSession?.user || null);
@@ -618,12 +625,19 @@ export default function App() {
     const email = authForm.email.trim().toLowerCase();
     const password = authForm.password;
 
-    if (!isValidEmail(email)) {
+    if (authMode === 'reset') {
+      if (password.length < 8) {
+        setError('New password must contain at least 8 characters.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError('The new passwords do not match.');
+        return;
+      }
+    } else if (!isValidEmail(email)) {
       setError('Please enter a valid email address.');
       return;
-    }
-
-    if (password.length < 8) {
+    } else if (authMode !== 'forgot' && password.length < 8) {
       setError('Password must contain at least 8 characters.');
       return;
     }
@@ -631,7 +645,21 @@ export default function App() {
     setLoading(true);
 
     try {
-      if (authMode === 'signup') {
+      if (authMode === 'forgot') {
+        const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin
+        });
+        if (resetError) throw resetError;
+        setSuccess('If an account exists for this email, a password reset link has been sent. Please check your inbox and spam folder.');
+      } else if (authMode === 'reset') {
+        const { error: updateError } = await supabase.auth.updateUser({ password });
+        if (updateError) throw updateError;
+        await supabase.auth.signOut();
+        setAuthForm((current) => ({ ...current, password: '' }));
+        setConfirmPassword('');
+        setAuthMode('login');
+        setSuccess('Your password has been changed. Please sign in with your new password.');
+      } else if (authMode === 'signup') {
         const age = ageFromDate(authForm.dateOfBirth);
 
         if (!authForm.fullName.trim()) {
@@ -651,6 +679,7 @@ export default function App() {
             email,
             password,
             options: {
+              emailRedirectTo: window.location.origin,
               data: {
                 full_name: authForm.fullName.trim(),
                 date_of_birth: authForm.dateOfBirth,
@@ -1496,7 +1525,7 @@ export default function App() {
     return <LoadingScreen />;
   }
 
-  if (!session || !user) {
+  if (!session || !user || authMode === 'reset') {
     return (
       <div className="tm-page tm-auth-page">
         <header className="tm-header">
@@ -1551,13 +1580,21 @@ export default function App() {
               <h2>
                 {authMode === 'login'
                   ? 'Welcome back'
-                  : 'Create your account'}
+                  : authMode === 'signup'
+                    ? 'Create your account'
+                    : authMode === 'forgot'
+                      ? 'Reset your password'
+                      : 'Choose a new password'}
               </h2>
 
               <p>
                 {authMode === 'login'
                   ? 'Sign in to continue your TimeMate journey.'
-                  : 'Join TimeMate and discover new experiences.'}
+                  : authMode === 'signup'
+                    ? 'Join TimeMate and discover new experiences.'
+                    : authMode === 'forgot'
+                      ? 'Enter your email and we will send a secure reset link.'
+                      : 'Create a strong password you have not used before.'}
               </p>
             </div>
 
@@ -1641,22 +1678,40 @@ export default function App() {
                 required
               />
 
-              <label>Password</label>
+              {authMode !== 'forgot' && (
+                <>
+                  <label>{authMode === 'reset' ? 'New Password' : 'Password'}</label>
+                  <input
+                    className="tm-input"
+                    type="password"
+                    placeholder="Minimum 8 characters"
+                    minLength={8}
+                    value={authForm.password}
+                    onChange={(e) =>
+                      setAuthForm({
+                        ...authForm,
+                        password: e.target.value
+                      })
+                    }
+                    required
+                  />
+                </>
+              )}
 
-              <input
-                className="tm-input"
-                type="password"
-                placeholder="Minimum 8 characters"
-                minLength={8}
-                value={authForm.password}
-                onChange={(e) =>
-                  setAuthForm({
-                    ...authForm,
-                    password: e.target.value
-                  })
-                }
-                required
-              />
+              {authMode === 'reset' && (
+                <>
+                  <label>Confirm New Password</label>
+                  <input
+                    className="tm-input"
+                    type="password"
+                    placeholder="Enter the new password again"
+                    minLength={8}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                  />
+                </>
+              )}
 
               <button
                 type="submit"
@@ -1667,30 +1722,51 @@ export default function App() {
                   ? 'Please wait...'
                   : authMode === 'login'
                     ? 'Sign In'
-                    : 'Create Account'}
+                    : authMode === 'signup'
+                      ? 'Create Account'
+                      : authMode === 'forgot'
+                        ? 'Send Reset Link'
+                        : 'Update Password'}
 
                 <ChevronRight size={18} />
               </button>
             </form>
 
-            <div className="tm-auth-switch">
-              {authMode === 'login'
-                ? "Don't have an account?"
-                : 'Already have an account?'}
+            {authMode === 'login' && (
+              <div className="tm-auth-switch">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('forgot');
+                    setError('');
+                    setSuccess('');
+                  }}
+                >
+                  Forgot password?
+                </button>
+              </div>
+            )}
 
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode(
-                    authMode === 'login' ? 'signup' : 'login'
-                  );
-                  setError('');
-                  setSuccess('');
-                }}
-              >
-                {authMode === 'login' ? 'Sign Up' : 'Sign In'}
-              </button>
-            </div>
+            {authMode !== 'reset' && (
+              <div className="tm-auth-switch">
+                {authMode === 'signup'
+                  ? 'Already have an account?'
+                  : authMode === 'forgot'
+                    ? 'Remembered your password?'
+                    : "Don't have an account?"}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode(authMode === 'signup' ? 'login' : authMode === 'forgot' ? 'login' : 'signup');
+                    setError('');
+                    setSuccess('');
+                    setConfirmPassword('');
+                  }}
+                >
+                  {authMode === 'signup' || authMode === 'forgot' ? 'Sign In' : 'Sign Up'}
+                </button>
+              </div>
+            )}
 
             <p className="tm-auth-legal">
               By continuing, you agree to use TimeMate responsibly.
