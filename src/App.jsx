@@ -206,6 +206,7 @@ export default function App() {
 
   const [profile, setProfile] = useState(null);
   const [companionProfile, setCompanionProfile] = useState(null);
+  const [companionPhotoPath, setCompanionPhotoPath] = useState('');
 
   const [companions, setCompanions] = useState([]);
   const [bookings, setBookings] = useState([]);
@@ -553,6 +554,9 @@ export default function App() {
         hourlyRate: data.hourly_rate || '',
         activities: data.activities || []
       });
+      setCompanionPhotoPath(data.profile_photo_path || '');
+    } else {
+      setCompanionPhotoPath('');
     }
 
     return data;
@@ -797,9 +801,49 @@ export default function App() {
       const { data, error: deleteError } = await supabase.from('companion_profiles').delete().eq('user_id', user.id).select('id');
       if (deleteError) throw deleteError;
       if (!data?.length) throw new Error('Application was not deleted. Check database permissions.');
-      setCompanionProfile(null); setApplicationForm({ bio: '', city: profile?.city || '', hourlyRate: '', activities: [] });
+      setCompanionProfile(null); setCompanionPhotoPath(''); setApplicationForm({ bio: '', city: profile?.city || '', hourlyRate: '', activities: [] });
       await loadCompanions(); setSuccess('Your companion application has been deleted.'); setActiveTab('apply');
     } catch (err) { setError(getErrorMessage(err)); }
+  }
+
+  async function uploadCompanionPhoto(event) {
+    const file = event.target.files?.[0];
+    if (!file || !user?.id) return;
+
+    setError('');
+    setSuccess('');
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      setError('Please upload a JPG, PNG or WEBP image.');
+      event.target.value = '';
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Companion photo must be smaller than 5 MB.');
+      event.target.value = '';
+      return;
+    }
+
+    try {
+      const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
+      const filePath = `${user.id}/${Date.now()}.${extension}`;
+      const { error: uploadError } = await supabase.storage
+        .from('timemate-companion-photos')
+        .upload(filePath, file, {
+          cacheControl: '3600',
+          upsert: true,
+          contentType: file.type
+        });
+      if (uploadError) throw uploadError;
+
+      setCompanionPhotoPath(filePath);
+      setSuccess('Companion photo uploaded. Submit your application to save it.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      event.target.value = '';
+    }
   }
 
   async function submitApplication(event) {
@@ -844,6 +888,7 @@ export default function App() {
         city: applicationForm.city.trim(),
         hourly_rate: rate,
         activities: applicationForm.activities,
+        profile_photo_path: companionPhotoPath || existing?.profile_photo_path || null,
         status: existing?.status || 'pending',
         is_available: existing?.is_available ?? true
       };
@@ -2557,6 +2602,27 @@ export default function App() {
               className="tm-form"
               onSubmit={submitApplication}
             >
+              <label>Companion Profile Photo</label>
+              <div className="tm-profile-photo-section">
+                {companionPhotoPath ? (
+                  <img
+                    src={supabase.storage.from('timemate-companion-photos').getPublicUrl(companionPhotoPath).data.publicUrl}
+                    alt="Companion profile preview"
+                    className="tm-companion-photo-preview"
+                  />
+                ) : (
+                  <div className="tm-companion-photo-placeholder"><ImageIcon size={28} /><span>No photo uploaded</span></div>
+                )}
+                <div>
+                  <p>Use a clear photo of yourself. JPG, PNG or WEBP, maximum 5 MB.</p>
+                  <label className="tm-btn tm-btn-secondary tm-upload-btn">
+                    <ImageIcon size={17} />
+                    {companionPhotoPath ? 'Change Photo' : 'Upload Photo'}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadCompanionPhoto} hidden />
+                  </label>
+                </div>
+              </div>
+
               <label>About You</label>
 
               <textarea
@@ -2683,6 +2749,16 @@ export default function App() {
                     status={companionProfile.status}
                   />
                 </div>
+
+                {companionProfile.profile_photo_path && (
+                  <div className="tm-companion-status-photo-wrap">
+                    <img
+                      src={supabase.storage.from('timemate-companion-photos').getPublicUrl(companionProfile.profile_photo_path).data.publicUrl}
+                      alt="Your companion profile"
+                      className="tm-companion-photo-preview"
+                    />
+                  </div>
+                )}
 
                 <div className="tm-detail-row">
                   <strong>City</strong>
