@@ -272,6 +272,10 @@ export default function App() {
   });
 
   const [messageText, setMessageText] = useState('');
+  const [socialPosts, setSocialPosts] = useState([]);
+  const [socialPostDraft, setSocialPostDraft] = useState('');
+  const [socialCommentDrafts, setSocialCommentDrafts] = useState({});
+  const [socialFeedLoading, setSocialFeedLoading] = useState(false);
 
   const unreadNotifications = useMemo(
     () => notifications.filter((item) => !item.is_read).length,
@@ -1408,6 +1412,126 @@ export default function App() {
   }, [selectedConversation?.id, loadMessages]);
 
   /* ==========================================
+     SOCIAL HOME FEED
+  ========================================== */
+
+  async function loadSocialFeed() {
+    if (!user?.id) return;
+    setSocialFeedLoading(true);
+    try {
+      const { data: posts, error: postsError } = await supabase
+        .from('timemate_posts')
+        .select('*')
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(50);
+      if (postsError) throw postsError;
+
+      const postRows = posts || [];
+      const postIds = postRows.map((post) => post.id);
+      if (!postIds.length) {
+        setSocialPosts([]);
+        return;
+      }
+
+      const [{ data: likes, error: likesError }, { data: comments, error: commentsError }] = await Promise.all([
+        supabase.from('timemate_post_likes').select('post_id,user_id').in('post_id', postIds),
+        supabase.from('timemate_post_comments').select('*').in('post_id', postIds).eq('status', 'active').order('created_at', { ascending: true })
+      ]);
+      if (likesError) throw likesError;
+      if (commentsError) throw commentsError;
+
+      const peopleIds = [...new Set([
+        ...postRows.map((post) => post.author_id),
+        ...(comments || []).map((comment) => comment.user_id)
+      ])];
+      const { data: people, error: peopleError } = await supabase
+        .from('profiles')
+        .select('id,full_name,avatar_url')
+        .in('id', peopleIds);
+      if (peopleError) throw peopleError;
+      const peopleMap = new Map((people || []).map((person) => [person.id, person]));
+
+      setSocialPosts(postRows.map((post) => ({
+        ...post,
+        author: peopleMap.get(post.author_id) || null,
+        likes: (likes || []).filter((like) => like.post_id === post.id),
+        comments: (comments || [])
+          .filter((comment) => comment.post_id === post.id)
+          .map((comment) => ({ ...comment, author: peopleMap.get(comment.user_id) || null }))
+      })));
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setSocialFeedLoading(false);
+    }
+  }
+
+  async function createSocialPost(event) {
+    event.preventDefault();
+    const body = socialPostDraft.trim();
+    if (!body || !user?.id) return;
+    setError('');
+    setSuccess('');
+    try {
+      const { error: insertError } = await supabase
+        .from('timemate_posts')
+        .insert({
+          author_id: user.id,
+          author_name_snapshot: displayName,
+          author_avatar_url_snapshot: profile?.avatar_url || null,
+          body,
+          status: 'active'
+        });
+      if (insertError) throw insertError;
+      setSocialPostDraft('');
+      await loadSocialFeed();
+      setSuccess('Your post has been shared.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  async function toggleSocialLike(post) {
+    if (!user?.id) return;
+    const existingLike = post.likes?.find((like) => like.user_id === user.id);
+    try {
+      if (existingLike) {
+        const { error: deleteError } = await supabase
+          .from('timemate_post_likes')
+          .delete()
+          .eq('post_id', post.id)
+          .eq('user_id', user.id);
+        if (deleteError) throw deleteError;
+      } else {
+        const { error: insertError } = await supabase
+          .from('timemate_post_likes')
+          .insert({ post_id: post.id, user_id: user.id });
+        if (insertError) throw insertError;
+      }
+      await loadSocialFeed();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  async function addSocialComment(event, postId) {
+    event.preventDefault();
+    const body = String(socialCommentDrafts[postId] || '').trim();
+    if (!body || !user?.id) return;
+    try {
+      const { error: insertError } = await supabase
+        .from('timemate_post_comments')
+        .insert({ post_id: postId, user_id: user.id, body });
+      if (insertError) throw insertError;
+      setSocialCommentDrafts((current) => ({ ...current, [postId]: '' }));
+      await loadSocialFeed();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  /* ==========================================
      PROFILE PHOTO UPLOAD
   ========================================== */
 
@@ -1964,6 +2088,7 @@ export default function App() {
   ========================================== */
 
   const navigation = [
+    { id: 'feed', label: 'Home Feed', icon: Home },
     { id: 'explore', label: 'Explore', icon: Compass },
     { id: 'bookings', label: 'My Bookings', icon: CalendarDays },
     { id: 'chat', label: 'Messages', icon: MessageCircle },
@@ -2158,6 +2283,96 @@ export default function App() {
             <div className="tm-loader" />
             Loading your TimeMate data...
           </div>
+        )}
+
+        {/* =================================
+            SOCIAL HOME FEED
+        ================================= */}
+        {activeTab === 'feed' && (
+          <section className="tm-social-feed">
+            <div className="tm-welcome-section">
+              <div>
+                <span className="tm-eyebrow">TIMEMATE COMMUNITY</span>
+                <h1>Your <span>Home Feed.</span></h1>
+                <p>Share a moment, meet people and discover the TimeMate community.</p>
+              </div>
+              <button className="tm-btn tm-btn-secondary" onClick={loadSocialFeed}>
+                Refresh Feed
+              </button>
+            </div>
+
+            <form className="tm-social-compose" onSubmit={createSocialPost}>
+              <div className="tm-social-compose-top">
+                <Avatar name={displayName} image={profile?.avatar_url} />
+                <textarea
+                  value={socialPostDraft}
+                  onChange={(event) => setSocialPostDraft(event.target.value)}
+                  placeholder="What would you like to share with the TimeMate community?"
+                  maxLength={5000}
+                  rows={3}
+                />
+              </div>
+              <div className="tm-social-compose-bottom">
+                <small>Keep your posts respectful. Do not share private contact details publicly.</small>
+                <button className="tm-btn tm-btn-primary" type="submit" disabled={!socialPostDraft.trim()}>
+                  Share Post <Send size={16} />
+                </button>
+              </div>
+            </form>
+
+            {socialFeedLoading && <div className="tm-loading-inline">Loading community posts...</div>}
+            {!socialFeedLoading && socialPosts.length === 0 && (
+              <EmptyState icon={Users} title="Your feed is waiting" description="Be the first to share something with the TimeMate community." />
+            )}
+            <div className="tm-social-post-list">
+              {socialPosts.map((post) => (
+                <article className="tm-social-post" key={post.id}>
+                  <div className="tm-social-post-author">
+                    <Avatar
+                      name={post.author?.full_name || post.author_name_snapshot}
+                      image={post.author?.avatar_url || post.author_avatar_url_snapshot}
+                    />
+                    <div>
+                      <strong>{post.author?.full_name || post.author_name_snapshot || 'TimeMate member'}</strong>
+                      <small>{formatDateTime(post.created_at)}</small>
+                    </div>
+                  </div>
+                  <p className="tm-social-post-body">{post.body}</p>
+                  <div className="tm-social-post-actions">
+                    <button
+                      type="button"
+                      className={post.likes?.some((like) => like.user_id === user.id) ? 'liked' : ''}
+                      onClick={() => toggleSocialLike(post)}
+                    >
+                      <Heart size={17} /> {post.likes?.length || 0} Likes
+                    </button>
+                    <span><MessageCircle size={17} /> {post.comments?.length || 0} Comments</span>
+                  </div>
+                  {post.comments?.length > 0 && (
+                    <div className="tm-social-comments">
+                      {post.comments.map((comment) => (
+                        <div className="tm-social-comment" key={comment.id}>
+                          <strong>{comment.author?.full_name || 'TimeMate member'}</strong>
+                          <p>{comment.body}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {post.comments_enabled && (
+                    <form className="tm-social-comment-form" onSubmit={(event) => addSocialComment(event, post.id)}>
+                      <input
+                        value={socialCommentDrafts[post.id] || ''}
+                        onChange={(event) => setSocialCommentDrafts((current) => ({ ...current, [post.id]: event.target.value }))}
+                        placeholder="Write a comment..."
+                        maxLength={2000}
+                      />
+                      <button type="submit" disabled={!(socialCommentDrafts[post.id] || '').trim()}>Comment</button>
+                    </form>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
         )}
 
         {/* =================================
@@ -3219,7 +3434,8 @@ export default function App() {
 
       <nav className="tm-mobile-dock">
         {[
-          { id: 'explore', icon: Home, label: 'Explore' },
+          { id: 'feed', icon: Home, label: 'Feed' },
+          { id: 'explore', icon: Compass, label: 'Explore' },
           { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
           { id: 'chat', icon: MessageCircle, label: 'Chat' },
           { id: 'profile', icon: User, label: 'Profile' }
