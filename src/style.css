@@ -2580,3 +2580,102 @@ body {
 .tm-auth-page.tm-font-small { font-size:14px; }
 .tm-auth-page.tm-font-medium { font-size:16px; }
 .tm-auth-page.tm-font-large { font-size:18px; }
+
+
+/* TimeMate readability upgrade - Platform Settings and navigation */
+.tm-platform-settings-group {
+  background: #ffffff !important;
+  border: 1px solid #d8deeb !important;
+  box-shadow: 0 8px 24px rgba(24, 36, 62, 0.07);
+}
+.tm-platform-settings-group h3 {
+  color: #17233a !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
+.tm-platform-settings-group > label:not(.tm-platform-setting-row) {
+  color: #263650 !important;
+  font-weight: 800 !important;
+}
+.tm-platform-settings-group .tm-input {
+  color: #17233a !important;
+  background: #f7f9fd !important;
+  border: 1px solid #c8d1e1 !important;
+  font-weight: 600;
+}
+.tm-platform-setting-row {
+  border-top-color: #e1e6ef !important;
+}
+.tm-platform-setting-row strong {
+  color: #17233a !important;
+  font-weight: 800 !important;
+  font-size: 15px !important;
+}
+.tm-platform-setting-row small {
+  color: #4a5870 !important;
+  font-weight: 600;
+  font-size: 13px !important;
+}
+.tm-platform-setting-row input[type="checkbox"] {
+  width: 21px !important;
+  height: 21px !important;
+  accent-color: #5b4bd8 !important;
+}
+.tm-display-color-control span,
+.tm-display-settings-note {
+  color: #34435b !important;
+  font-weight: 600;
+}
+.tm-owner-side-link {
+  color: #273650 !important;
+  font-weight: 800 !important;
+  font-size: 14px !important;
+}
+.tm-owner-side-link:hover,
+.tm-owner-side-link.active {
+  color: #513fbd !important;
+  font-weight: 800 !important;
+}
+.tm-owner-side-label {
+  color: #4b5870 !important;
+  font-weight: 900 !important;
+  letter-spacing: .08em;
+}
+.tm-owner-side-link small {
+  color: #a83d5b !important;
+  font-weight: 800 !important;
+}
+.tm-dashboard-header .tm-nav-link {
+  color: #43516b !important;
+  font-weight: 800 !important;
+  font-size: 13px !important;
+}
+.tm-dashboard-header .tm-nav-link:hover,
+.tm-dashboard-header .tm-nav-link.active {
+  color: #4937bd !important;
+  background: #efedff !important;
+}
+.tm-dashboard-header .tm-nav-link svg {
+  stroke-width: 2.5;
+}
+.tm-dashboard-header .tm-header-action-button {
+  color: #17233a !important;
+  font-weight: 800 !important;
+  font-size: 14px !important;
+  border: 1px solid #c8d2e3 !important;
+  box-shadow: 0 3px 10px rgba(25, 38, 65, .06);
+}
+.tm-dashboard-header .tm-header-action-button svg {
+  stroke-width: 2.5;
+}
+.tm-owner-side-link:focus-visible,
+.tm-dashboard-header .tm-nav-link:focus-visible,
+.tm-dashboard-header .tm-header-action-button:focus-visible {
+  outline: 3px solid rgba(91, 75, 216, .35);
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .tm-platform-settings-group { padding: 16px !important; }
+  .tm-platform-setting-row strong { font-size: 14px !important; }
+  .tm-platform-setting-row small { font-size: 12px !important; }
+}
