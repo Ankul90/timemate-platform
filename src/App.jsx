@@ -277,6 +277,10 @@ export default function App() {
   const [socialCommentDrafts, setSocialCommentDrafts] = useState({});
   const [socialFeedLoading, setSocialFeedLoading] = useState(false);
 
+  useEffect(() => {
+    if (activeTab === 'feed' && user?.id) loadSocialFeed();
+  }, [activeTab, user?.id]);
+
   const unreadNotifications = useMemo(
     () => notifications.filter((item) => !item.is_read).length,
     [notifications]
@@ -2086,10 +2090,6 @@ export default function App() {
   /* ==========================================
      NAVIGATION
   ========================================== */
-
-  useEffect(() => {
-    if (activeTab === 'feed' && user?.id) loadSocialFeed();
-  }, [activeTab, user?.id]);
 
   const navigation = [
     { id: 'feed', label: 'Home Feed', icon: Home },
