@@ -2087,6 +2087,10 @@ export default function App() {
      NAVIGATION
   ========================================== */
 
+  useEffect(() => {
+    if (activeTab === 'feed' && user?.id) loadSocialFeed();
+  }, [activeTab, user?.id]);
+
   const navigation = [
     { id: 'feed', label: 'Home Feed', icon: Home },
     { id: 'explore', label: 'Explore', icon: Compass },
