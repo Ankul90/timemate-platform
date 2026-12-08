@@ -235,6 +235,7 @@ export default function App() {
   });
   const [platformSettingsLoaded, setPlatformSettingsLoaded] = useState(false);
   const [platformSettingsSaving, setPlatformSettingsSaving] = useState(false);
+  const [publicDisplaySettingsOpen, setPublicDisplaySettingsOpen] = useState(false);
   const [personalDisplay, setPersonalDisplay] = useState(() => {
     try {
       return {
@@ -2100,7 +2101,10 @@ export default function App() {
 
   if (!session || !user || authMode === 'reset') {
     return (
-      <div className="tm-page tm-auth-page">
+      <div
+        className={`tm-page tm-auth-page tm-theme-${personalDisplay.theme} tm-font-${personalDisplay.fontSize}`}
+        style={{ '--tm-display-accent': personalDisplay.accent }}
+      >
         <header className="tm-header">
           <div className="tm-brand">
             <div className="tm-logo">T</div>
@@ -2108,11 +2112,30 @@ export default function App() {
           </div>
 
           <div className="tm-public-header-actions">
+            <button className="tm-header-action-button" type="button" aria-label="Display settings" title="Display settings" onClick={() => setPublicDisplaySettingsOpen((open) => !open)}>
+              <Settings size={17} /> Display
+            </button>
             <button className="tm-header-action-button" type="button" onClick={() => setAuthMode('login')}>
               <LogIn size={17} /> Login
             </button>
           </div>
         </header>
+
+        {publicDisplaySettingsOpen && (
+          <div className="tm-public-display-panel">
+            <strong>Display Settings</strong>
+            <label>Theme</label>
+            <select className="tm-input" value={personalDisplay.theme} onChange={(event) => updatePersonalDisplay('theme', event.target.value)}>
+              <option value="system">Device setting</option><option value="light">Light</option><option value="dark">Dark</option>
+            </select>
+            <label>Font Size</label>
+            <select className="tm-input" value={personalDisplay.fontSize} onChange={(event) => updatePersonalDisplay('fontSize', event.target.value)}>
+              <option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option>
+            </select>
+            <label>Accent Colour</label>
+            <input type="color" value={personalDisplay.accent} onChange={(event) => updatePersonalDisplay('accent', event.target.value)} />
+          </div>
+        )}
 
         <main className="tm-auth-layout">
           <section className="tm-auth-hero">
