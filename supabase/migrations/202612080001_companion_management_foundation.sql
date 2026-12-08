@@ -27,7 +27,6 @@ create table if not exists public.companion_profiles (
   verification_submitted_at timestamptz,
   verified_at timestamptz,
   verified_by uuid references public.profiles(id) on delete set null,
-  admin_notes text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -134,7 +133,6 @@ begin
     new.verification_submitted_at := null;
     new.verified_at := null;
     new.verified_by := null;
-    new.admin_notes := null;
   else
     if old.user_id <> auth.uid() then
       raise exception 'You can only edit your own companion profile.';
@@ -146,7 +144,6 @@ begin
     new.verification_submitted_at := old.verification_submitted_at;
     new.verified_at := old.verified_at;
     new.verified_by := old.verified_by;
-    new.admin_notes := old.admin_notes;
 
     if old.status = 'approved' and (
       new.bio is distinct from old.bio
@@ -168,6 +165,44 @@ drop trigger if exists timemate_guard_companion_profile on public.companion_prof
 create trigger timemate_guard_companion_profile
 before insert or update on public.companion_profiles
 for each row execute function public.timemate_guard_companion_profile();
+
+-- Ensure a verification upload can only reference the applicant's own companion profile.
+create or replace function public.timemate_guard_companion_verification()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+declare
+  profile_owner uuid;
+begin
+  select user_id into profile_owner
+  from public.companion_profiles
+  where id = new.companion_id;
+
+  if profile_owner is null or profile_owner <> new.user_id then
+    raise exception 'Verification must belong to your own companion profile.';
+  end if;
+
+  if new.user_id <> auth.uid() and not public.timemate_is_admin() then
+    raise exception 'You can only submit your own verification.';
+  end if;
+
+  if not public.timemate_is_admin() then
+    new.status := 'pending';
+    new.reviewed_at := null;
+    new.reviewed_by := null;
+    new.reviewer_note := null;
+  end if;
+
+  return new;
+end;
+$;
+
+drop trigger if exists timemate_guard_companion_verification on public.companion_verification_submissions;
+create trigger timemate_guard_companion_verification
+before insert or update on public.companion_verification_submissions
+for each row execute function public.timemate_guard_companion_verification();
 
 -- Public display photos and private verification selfies are separate buckets.
 insert into storage.buckets (id, name, public)
