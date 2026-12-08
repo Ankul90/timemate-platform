@@ -235,6 +235,18 @@ export default function App() {
   });
   const [platformSettingsLoaded, setPlatformSettingsLoaded] = useState(false);
   const [platformSettingsSaving, setPlatformSettingsSaving] = useState(false);
+  const [personalDisplay, setPersonalDisplay] = useState(() => {
+    try {
+      return {
+        theme: localStorage.getItem('timemate-personal-theme') || 'system',
+        accent: localStorage.getItem('timemate-personal-accent') || '#6d5dfc',
+        fontSize: localStorage.getItem('timemate-personal-font-size') || 'medium',
+        density: localStorage.getItem('timemate-personal-density') || 'comfortable'
+      };
+    } catch {
+      return { theme: 'system', accent: '#6d5dfc', fontSize: 'medium', density: 'comfortable' };
+    }
+  });
 
   const [adminUsers, setAdminUsers] = useState([]);
   const [adminApplications, setAdminApplications] = useState([]);
@@ -914,6 +926,21 @@ export default function App() {
     } catch (err) {
       setError(getErrorMessage(err));
     }
+  }
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('timemate-personal-theme', personalDisplay.theme);
+      localStorage.setItem('timemate-personal-accent', personalDisplay.accent);
+      localStorage.setItem('timemate-personal-font-size', personalDisplay.fontSize);
+      localStorage.setItem('timemate-personal-density', personalDisplay.density);
+    } catch {
+      // Personal display preferences remain available for this session.
+    }
+  }, [personalDisplay]);
+
+  function updatePersonalDisplay(key, value) {
+    setPersonalDisplay((current) => ({ ...current, [key]: value }));
   }
 
   function updatePlatformSetting(key, value) {
@@ -2080,9 +2107,11 @@ export default function App() {
             <span>{platformSettings.site_name || 'TimeMate'}</span>
           </div>
 
-          <span className="tm-header-tag">
-            Connect. Explore. Enjoy.
-          </span>
+          <div className="tm-public-header-actions">
+            <button className="tm-header-action-button" type="button" onClick={() => setAuthMode('login')}>
+              <LogIn size={17} /> Login
+            </button>
+          </div>
         </header>
 
         <main className="tm-auth-layout">
@@ -2342,7 +2371,8 @@ export default function App() {
     { id: 'chat', label: 'Messages', icon: MessageCircle },
     ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: 'Become a Companion', icon: UserPlus }] : []),
     { id: 'application', label: 'My Application', icon: ShieldCheck },
-    { id: 'profile', label: 'My Profile', icon: User }
+    { id: 'profile', label: 'My Profile', icon: User },
+    { id: 'settings', label: 'Settings', icon: Settings }
   ];
 
   if (isAdmin) {
@@ -2380,9 +2410,9 @@ export default function App() {
 
   return (
     <div
-      className={`tm-page tm-dashboard-page tm-theme-${platformSettings.display_theme || 'dark'} tm-font-${platformSettings.display_font_size || 'medium'} tm-density-${platformSettings.display_density || 'comfortable'}`}
-      style={{ '--tm-display-accent': platformSettings.display_accent || '#6d5dfc' }}
-      data-display-theme={platformSettings.display_theme || 'dark'}
+      className={`tm-page tm-dashboard-page tm-theme-${personalDisplay.theme} tm-font-${personalDisplay.fontSize} tm-density-${personalDisplay.density}`}
+      style={{ '--tm-display-accent': personalDisplay.accent }}
+      data-display-theme={personalDisplay.theme}
     >
 
       <header className="tm-header tm-dashboard-header">
@@ -2446,11 +2476,20 @@ export default function App() {
           </button>
 
           <button
-            className="tm-icon-btn"
+            className="tm-header-action-button"
+            title="Personal settings"
+            aria-label="Personal settings"
+            onClick={() => setActiveTab('settings')}
+          >
+            <Settings size={18} /> <span>Settings</span>
+          </button>
+
+          <button
+            className="tm-header-action-button"
             title="Logout"
             onClick={logout}
           >
-            <LogOut size={18} />
+            <LogOut size={18} /> <span>Logout</span>
           </button>
 
           <button
@@ -3626,6 +3665,65 @@ export default function App() {
         )}
 
         {/* =================================
+            PERSONAL SETTINGS
+        ================================= */}
+        {activeTab === 'settings' && (
+          <section className="tm-content-card tm-personal-settings-page">
+            <div className="tm-section-heading">
+              <div>
+                <h1><Settings size={23} /> Personal Settings</h1>
+                <p>Manage your TimeMate account experience and display preferences. These choices are saved on this device.</p>
+              </div>
+            </div>
+
+            <section className="tm-personal-settings-group">
+              <h2>Account & Website Activity</h2>
+              <p>Update your personal details, profile photo and profile song from your profile page.</p>
+              <button className="tm-btn tm-btn-secondary" type="button" onClick={() => setActiveTab('profile')}>
+                <User size={17} /> Open My Profile
+              </button>
+              <div className="tm-personal-activity-note">
+                <ShieldCheck size={18} />
+                <span>Your bookings, messages and account activity remain protected by your TimeMate account permissions.</span>
+              </div>
+            </section>
+
+            <section className="tm-personal-settings-group">
+              <h2>Display Settings</h2>
+              <label>Website Theme</label>
+              <select className="tm-input" value={personalDisplay.theme} onChange={(event) => updatePersonalDisplay('theme', event.target.value)}>
+                <option value="system">Use device setting</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+
+              <label>Accent Colour</label>
+              <div className="tm-display-color-control">
+                <input type="color" aria-label="Choose accent colour" value={personalDisplay.accent} onChange={(event) => updatePersonalDisplay('accent', event.target.value)} />
+                <span>{personalDisplay.accent}</span>
+              </div>
+
+              <label>Font Size</label>
+              <select className="tm-input" value={personalDisplay.fontSize} onChange={(event) => updatePersonalDisplay('fontSize', event.target.value)}>
+                <option value="small">Small</option>
+                <option value="medium">Medium</option>
+                <option value="large">Large</option>
+              </select>
+
+              <label>Layout Spacing</label>
+              <select className="tm-input" value={personalDisplay.density} onChange={(event) => updatePersonalDisplay('density', event.target.value)}>
+                <option value="comfortable">Comfortable</option>
+                <option value="compact">Compact</option>
+              </select>
+              <p className="tm-display-settings-note">Display preferences apply across the TimeMate website on this device. They do not change other members' settings.</p>
+              <button className="tm-btn tm-btn-secondary" type="button" onClick={() => setPersonalDisplay({ theme: 'system', accent: '#6d5dfc', fontSize: 'medium', density: 'comfortable' })}>
+                Reset Display Settings
+              </button>
+            </section>
+          </section>
+        )}
+
+        {/* =================================
             OWNER / SUPER ADMIN CONTROL CENTER
         ================================= */}
         {activeTab === 'admin' && (
@@ -3862,7 +3960,8 @@ export default function App() {
           { id: 'explore', icon: Compass, label: 'Explore' },
           { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
           { id: 'chat', icon: MessageCircle, label: 'Chat' },
-          { id: 'profile', icon: User, label: 'Profile' }
+          { id: 'profile', icon: User, label: 'Profile' },
+          { id: 'settings', icon: Settings, label: 'Settings' }
         ].map((item) => {
           const Icon = item.icon;
 
