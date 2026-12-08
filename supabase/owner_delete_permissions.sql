@@ -4,6 +4,9 @@
 
 BEGIN;
 
+-- Table-level permission is required in addition to an RLS DELETE policy.
+GRANT DELETE ON TABLE public.companion_profiles TO authenticated;
+
 DROP POLICY IF EXISTS "timemate_users_delete_own_companion_application"
 ON public.companion_profiles;
 
