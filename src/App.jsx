@@ -309,6 +309,8 @@ export default function App() {
   const [socialPosts, setSocialPosts] = useState([]);
   const [socialPostDraft, setSocialPostDraft] = useState('');
   const [socialPostMediaFile, setSocialPostMediaFile] = useState(null);
+  const [editingSocialPostId, setEditingSocialPostId] = useState(null);
+  const [editSocialPostDraft, setEditSocialPostDraft] = useState('');
   const [socialCommentDrafts, setSocialCommentDrafts] = useState({});
   const [socialFeedLoading, setSocialFeedLoading] = useState(false);
 
@@ -1760,6 +1762,61 @@ export default function App() {
     }
   }
 
+  function startEditSocialPost(post) {
+    setEditingSocialPostId(post.id);
+    setEditSocialPostDraft(post.body || '');
+  }
+
+  async function saveSocialPostEdit(postId) {
+    if (!user?.id) return;
+    const body = editSocialPostDraft.trim();
+    if (!body) {
+      setError('Post text cannot be empty.');
+      return;
+    }
+    setError('');
+    setSuccess('');
+    try {
+      const { error: updateError } = await supabase
+        .from('timemate_posts')
+        .update({ body, updated_at: new Date().toISOString() })
+        .eq('id', postId)
+        .eq('author_id', user.id);
+      if (updateError) throw updateError;
+      setEditingSocialPostId(null);
+      setEditSocialPostDraft('');
+      await loadSocialFeed();
+      setSuccess('Your post has been updated.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  async function deleteSocialPost(post) {
+    if (!user?.id || post.author_id !== user.id) return;
+    if (!window.confirm('Delete this post permanently?')) return;
+    setError('');
+    setSuccess('');
+    try {
+      const { error: deleteError } = await supabase
+        .from('timemate_posts')
+        .delete()
+        .eq('id', post.id)
+        .eq('author_id', user.id);
+      if (deleteError) throw deleteError;
+      if (post.media_path) {
+        const { error: storageError } = await supabase.storage
+          .from('timemate-social-media')
+          .remove([post.media_path]);
+        if (storageError) console.warn('Post deleted but media cleanup failed:', storageError.message);
+      }
+      await loadSocialFeed();
+      setSuccess('Your post has been deleted.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
   async function toggleSocialLike(post) {
     if (!user?.id) return;
     const existingLike = post.likes?.find((like) => like.user_id === user.id);
@@ -2681,7 +2738,30 @@ export default function App() {
                       <small>{formatDateTime(post.created_at)}</small>
                     </div>
                   </div>
-                  {post.body && <p className="tm-social-post-body">{post.body}</p>}
+                  {post.author_id === user?.id && (
+                    <div className="tm-social-owner-actions">
+                      {editingSocialPostId === post.id ? (
+                        <>
+                          <textarea
+                            className="tm-input"
+                            value={editSocialPostDraft}
+                            onChange={(event) => setEditSocialPostDraft(event.target.value)}
+                            maxLength={5000}
+                            rows={3}
+                            aria-label="Edit your post"
+                          />
+                          <button type="button" className="tm-btn tm-btn-primary" onClick={() => saveSocialPostEdit(post.id)}>Save Edit</button>
+                          <button type="button" className="tm-btn tm-btn-secondary" onClick={() => { setEditingSocialPostId(null); setEditSocialPostDraft(''); }}>Cancel</button>
+                        </>
+                      ) : (
+                        <>
+                          <button type="button" className="tm-btn tm-btn-secondary" onClick={() => startEditSocialPost(post)}>Edit Post</button>
+                          <button type="button" className="tm-btn tm-btn-secondary" onClick={() => deleteSocialPost(post)}>Delete Post</button>
+                        </>
+                      )}
+                    </div>
+                  )}
+                  {editingSocialPostId !== post.id && post.body && <p className="tm-social-post-body">{post.body}</p>}
                   {post.media_path && (() => {
                     const mediaUrl = supabase.storage.from('timemate-social-media').getPublicUrl(post.media_path).data.publicUrl;
                     const isVideo = /\.(mp4|webm|mov|m4v)$/i.test(post.media_path);
