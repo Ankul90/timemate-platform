@@ -1779,7 +1779,7 @@ export default function App() {
     try {
       const { error: updateError } = await supabase
         .from('timemate_posts')
-        .update({ body, updated_at: new Date().toISOString() })
+        .update({ body })
         .eq('id', postId)
         .eq('author_id', user.id);
       if (updateError) throw updateError;
