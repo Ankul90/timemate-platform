@@ -23,6 +23,7 @@ import {
   LogOut,
   MapPin,
   Menu,
+  Music,
   MessageCircle,
   MoreHorizontal,
   Search,
@@ -289,6 +290,8 @@ export default function App() {
 
   const [profileSongTitle, setProfileSongTitle] = useState('');
   const [profileSongUrl, setProfileSongUrl] = useState('');
+  const [profileSongAudioPath, setProfileSongAudioPath] = useState('');
+  const [profileSongAudioFile, setProfileSongAudioFile] = useState(null);
   const [profileSongLoading, setProfileSongLoading] = useState(false);
 
   const [applicationForm, setApplicationForm] = useState({
@@ -309,6 +312,9 @@ export default function App() {
   const [socialPosts, setSocialPosts] = useState([]);
   const [socialPostDraft, setSocialPostDraft] = useState('');
   const [socialPostMediaFile, setSocialPostMediaFile] = useState(null);
+  const [socialPostSongTitle, setSocialPostSongTitle] = useState('');
+  const [socialPostSongUrl, setSocialPostSongUrl] = useState('');
+  const [socialPostSongFile, setSocialPostSongFile] = useState(null);
   const [editingSocialPostId, setEditingSocialPostId] = useState(null);
   const [editSocialPostDraft, setEditSocialPostDraft] = useState('');
   const [socialCommentDrafts, setSocialCommentDrafts] = useState({});
@@ -356,12 +362,13 @@ export default function App() {
       if (!user?.id) {
         setProfileSongTitle('');
         setProfileSongUrl('');
+        setProfileSongAudioPath('');
         return;
       }
 
       const { data, error: songError } = await supabase
         .from('timemate_social_profiles')
-        .select('profile_song_title, profile_song_url')
+        .select('profile_song_title, profile_song_url, profile_song_audio_path')
         .eq('user_id', user.id)
         .maybeSingle();
 
@@ -374,6 +381,7 @@ export default function App() {
 
       setProfileSongTitle(data?.profile_song_title || '');
       setProfileSongUrl(data?.profile_song_url || '');
+      setProfileSongAudioPath(data?.profile_song_audio_path || '');
     }
 
     loadProfileSong();
@@ -1032,6 +1040,16 @@ export default function App() {
     setProfileSongLoading(true);
 
     try {
+      let audioPath = profileSongAudioPath || null;
+      if (profileSongAudioFile) {
+        if (!profileSongAudioFile.type.startsWith('audio/')) throw new Error('Choose a valid audio file.');
+        if (profileSongAudioFile.size > 15 * 1024 * 1024) throw new Error('Song audio must be 15 MB or smaller.');
+        const extension = profileSongAudioFile.name.split('.').pop()?.toLowerCase() || 'mp3';
+        audioPath = `${user.id}/songs/profile-${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+        const { error: uploadError } = await supabase.storage.from('timemate-social-media').upload(audioPath, profileSongAudioFile, { cacheControl: '3600', upsert: false, contentType: profileSongAudioFile.type });
+        if (uploadError) throw uploadError;
+      }
+
       const { error: saveError } = await supabase
         .from('timemate_social_profiles')
         .upsert({
@@ -1039,10 +1057,13 @@ export default function App() {
           display_name: displayName,
           profile_song_title: title || null,
           profile_song_url: songUrl || null,
+          profile_song_audio_path: audioPath,
           updated_at: new Date().toISOString()
         }, { onConflict: 'user_id' });
 
       if (saveError) throw saveError;
+      setProfileSongAudioPath(audioPath || '');
+      setProfileSongAudioFile(null);
 
       setSuccess('Profile song saved successfully.');
     } catch (saveError) {
@@ -1721,7 +1742,18 @@ export default function App() {
     event.preventDefault();
     const body = socialPostDraft.trim();
     const mediaFile = socialPostMediaFile;
-    if ((!body && !mediaFile) || !user?.id) return;
+    const songFile = socialPostSongFile;
+    const songTitle = socialPostSongTitle.trim();
+    const songUrl = socialPostSongUrl.trim();
+    if ((!body && !mediaFile && !songFile && !songUrl) || !user?.id) return;
+    if (songUrl) {
+      try {
+        if (new URL(songUrl).protocol !== 'https:') throw new Error('Use a secure HTTPS song link.');
+      } catch (urlError) {
+        setError(urlError.message || 'Enter a valid song link.');
+        return;
+      }
+    }
     setError('');
     setSuccess('');
     try {
@@ -1742,6 +1774,16 @@ export default function App() {
         if (uploadError) throw uploadError;
       }
 
+      let songAudioPath = null;
+      if (songFile) {
+        if (!songFile.type.startsWith('audio/')) throw new Error('Choose a valid audio file.');
+        if (songFile.size > 15 * 1024 * 1024) throw new Error('Song audio must be 15 MB or smaller.');
+        const songExtension = songFile.name.split('.').pop()?.toLowerCase() || 'mp3';
+        songAudioPath = `${user.id}/songs/${Date.now()}-${Math.random().toString(36).slice(2)}.${songExtension}`;
+        const { error: songUploadError } = await supabase.storage.from('timemate-social-media').upload(songAudioPath, songFile, { cacheControl: '3600', upsert: false, contentType: songFile.type });
+        if (songUploadError) throw songUploadError;
+      }
+
       const { error: insertError } = await supabase
         .from('timemate_posts')
         .insert({
@@ -1750,11 +1792,17 @@ export default function App() {
           author_avatar_url_snapshot: profile?.avatar_url || null,
           body,
           media_path: mediaPath,
+          song_title: songTitle || null,
+          song_url: songUrl || null,
+          song_audio_path: songAudioPath,
           status: 'active'
         });
       if (insertError) throw insertError;
       setSocialPostDraft('');
       setSocialPostMediaFile(null);
+      setSocialPostSongTitle('');
+      setSocialPostSongUrl('');
+      setSocialPostSongFile(null);
       await loadSocialFeed();
       setSuccess('Your post has been shared.');
     } catch (err) {
@@ -2715,7 +2763,14 @@ export default function App() {
                   />
                 </label>
                 <small>{socialPostMediaFile ? socialPostMediaFile.name : 'Photos up to 10 MB · Videos up to 50 MB'}</small>
-                <button className="tm-btn tm-btn-primary" type="submit" disabled={!socialPostDraft.trim() && !socialPostMediaFile}>
+                <label className="tm-btn tm-btn-secondary tm-upload-btn">
+                  <Music size={16} /> Add Song File
+                  <input type="file" accept="audio/*" hidden onChange={(event) => setSocialPostSongFile(event.target.files?.[0] || null)} />
+                </label>
+                <small>{socialPostSongFile ? socialPostSongFile.name : 'Audio up to 15 MB'}</small>
+                <input className="tm-input" type="text" maxLength={120} placeholder="Song title (optional)" value={socialPostSongTitle} onChange={(event) => setSocialPostSongTitle(event.target.value)} />
+                <input className="tm-input" type="url" maxLength={2048} placeholder="Song link (YouTube / Instagram / Facebook / direct HTTPS link)" value={socialPostSongUrl} onChange={(event) => setSocialPostSongUrl(event.target.value)} />
+                <button className="tm-btn tm-btn-primary" type="submit" disabled={!socialPostDraft.trim() && !socialPostMediaFile && !socialPostSongFile && !socialPostSongUrl}>
                   Share Post <Send size={16} />
                 </button>
               </div>
@@ -2769,6 +2824,17 @@ export default function App() {
                       ? <video className="tm-social-post-media" src={mediaUrl} controls playsInline preload="metadata" />
                       : <img className="tm-social-post-media" src={mediaUrl} alt="Community post" loading="lazy" />;
                   })()}
+                  {post.song_audio_path && (
+                    <div className="tm-social-post-song">
+                      <strong><Music size={16} /> {post.song_title || 'Post song'}</strong>
+                      <audio controls preload="none" src={supabase.storage.from('timemate-social-media').getPublicUrl(post.song_audio_path).data.publicUrl}>Your browser does not support audio playback.</audio>
+                    </div>
+                  )}
+                  {post.song_url && (
+                    <a className="tm-btn tm-btn-secondary" href={post.song_url} target="_blank" rel="noopener noreferrer">
+                      <Music size={16} /> {post.song_title || 'Open song link'}
+                    </a>
+                  )}
                   <div className="tm-social-post-actions">
                     <button
                       type="button"
@@ -3752,20 +3818,22 @@ export default function App() {
                 className="tm-input"
                 type="url"
                 maxLength={2048}
-                placeholder="https://..."
+                placeholder="YouTube, Instagram, Facebook or direct HTTPS song link"
                 value={profileSongUrl}
                 onChange={(event) => setProfileSongUrl(event.target.value)}
               />
 
-              {profileSongUrl && /\.(mp3|m4a|ogg|wav)(\?.*)?$/i.test(profileSongUrl) && (
-                <audio className="tm-profile-song-player" controls preload="none" src={profileSongUrl}>
+              <label>Or Upload Music From Your Device (maximum 15 MB)</label>
+              <input className="tm-input" type="file" accept="audio/*" onChange={(event) => setProfileSongAudioFile(event.target.files?.[0] || null)} />
+              {profileSongAudioFile && <small>Selected: {profileSongAudioFile.name}</small>}
+              {profileSongAudioPath && (
+                <audio className="tm-profile-song-player" controls preload="none" src={supabase.storage.from('timemate-social-media').getPublicUrl(profileSongAudioPath).data.publicUrl}>
                   Your browser does not support audio playback.
                 </audio>
               )}
-
-              {profileSongUrl && !/\.(mp3|m4a|ogg|wav)(\?.*)?$/i.test(profileSongUrl) && (
+              {profileSongUrl && (
                 <a className="tm-btn tm-btn-secondary" href={profileSongUrl} target="_blank" rel="noopener noreferrer">
-                  Open Song Link
+                  <Music size={16} /> Open Song Link
                 </a>
               )}
 
