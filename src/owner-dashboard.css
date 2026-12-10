@@ -23,3 +23,15 @@
 @media(max-width:1050px){.tm-owner-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.tm-owner-layout{grid-template-columns:215px minmax(0,1fr)}}
 @media(max-width:760px){.tm-owner-dashboard{padding:0 0 25px}.tm-owner-topbar{align-items:flex-start;flex-direction:column}.tm-owner-top-actions{width:100%;justify-content:space-between}.tm-owner-layout{display:block}.tm-owner-sidebar{position:static;display:flex;overflow:auto;gap:5px;padding:9px;margin-bottom:14px;border-radius:14px}.tm-owner-side-label,.tm-owner-side-note{display:none}.tm-owner-side-link{width:auto;white-space:nowrap;flex:0 0 auto;padding:9px 11px;font-size:11px}.tm-owner-side-link small{display:none}.tm-owner-side-link.active{box-shadow:inset 0 -3px #9278d1}.tm-owner-welcome{align-items:flex-start;flex-direction:column}.tm-owner-grid-two{grid-template-columns:1fr}.tm-owner-setup-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tm-owner-panel{padding:14px}.tm-owner-module-pending{min-height:270px;padding:22px}}
 @media(max-width:420px){.tm-owner-metrics{gap:8px}.tm-owner-metric{padding:12px}.tm-owner-metric strong{font-size:24px}.tm-owner-setup-grid{grid-template-columns:1fr}.tm-owner-secure{font-size:10px}}
+
+
+/* Support Center ticket management */
+.tm-support-ticket{border:1px solid #e8eaf2;border-radius:15px;padding:16px;margin:14px 0;background:#fff}
+.tm-support-ticket-message{white-space:pre-wrap;line-height:1.65;color:#536078;font-size:13px;background:#faf9fd;border-radius:10px;padding:13px;margin:12px 0}
+.tm-support-ticket-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.tm-support-ticket-controls label,.tm-support-reply-label{display:grid;gap:7px;color:#65728a;font-size:11px;font-weight:800}
+.tm-support-ticket-controls .tm-input,.tm-support-reply-input{width:100%;min-width:0}
+.tm-support-admin-reply{border-left:3px solid #8a73c2;background:#f5f1fc;padding:11px 13px;border-radius:8px;margin:12px 0;color:#5f527f}
+.tm-support-admin-reply p{white-space:pre-wrap;margin:6px 0 0;font-size:12px;line-height:1.6}
+.tm-support-reply-input{margin:8px 0 10px;resize:vertical}
+@media(max-width:520px){.tm-support-ticket{padding:12px}.tm-support-ticket-controls{grid-template-columns:1fr}}
