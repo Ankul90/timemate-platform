@@ -4025,7 +4025,7 @@ export default function App() {
                       <button key={id} className={ownerSection === id ? 'tm-owner-side-link active' : 'tm-owner-side-link'} onClick={() => setOwnerSection(id)}>
                         <span className="tm-owner-side-dot" />
                         <span>{label}</span>
-                        {['finance','payouts','countries','activities','safety','support'].includes(id) && <small>Coming soon</small>}
+                        {['finance','payouts','countries','safety'].includes(id) && <small>Coming soon</small>}
                       </button>
                     ))}
                     <div className="tm-owner-side-note">
