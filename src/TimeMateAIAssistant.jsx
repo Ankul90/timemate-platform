@@ -26,7 +26,7 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch }) {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
-  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [speaking, setSpeaking] = useState(false);
   const [notice, setNotice] = useState('');
   const [messages, setMessages] = useState([]);
   const scrollRef = useRef(null);
@@ -63,12 +63,23 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch }) {
   }, []);
 
   function speak(text) {
-    if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    if (!('speechSynthesis' in window) || !text) {
+      setNotice('Voice playback is not supported in this browser.');
+      return;
+    }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = /[\u0900-\u097F]/.test(text) ? 'hi-IN' : 'en-IN';
     utterance.rate = 1;
+    utterance.onstart = () => setSpeaking(true);
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
     window.speechSynthesis.speak(utterance);
+  }
+
+  function stopSpeaking() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    setSpeaking(false);
   }
 
   function startVoiceInput() {
@@ -112,7 +123,6 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch }) {
       onNavigate?.(navigation.tab);
       const reply = `Opening ${navigation.label} for you. You can continue from that page.`;
       setMessages((current) => [...current, { role: 'assistant', content: reply, at: new Date().toISOString() }].slice(-20));
-      speak(reply);
       setBusy(false);
       return;
     }
@@ -159,10 +169,17 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch }) {
               <strong>TimeMate AI</strong>
               <span><i /> Your app guide</span>
             </div>
-            <button type="button" className="tm-ai-header-icon" title={voiceEnabled ? 'Mute voice replies' : 'Enable voice replies'} onClick={() => setVoiceEnabled((value) => !value)}>
-              {voiceEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+            <button type="button" className="tm-ai-header-icon" title={speaking ? 'Stop speaking' : 'Read latest reply aloud'} onClick={() => {
+              if (speaking) stopSpeaking();
+              else {
+                const latestReply = [...messages].reverse().find((item) => item.role === 'assistant');
+                if (latestReply) speak(latestReply.content);
+                else setNotice('There is no AI reply to read yet.');
+              }
+            }}>
+              {speaking ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </button>
-            <button type="button" className="tm-ai-header-icon" title="Close assistant" onClick={() => setOpen(false)}><X size={19} /></button>
+            <button type="button" className="tm-ai-header-icon" title="Close assistant" onClick={() => { stopSpeaking(); setOpen(false); }}><X size={19} /></button>
           </header>
 
           <div className="tm-ai-messages" ref={scrollRef}>
