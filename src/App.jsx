@@ -297,6 +297,7 @@ export default function App() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
+  const [authMethod, setAuthMethod] = useState('mobile');
 
   const [authForm, setAuthForm] = useState({
     fullName: '',
@@ -906,11 +907,16 @@ export default function App() {
     setSuccess('');
 
     const email = authForm.email.trim().toLowerCase();
-    const phone = authForm.phone.trim().replace(/[\\s()-]/g, '');
+    const phone = authForm.phone.trim().replaceAll(' ', '').replaceAll('-', '').replaceAll('(', '').replaceAll(')', '');
     const password = authForm.password;
 
     if (authMode === 'signup' && !platformSettings.allow_new_signups) {
       setError('New registrations are temporarily disabled by TimeMate.');
+      return;
+    }
+
+    if (authMode === 'login' && authMethod === 'email' && !isValidEmail(email)) {
+      setError('Please enter a valid email address.');
       return;
     }
 
@@ -930,8 +936,8 @@ export default function App() {
       }
     }
 
-    if (authMode === 'login' || authMode === 'signup') {
-      if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) {
+    if ((authMode === 'login' && authMethod === 'mobile') || authMode === 'signup') {
+      if (!/^\\+[1-9][0-9]{7,14}$/.test(phone)) {
         setError('Enter your mobile number with country code, for example +919876543210.');
         return;
       }
@@ -956,7 +962,7 @@ export default function App() {
         }
       }
 
-      if (otpSent && (!/^\\d{6}$/.test(otp.trim()))) {
+      if (otpSent && (!/^[0-9]{6}$/.test(otp.trim()))) {
         setError('Enter the 6-digit OTP sent to your mobile number.');
         return;
       }
@@ -965,7 +971,11 @@ export default function App() {
     setLoading(true);
 
     try {
-      if (authMode === 'forgot') {
+      if (authMode === 'login' && authMethod === 'email') {
+        const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
+        if (loginError) throw loginError;
+        setSuccess('Welcome back to TimeMate.');
+      } else if (authMode === 'forgot') {
         const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: window.location.origin
         });
@@ -2895,11 +2905,22 @@ export default function App() {
                         maxLength={6}
                         placeholder="Enter OTP"
                         value={otp}
-                        onChange={(e) => setOtp(e.target.value.replace(/\\D/g, '').slice(0, 6))}
+                        onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
                         required
                       />
                     </>
                   )}
+                </>
+              )}
+
+              {authMode === 'login' && authMethod === 'email' && (
+                <>
+                  <label>Email Address</label>
+                  <input className="tm-input" type="email" placeholder="you@example.com" value={authForm.email}
+                    onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} required />
+                  <label>Password</label>
+                  <input className="tm-input" type="password" placeholder="Your password" value={authForm.password}
+                    onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
                 </>
               )}
 
@@ -2963,6 +2984,21 @@ export default function App() {
                 <ChevronRight size={18} />
               </button>
             </form>
+
+            {authMode === 'login' && (
+              <div className="tm-auth-switch">
+                {authMethod === 'mobile' ? 'Prefer email?' : 'Prefer mobile OTP?'}
+                <button type="button" onClick={() => {
+                  setAuthMethod(authMethod === 'mobile' ? 'email' : 'mobile');
+                  setOtpSent(false);
+                  setOtp('');
+                  setError('');
+                  setSuccess('');
+                }}>
+                  {authMethod === 'mobile' ? 'Use Email Login' : 'Use Mobile OTP'}
+                </button>
+              </div>
+            )}
 
             {authMode === 'login' && (
               <div className="tm-auth-switch">
