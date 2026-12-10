@@ -3046,15 +3046,18 @@ body,
 .tm-auth-page .tm-auth-switch { color: #475569 !important; }
 .tm-auth-page .tm-auth-legal { color: #64748b !important; }
 
-.tm-ai-composer input {
+.tm-ai-panel .tm-ai-composer input,
+.tm-page .tm-ai-panel .tm-ai-composer input {
   background: #ffffff !important;
+  background-color: #ffffff !important;
   color: #111827 !important;
   -webkit-text-fill-color: #111827 !important;
   caret-color: #111827 !important;
   font-weight: 600 !important;
   color-scheme: light;
 }
-.tm-ai-composer input::placeholder {
+.tm-ai-panel .tm-ai-composer input::placeholder,
+.tm-page .tm-ai-panel .tm-ai-composer input::placeholder {
   color: #596579 !important;
   -webkit-text-fill-color: #596579 !important;
   opacity: 1 !important;
