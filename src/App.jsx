@@ -232,7 +232,10 @@ export default function App() {
     display_accent: '#6d5dfc',
     display_font_size: 'medium',
     display_density: 'comfortable',
-    display_home: 'explore'
+    display_home: 'explore',
+    enabled_countries: ['IN'],
+    default_country: 'IN',
+    default_currency: 'INR'
   });
   const [platformSettingsLoaded, setPlatformSettingsLoaded] = useState(false);
   const [platformSettingsSaving, setPlatformSettingsSaving] = useState(false);
@@ -1000,6 +1003,9 @@ export default function App() {
         display_font_size: ['small', 'medium', 'large'].includes(platformSettings.display_font_size) ? platformSettings.display_font_size : 'medium',
         display_density: ['compact', 'comfortable'].includes(platformSettings.display_density) ? platformSettings.display_density : 'comfortable',
         display_home: ['explore', 'feed'].includes(platformSettings.display_home) ? platformSettings.display_home : 'explore',
+        enabled_countries: [...new Set((Array.isArray(platformSettings.enabled_countries) ? platformSettings.enabled_countries : ['IN']).filter(code => ['IN','US','GB','CA','AU','AE','SG'].includes(code)))],
+        default_country: ['IN','US','GB','CA','AU','AE','SG'].includes(platformSettings.default_country) ? platformSettings.default_country : 'IN',
+        default_currency: ({IN:'INR',US:'USD',GB:'GBP',CA:'CAD',AU:'AUD',AE:'AED',SG:'SGD'})[platformSettings.default_country] || 'INR',
         activity_categories: Array.isArray(platformSettings.activity_categories) && platformSettings.activity_categories.length
           ? [...new Set(platformSettings.activity_categories.map((item) => String(item).trim()).filter(Boolean))].slice(0, 40)
           : ACTIVITIES
@@ -4300,7 +4306,7 @@ export default function App() {
                       <button key={id} className={ownerSection === id ? 'tm-owner-side-link active' : 'tm-owner-side-link'} onClick={() => setOwnerSection(id)}>
                         <span className="tm-owner-side-dot" />
                         <span>{label}</span>
-                        {id === 'countries' && <small>Coming soon</small>}
+
                       </button>
                     ))}
                     <div className="tm-owner-side-note">
@@ -4668,13 +4674,241 @@ export default function App() {
                       </article>
                     )}
 
-                    {['countries'].includes(ownerSection) && (
-                      <article className="tm-owner-panel tm-owner-module-pending">
-                        <div className="tm-owner-module-icon"><ShieldCheck size={28}/></div>
-                        <span className="tm-owner-eyebrow">OWNER CONTROL MODULE</span>
-                        <h2>{{finance:'Revenue & Finance',payouts:'Companion Payouts',countries:'Countries & Currencies',safety:'Safety & Verification'}[ownerSection]}</h2>
-                        <p>This module is queued for implementation. Financial totals and payment actions will remain disabled until the real payment and payout workflow is connected.</p>
-                        <span className="tm-owner-module-status">Implementation in progress</span>
+                    {ownerSection === 'countries' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading">
+                          <div><h2>Countries & Currencies</h2><p>Choose the countries supported by TimeMate and set the default country for new visitors.</p></div>
+                          <span className="tm-owner-count">{(platformSettings.enabled_countries || ['IN']).length} enabled</span>
+                        </div>
+                        <section className="tm-platform-settings-group">
+                          <h3>Supported countries</h3>
+                          <p>Enable or disable availability by country. Currency codes are assigned from this fixed list.</p>
+                          {[
+                            {code:'IN',name:'India',currency:'INR',symbol:'₹'},
+                            {code:'US',name:'United States',currency:'USD',symbol:'
+                  </div>
+                </div>
+              </>
+            )}
+          </section>
+        )}
+      </main>
+
+      <footer className="tm-footer tm-dashboard-footer">
+        <span>© {new Date().getFullYear()} TimeMate</span>
+        <span>Connect. Explore. Enjoy.</span>
+        <span>Adults 18+ only</span>
+        {platformSettings.support_email && <span><a href={`mailto:${platformSettings.support_email}`}>Support: {platformSettings.support_email}</a></span>}
+      </footer>
+
+      <nav className="tm-mobile-dock">
+        {[
+          { id: 'feed', icon: Home, label: 'Feed' },
+          { id: 'explore', icon: Compass, label: 'Explore' },
+          { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
+          { id: 'chat', icon: MessageCircle, label: 'Chat' },
+          { id: 'profile', icon: User, label: 'Profile' },
+          { id: 'settings', icon: Settings, label: 'Settings' }
+        ].map((item) => {
+          const Icon = item.icon;
+
+          return (
+            <button
+              key={item.id}
+              className={
+                activeTab === item.id ? 'active' : ''
+              }
+              onClick={() => setActiveTab(item.id)}
+            >
+              <Icon size={20} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+      }
+
+},
+                            {code:'GB',name:'United Kingdom',currency:'GBP',symbol:'£'},
+                            {code:'CA',name:'Canada',currency:'CAD',symbol:'C
+                  </div>
+                </div>
+              </>
+            )}
+          </section>
+        )}
+      </main>
+
+      <footer className="tm-footer tm-dashboard-footer">
+        <span>© {new Date().getFullYear()} TimeMate</span>
+        <span>Connect. Explore. Enjoy.</span>
+        <span>Adults 18+ only</span>
+        {platformSettings.support_email && <span><a href={`mailto:${platformSettings.support_email}`}>Support: {platformSettings.support_email}</a></span>}
+      </footer>
+
+      <nav className="tm-mobile-dock">
+        {[
+          { id: 'feed', icon: Home, label: 'Feed' },
+          { id: 'explore', icon: Compass, label: 'Explore' },
+          { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
+          { id: 'chat', icon: MessageCircle, label: 'Chat' },
+          { id: 'profile', icon: User, label: 'Profile' },
+          { id: 'settings', icon: Settings, label: 'Settings' }
+        ].map((item) => {
+          const Icon = item.icon;
+
+          return (
+            <button
+              key={item.id}
+              className={
+                activeTab === item.id ? 'active' : ''
+              }
+              onClick={() => setActiveTab(item.id)}
+            >
+              <Icon size={20} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+      }
+
+},
+                            {code:'AU',name:'Australia',currency:'AUD',symbol:'A
+                  </div>
+                </div>
+              </>
+            )}
+          </section>
+        )}
+      </main>
+
+      <footer className="tm-footer tm-dashboard-footer">
+        <span>© {new Date().getFullYear()} TimeMate</span>
+        <span>Connect. Explore. Enjoy.</span>
+        <span>Adults 18+ only</span>
+        {platformSettings.support_email && <span><a href={`mailto:${platformSettings.support_email}`}>Support: {platformSettings.support_email}</a></span>}
+      </footer>
+
+      <nav className="tm-mobile-dock">
+        {[
+          { id: 'feed', icon: Home, label: 'Feed' },
+          { id: 'explore', icon: Compass, label: 'Explore' },
+          { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
+          { id: 'chat', icon: MessageCircle, label: 'Chat' },
+          { id: 'profile', icon: User, label: 'Profile' },
+          { id: 'settings', icon: Settings, label: 'Settings' }
+        ].map((item) => {
+          const Icon = item.icon;
+
+          return (
+            <button
+              key={item.id}
+              className={
+                activeTab === item.id ? 'active' : ''
+              }
+              onClick={() => setActiveTab(item.id)}
+            >
+              <Icon size={20} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+      }
+
+},
+                            {code:'AE',name:'United Arab Emirates',currency:'AED',symbol:'د.إ'},
+                            {code:'SG',name:'Singapore',currency:'SGD',symbol:'S
+                  </div>
+                </div>
+              </>
+            )}
+          </section>
+        )}
+      </main>
+
+      <footer className="tm-footer tm-dashboard-footer">
+        <span>© {new Date().getFullYear()} TimeMate</span>
+        <span>Connect. Explore. Enjoy.</span>
+        <span>Adults 18+ only</span>
+        {platformSettings.support_email && <span><a href={`mailto:${platformSettings.support_email}`}>Support: {platformSettings.support_email}</a></span>}
+      </footer>
+
+      <nav className="tm-mobile-dock">
+        {[
+          { id: 'feed', icon: Home, label: 'Feed' },
+          { id: 'explore', icon: Compass, label: 'Explore' },
+          { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
+          { id: 'chat', icon: MessageCircle, label: 'Chat' },
+          { id: 'profile', icon: User, label: 'Profile' },
+          { id: 'settings', icon: Settings, label: 'Settings' }
+        ].map((item) => {
+          const Icon = item.icon;
+
+          return (
+            <button
+              key={item.id}
+              className={
+                activeTab === item.id ? 'active' : ''
+              }
+              onClick={() => setActiveTab(item.id)}
+            >
+              <Icon size={20} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+      }
+
+}
+                          ].map(country => {
+                            const enabled = (platformSettings.enabled_countries || ['IN']).includes(country.code);
+                            return <label key={country.code} className="tm-owner-list-row" style={{display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}>
+                              <input type="checkbox" checked={enabled} onChange={event => {
+                                const current = platformSettings.enabled_countries || ['IN'];
+                                const next = event.target.checked ? [...new Set([...current,country.code])] : current.filter(code => code !== country.code);
+                                if (!next.length) { setError('At least one country must remain enabled.'); return; }
+                                updatePlatformSetting('enabled_countries',next);
+                                if (!next.includes(platformSettings.default_country)) updatePlatformSetting('default_country',next[0]);
+                              }}/>
+                              <span style={{flex:1}}><strong>{country.name}</strong><small>{country.code} · {country.currency} ({country.symbol})</small></span>
+                              <StatusBadge status={enabled ? 'active' : 'disabled'}/>
+                            </label>;
+                          })}
+                        </section>
+                        <section className="tm-platform-settings-group">
+                          <h3>Default country & currency</h3>
+                          <label>Default country for new visitors</label>
+                          <select className="tm-input" value={platformSettings.default_country || 'IN'} onChange={event => {
+                            const code = event.target.value;
+                            updatePlatformSetting('default_country',code);
+                            updatePlatformSetting('default_currency',({IN:'INR',US:'USD',GB:'GBP',CA:'CAD',AU:'AUD',AE:'AED',SG:'SGD'})[code]);
+                          }}>
+                            {[
+                              {code:'IN',name:'India',currency:'INR'},
+                              {code:'US',name:'United States',currency:'USD'},
+                              {code:'GB',name:'United Kingdom',currency:'GBP'},
+                              {code:'CA',name:'Canada',currency:'CAD'},
+                              {code:'AU',name:'Australia',currency:'AUD'},
+                              {code:'AE',name:'United Arab Emirates',currency:'AED'},
+                              {code:'SG',name:'Singapore',currency:'SGD'}
+                            ].filter(country => (platformSettings.enabled_countries || ['IN']).includes(country.code)).map(country => <option key={country.code} value={country.code}>{country.name} — {country.currency}</option>)}
+                          </select>
+                          <p>Default currency: <strong>{platformSettings.default_currency || 'INR'}</strong>. Currency conversion and localized payment processing are not connected yet.</p>
+                        </section>
+                        <div className="tm-owner-row-actions">
+                          <button className="tm-btn tm-btn-primary" type="button" disabled={platformSettingsSaving} onClick={() => savePlatformSettings({preventDefault:()=>{}})}>{platformSettingsSaving ? 'Saving…' : 'Save Countries & Currencies'}</button>
+                        </div>
                       </article>
                     )}
                   </div>
