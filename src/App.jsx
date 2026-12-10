@@ -213,6 +213,8 @@ export default function App() {
   const [adminVerifications, setAdminVerifications] = useState([]);
 
   const [companions, setCompanions] = useState([]);
+  const [connectionRequests, setConnectionRequests] = useState([]);
+  const [connections, setConnections] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [conversations, setConversations] = useState([]);
@@ -608,6 +610,56 @@ export default function App() {
   }, []);
 
   /* ==========================================
+     LOAD CONNECTION REQUESTS AND CONNECTIONS
+  ========================================== */
+
+  const loadConnectionsData = useCallback(async () => {
+    if (!user?.id) return;
+
+    const [requestResult, connectionResult] = await Promise.all([
+      supabase
+        .from('timemate_connection_requests')
+        .select('*')
+        .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
+        .order('created_at', { ascending: false }),
+      supabase
+        .from('timemate_connections')
+        .select('*')
+        .or(`user_a.eq.${user.id},user_b.eq.${user.id}`)
+        .order('created_at', { ascending: false })
+    ]);
+
+    if (requestResult.error) throw requestResult.error;
+    if (connectionResult.error) throw connectionResult.error;
+
+    const requestRows = requestResult.data || [];
+    const connectionRows = connectionResult.data || [];
+    const otherIds = [...new Set([
+      ...requestRows.map((item) => item.sender_id === user.id ? item.receiver_id : item.sender_id),
+      ...connectionRows.map((item) => item.user_a === user.id ? item.user_b : item.user_a)
+    ].filter(Boolean))];
+
+    let profileMap = new Map();
+    if (otherIds.length) {
+      const { data: profileRows, error: profileError } = await supabase
+        .from('profiles')
+        .select('id, full_name, city, avatar_url')
+        .in('id', otherIds);
+      if (profileError) throw profileError;
+      profileMap = new Map((profileRows || []).map((item) => [item.id, item]));
+    }
+
+    setConnectionRequests(requestRows.map((item) => ({
+      ...item,
+      other_profile: profileMap.get(item.sender_id === user.id ? item.receiver_id : item.sender_id) || null
+    })));
+    setConnections(connectionRows.map((item) => {
+      const otherId = item.user_a === user.id ? item.user_b : item.user_a;
+      return { ...item, other_user_id: otherId, other_profile: profileMap.get(otherId) || null };
+    }));
+  }, [user?.id]);
+
+  /* ==========================================
      LOAD BOOKINGS
   ========================================== */
 
@@ -753,6 +805,7 @@ export default function App() {
         loadCompanions(),
         loadBookings(),
         loadNotifications(),
+        loadConnectionsData(),
         loadMyApplication(),
         loadMyVerification(),
         loadConversations()
@@ -777,6 +830,7 @@ export default function App() {
     loadCompanions,
     loadBookings,
     loadNotifications,
+    loadConnectionsData,
     loadMyApplication,
     loadMyVerification,
     loadConversations,
@@ -1585,6 +1639,70 @@ export default function App() {
     /* ==========================================
      OPEN PRIVATE CONVERSATION
   ========================================== */
+
+  async function sendConnectionRequest(targetUserId) {
+    if (!user?.id || !targetUserId || targetUserId === user.id) return;
+    setError('');
+    setSuccess('');
+    try {
+      const existing = connectionRequests.find((item) =>
+        item.sender_id === user.id &&
+        item.receiver_id === targetUserId &&
+        ['pending', 'accepted'].includes(item.status)
+      );
+      if (existing) {
+        setSuccess(existing.status === 'accepted' ? 'You are already connected.' : 'Connection request already sent.');
+        return;
+      }
+      const { error: insertError } = await supabase
+        .from('timemate_connection_requests')
+        .insert({ sender_id: user.id, receiver_id: targetUserId, status: 'pending' });
+      if (insertError) throw insertError;
+
+      await supabase.from('timemate_notifications').insert({
+        user_id: targetUserId,
+        title: 'New connection request',
+        message: `${profile?.full_name || 'A TimeMate member'} sent you a connection request.`,
+        type: 'connection_request'
+      });
+
+      await loadConnectionsData();
+      await loadNotifications();
+      setSuccess('Connection request sent successfully.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  async function respondToConnectionRequest(requestId, status) {
+    if (!user?.id || !requestId || !['accepted', 'rejected'].includes(status)) return;
+    setError('');
+    setSuccess('');
+    try {
+      const request = connectionRequests.find((item) => item.id === requestId);
+      const { error: updateError } = await supabase
+        .from('timemate_connection_requests')
+        .update({ status, responded_at: new Date().toISOString() })
+        .eq('id', requestId)
+        .eq('receiver_id', user.id)
+        .eq('status', 'pending');
+      if (updateError) throw updateError;
+
+      if (request?.sender_id) {
+        await supabase.from('timemate_notifications').insert({
+          user_id: request.sender_id,
+          title: status === 'accepted' ? 'Connection request accepted' : 'Connection request declined',
+          message: `${profile?.full_name || 'A TimeMate member'} ${status === 'accepted' ? 'accepted' : 'declined'} your connection request.`,
+          type: 'connection_update'
+        });
+      }
+      await loadConnectionsData();
+      await loadNotifications();
+      setSuccess(status === 'accepted' ? 'Connection accepted. You are now connected.' : 'Connection request declined.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
 
   async function openConversation(booking) {
     if (!user?.id || !booking) return;
@@ -2758,6 +2876,7 @@ export default function App() {
   const navigation = [
     { id: 'feed', label: 'Home Feed', icon: Home },
     { id: 'explore', label: 'Explore', icon: Compass },
+    { id: 'connections', label: 'Connections', icon: Users },
     { id: 'bookings', label: 'My Bookings', icon: CalendarDays },
     { id: 'chat', label: 'Messages', icon: MessageCircle },
     ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: 'Become a Companion', icon: UserPlus }] : []),
@@ -3202,6 +3321,12 @@ export default function App() {
                     companion.profiles?.full_name ||
                     'TimeMate Companion';
 
+                  const existingConnectionRequest = connectionRequests.find((item) =>
+                    item.sender_id === user?.id &&
+                    item.receiver_id === companion.user_id &&
+                    ['pending', 'accepted'].includes(item.status)
+                  );
+
                   return (
                     <article
                       className="tm-companion-card"
@@ -3263,17 +3388,30 @@ export default function App() {
                             <small> / hour</small>
                           </div>
 
-                          <button
-                            className="tm-btn tm-btn-primary tm-btn-small"
-                            disabled={companion.is_available === false}
-                            onClick={() =>
-                              setSelectedCompanion(companion)
-                            }
-                          >
-                            {companion.is_available === false
-                              ? 'Unavailable'
-                              : 'Book Now'}
-                          </button>
+                          <div className="tm-companion-card-actions">
+                            <button
+                              className="tm-btn tm-btn-secondary tm-btn-small"
+                              disabled={Boolean(existingConnectionRequest)}
+                              onClick={() => sendConnectionRequest(companion.user_id)}
+                            >
+                              {existingConnectionRequest?.status === 'accepted'
+                                ? 'Connected'
+                                : existingConnectionRequest?.status === 'pending'
+                                  ? 'Request Sent'
+                                  : 'Connect'}
+                            </button>
+                            <button
+                              className="tm-btn tm-btn-primary tm-btn-small"
+                              disabled={companion.is_available === false}
+                              onClick={() =>
+                                setSelectedCompanion(companion)
+                              }
+                            >
+                              {companion.is_available === false
+                                ? 'Unavailable'
+                                : 'Book Now'}
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </article>
@@ -3555,6 +3693,69 @@ export default function App() {
         {/* =================================
             CHAT PAGE
         ================================= */}
+
+        {activeTab === 'connections' && (
+          <section className="tm-content-section">
+            <div className="tm-section-heading">
+              <div>
+                <span className="tm-eyebrow">YOUR COMMUNITY</span>
+                <h2>Connections</h2>
+                <p>Manage connection requests and people you have connected with.</p>
+              </div>
+              <button className="tm-btn tm-btn-secondary tm-btn-small" onClick={loadConnectionsData}>
+                Refresh
+              </button>
+            </div>
+
+            <div className="tm-panel">
+              <h3>Incoming requests</h3>
+              {connectionRequests.filter((item) => item.receiver_id === user?.id && item.status === 'pending').length === 0 ? (
+                <p className="tm-muted">You have no new connection requests.</p>
+              ) : connectionRequests.filter((item) => item.receiver_id === user?.id && item.status === 'pending').map((item) => (
+                <div className="tm-list-row" key={item.id}>
+                  <div>
+                    <strong>{item.other_profile?.full_name || 'TimeMate member'}</strong>
+                    <p>{item.other_profile?.city || 'City not provided'} · Sent {new Date(item.created_at).toLocaleDateString()}</p>
+                  </div>
+                  <div className="tm-inline-actions">
+                    <button className="tm-btn tm-btn-primary tm-btn-small" onClick={() => respondToConnectionRequest(item.id, 'accepted')}>Accept</button>
+                    <button className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => respondToConnectionRequest(item.id, 'rejected')}>Decline</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="tm-panel">
+              <h3>My connections ({connections.length})</h3>
+              {connections.length === 0 ? (
+                <p className="tm-muted">Accepted connections will appear here.</p>
+              ) : connections.map((item) => (
+                <div className="tm-list-row" key={item.id}>
+                  <div>
+                    <strong>{item.other_profile?.full_name || 'TimeMate member'}</strong>
+                    <p>{item.other_profile?.city || 'City not provided'} · Connected {new Date(item.created_at).toLocaleDateString()}</p>
+                  </div>
+                  <span className="tm-status-badge">Connected</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="tm-panel">
+              <h3>Sent requests</h3>
+              {connectionRequests.filter((item) => item.sender_id === user?.id && item.status === 'pending').length === 0 ? (
+                <p className="tm-muted">No pending sent requests.</p>
+              ) : connectionRequests.filter((item) => item.sender_id === user?.id && item.status === 'pending').map((item) => (
+                <div className="tm-list-row" key={item.id}>
+                  <div>
+                    <strong>{item.other_profile?.full_name || 'TimeMate member'}</strong>
+                    <p>{item.other_profile?.city || 'City not provided'} · Waiting for response</p>
+                  </div>
+                  <span className="tm-status-badge">Pending</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {activeTab === 'chat' && (
           <section>
