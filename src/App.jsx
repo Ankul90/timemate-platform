@@ -4340,9 +4340,16 @@ export default function App() {
                           </article>
                         </div>
                         <article className="tm-owner-panel tm-owner-setup-panel">
-                          <div className="tm-owner-panel-heading"><div><h3>Business systems setup</h3><p>These modules are listed now and will be connected to real database workflows in the next development steps.</p></div></div>
+                          <div className="tm-owner-panel-heading"><div><h3>Business systems status</h3><p>Owner tools currently available in this dashboard. Payment collection and automated transfers still require a payment provider integration.</p></div></div>
                           <div className="tm-owner-setup-grid">
-                            {['Commission & payments','Companion payouts','Country / currency setup','Activity management','Identity verification','Support & disputes'].map(label => <div key={label}><span className="tm-owner-pending-dot"/><strong>{label}</strong><small>Coming soon</small></div>)}
+                            {[
+                              ['Companion payouts','Request review workflow available','Ready'],
+                              ['Country / currency setup','Owner configuration available','Ready'],
+                              ['Activity management','Category configuration available','Ready'],
+                              ['Identity verification','Document review workflow available','Ready'],
+                              ['Support & disputes','Support tickets and safety reports available','Ready'],
+                              ['Payment collection','No payment gateway connected','Setup required']
+                            ].map(([label,description,status]) => <div key={label}><span className="tm-owner-pending-dot"/><strong>{label}</strong><small>{description} · {status}</small></div>)}
                           </div>
                         </article>
                       </>
