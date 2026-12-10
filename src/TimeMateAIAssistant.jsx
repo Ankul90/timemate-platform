@@ -133,7 +133,6 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch }) {
       onNavigate?.('explore');
       const reply = `I opened Explore and searched for: ${searchMatch[1].trim()}.`;
       setMessages((current) => [...current, { role: 'assistant', content: reply, at: new Date().toISOString() }].slice(-20));
-      speak(reply);
       setBusy(false);
       return;
     }
@@ -148,7 +147,7 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch }) {
       if (error) throw error;
       const reply = String(data?.reply || 'I could not prepare an answer. Please try again.').slice(0, 5000);
       setMessages((current) => [...current, { role: 'assistant', content: reply, at: new Date().toISOString() }].slice(-20));
-      speak(reply);
+      // Voice playback is manual only: users tap the speaker button when they want audio.
     } catch (error) {
       const reply = error?.message?.includes('Failed to send')
         ? 'AI service is not connected yet. Please ask the TimeMate Owner to finish AI setup.'
