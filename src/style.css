@@ -2773,3 +2773,61 @@ body {
     flex: 1;
   }
 }
+
+
+/* Owner user profile detail viewer */
+.tm-admin-user-detail-modal {
+  width: min(720px, calc(100vw - 28px));
+  max-height: min(86vh, 820px);
+  overflow-y: auto;
+}
+.tm-admin-user-avatar {
+  display: block;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 12px 0 18px;
+  border: 3px solid var(--border, #e5e9f2);
+}
+.tm-admin-user-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.tm-admin-user-detail-grid > div {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border, #e5e9f2);
+  border-radius: 12px;
+  background: var(--surface, #f8f9fc);
+}
+.tm-admin-user-detail-grid small {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted, #718096);
+  font-size: 11px;
+  font-weight: 700;
+}
+.tm-admin-user-detail-grid strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--text, #17233a);
+  font-size: 13px;
+}
+.tm-admin-user-detail-grid p {
+  margin: 0;
+  color: var(--text, #34435b);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.tm-admin-user-detail-grid .tm-admin-user-detail-wide {
+  grid-column: 1 / -1;
+}
+.tm-admin-user-id {
+  font-size: 11px !important;
+}
+@media (max-width: 520px) {
+  .tm-admin-user-detail-grid { grid-template-columns: 1fr; }
+  .tm-admin-user-detail-grid .tm-admin-user-detail-wide { grid-column: auto; }
+}
