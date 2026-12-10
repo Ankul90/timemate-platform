@@ -256,6 +256,7 @@ export default function App() {
   });
 
   const [adminUsers, setAdminUsers] = useState([]);
+  const [selectedAdminUser, setSelectedAdminUser] = useState(null);
   const [adminApplications, setAdminApplications] = useState([]);
   const [adminBookings, setAdminBookings] = useState([]);
   const [adminSupportTickets, setAdminSupportTickets] = useState([]);
@@ -3422,6 +3423,43 @@ export default function App() {
           </section>
         )}
 
+        {selectedAdminUser && isAdmin && (
+          <div className="tm-modal-overlay" role="presentation" onClick={() => setSelectedAdminUser(null)}>
+            <div className="tm-modal tm-admin-user-detail-modal" role="dialog" aria-modal="true" aria-label="User profile details" onClick={(event) => event.stopPropagation()}>
+              <div className="tm-modal-heading">
+                <div>
+                  <span className="tm-owner-eyebrow">OWNER ONLY · USER RECORD</span>
+                  <h2>{selectedAdminUser.full_name || 'TimeMate Member'}</h2>
+                  <p>{adminApplications.some(item => item.user_id === selectedAdminUser.id) ? 'Companion account' : 'Customer / Member account'}</p>
+                </div>
+                <button className="tm-icon-btn" type="button" onClick={() => setSelectedAdminUser(null)} aria-label="Close profile details"><X size={20}/></button>
+              </div>
+              {selectedAdminUser.avatar_url && <img className="tm-admin-user-avatar" src={selectedAdminUser.avatar_url} alt="User profile" />}
+              <div className="tm-admin-user-detail-grid">
+                <div><small>Full name</small><strong>{selectedAdminUser.full_name || '—'}</strong></div>
+                <div><small>Account type</small><strong>{adminApplications.some(item => item.user_id === selectedAdminUser.id) ? 'Companion' : 'Customer / Member'}</strong></div>
+                <div><small>City</small><strong>{selectedAdminUser.city || '—'}</strong></div>
+                <div><small>Date of birth</small><strong>{selectedAdminUser.date_of_birth || '—'}</strong></div>
+                <div><small>Gender</small><strong>{selectedAdminUser.gender || '—'}</strong></div>
+                <div><small>Account status</small><strong>{selectedAdminUser.is_active === false ? 'Disabled' : 'Active'}</strong></div>
+                <div><small>Joined</small><strong>{formatDate(selectedAdminUser.created_at)}</strong></div>
+                <div><small>User ID</small><strong className="tm-admin-user-id">{selectedAdminUser.id}</strong></div>
+                <div className="tm-admin-user-detail-wide"><small>Bio</small><p>{selectedAdminUser.bio || 'No bio added.'}</p></div>
+                <div className="tm-admin-user-detail-wide"><small>Interests</small><p>{Array.isArray(selectedAdminUser.interests) && selectedAdminUser.interests.length ? selectedAdminUser.interests.join(', ') : 'Not provided'}</p></div>
+                <div className="tm-admin-user-detail-wide"><small>Looking for</small><p>{selectedAdminUser.looking_for || 'Not provided'}</p></div>
+                {adminApplications.filter(item => item.user_id === selectedAdminUser.id).map(item => (
+                  <div className="tm-admin-user-detail-wide" key={item.id}>
+                    <small>Companion details · {item.status || 'Application'}</small>
+                    <p>City: {item.city || '—'} · Hourly rate: {item.hourly_rate ? formatCurrency(item.hourly_rate) : '—'}</p>
+                    <p>Bio: {item.bio || 'Not provided'}</p>
+                    <p>Activities: {Array.isArray(item.activities) ? item.activities.join(', ') : 'Not provided'}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* =================================
             BOOKING DIALOG
         ================================= */}
@@ -4540,7 +4578,7 @@ export default function App() {
 
                     {ownerSection === 'users' && (
                       <article className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Registered users</h2><p>Profiles currently available in TimeMate.</p></div><span className="tm-owner-count">{adminUsers.length} users</span></div>
-                        <div className="tm-owner-table-wrap"><table><thead><tr><th>Name</th><th>City</th><th>Joined</th><th>Account ID</th><th>Owner actions</th></tr></thead><tbody>{adminUsers.map(item => <tr key={item.id}><td>{item.full_name || 'Member'}</td><td>{item.city || '—'}</td><td>{formatDate(item.created_at)}</td><td>{String(item.id).slice(0,12)}…</td><td><div className="tm-owner-row-actions"><button className="danger" disabled={item.id === user?.id} onClick={() => deleteAdminRecord('delete_user', item.id, 'user account')}>Delete account</button></div></td></tr>)}</tbody></table></div>
+                        <div className="tm-owner-table-wrap"><table><thead><tr><th>Name</th><th>Account type</th><th>City</th><th>Joined</th><th>Account ID</th><th>Owner actions</th></tr></thead><tbody>{adminUsers.map(item => { const companion = adminApplications.find(application => application.user_id === item.id); return <tr key={item.id}><td>{item.full_name || 'Member'}</td><td>{companion ? 'Companion' : 'Customer / Member'}</td><td>{item.city || companion?.city || '—'}</td><td>{formatDate(item.created_at)}</td><td>{String(item.id).slice(0,12)}…</td><td><div className="tm-owner-row-actions"><button type="button" onClick={() => setSelectedAdminUser(item)}>View profile</button><button className="danger" disabled={item.id === user?.id} onClick={() => deleteAdminRecord('delete_user', item.id, 'user account')}>Delete account</button></div></td></tr>; })}</tbody></table></div>
                       </article>
                     )}
 
