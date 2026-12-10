@@ -168,4 +168,35 @@ on public.profiles for update to authenticated
 using (public.timemate_is_admin())
 with check (public.timemate_is_admin());
 
+-- Prevent ordinary members from editing protected account-control columns.
+create or replace function public.timemate_guard_profile_account_state()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  if auth.uid() is not null and not public.timemate_is_admin() then
+    new.is_active := old.is_active;
+    new.disabled_reason := old.disabled_reason;
+    new.disabled_at := old.disabled_at;
+    new.disabled_by := old.disabled_by;
+  end if;
+  if new.is_active then
+    new.disabled_reason := null;
+    new.disabled_at := null;
+    new.disabled_by := null;
+  elsif old.is_active and not new.is_active then
+    new.disabled_at := now();
+    new.disabled_by := auth.uid();
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists timemate_guard_profile_account_state on public.profiles;
+create trigger timemate_guard_profile_account_state
+before update on public.profiles
+for each row execute function public.timemate_guard_profile_account_state();
+
 commit;
