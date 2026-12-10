@@ -35,3 +35,16 @@
 .tm-support-admin-reply p{white-space:pre-wrap;margin:6px 0 0;font-size:12px;line-height:1.6}
 .tm-support-reply-input{margin:8px 0 10px;resize:vertical}
 @media(max-width:520px){.tm-support-ticket{padding:12px}.tm-support-ticket-controls{grid-template-columns:1fr}}
+
+
+/* Member Support Center */
+.tm-member-support-form{display:grid;gap:8px;margin:14px 0 22px}
+.tm-member-support-form label{font-size:12px;font-weight:800;color:#65728a}
+.tm-member-support-form .tm-input{width:100%;min-width:0}
+.tm-member-support-form textarea{resize:vertical}
+.tm-member-support-history-title{font-size:15px;color:#44516a;margin:22px 0 10px}
+.tm-member-ticket{border:1px solid #e8eaf2;border-radius:13px;padding:13px;margin:10px 0;background:#fff}
+.tm-member-ticket>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tm-member-ticket>div:first-child strong{font-size:13px;color:#44516a}
+.tm-member-ticket>small{display:block;color:#929bad;font-size:10px;margin-top:7px}
+.tm-member-ticket>p{white-space:pre-wrap;color:#65728a;font-size:12px;line-height:1.6}
