@@ -4208,7 +4208,7 @@ export default function App() {
                       <button key={id} className={ownerSection === id ? 'tm-owner-side-link active' : 'tm-owner-side-link'} onClick={() => setOwnerSection(id)}>
                         <span className="tm-owner-side-dot" />
                         <span>{label}</span>
-                        {['finance','payouts','countries'].includes(id) && <small>Coming soon</small>}
+                        {['payouts','countries'].includes(id) && <small>Coming soon</small>}
                       </button>
                     ))}
                     <div className="tm-owner-side-note">
@@ -4447,6 +4447,56 @@ export default function App() {
                             </section>
                           );
                         })}
+                      </article>
+                    )}
+
+                    {ownerSection === 'finance' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading">
+                          <div><h2>Revenue & Finance</h2><p>Booking-value overview from the live bookings table. These figures are not proof of money received.</p></div>
+                          <span className="tm-owner-count">Payment integration pending</span>
+                        </div>
+                        {(() => {
+                          const amountOf = item => Math.max(0, Number(item.total_amount) || 0);
+                          const totalBookingValue = adminBookings.reduce((sum, item) => sum + amountOf(item), 0);
+                          const completedValue = adminBookings.filter(item => item.status === 'completed').reduce((sum, item) => sum + amountOf(item), 0);
+                          const pendingValue = adminBookings.filter(item => item.status === 'pending').reduce((sum, item) => sum + amountOf(item), 0);
+                          const confirmedValue = adminBookings.filter(item => item.status === 'confirmed').reduce((sum, item) => sum + amountOf(item), 0);
+                          const rejectedCancelledValue = adminBookings.filter(item => ['rejected','cancelled'].includes(item.status)).reduce((sum, item) => sum + amountOf(item), 0);
+                          return (
+                            <>
+                              <div className="tm-owner-metrics">
+                                <article className="tm-owner-metric"><span>Total booking value</span><strong>{formatCurrency(totalBookingValue)}</strong><small>{adminBookings.length} booking records · all statuses</small></article>
+                                <article className="tm-owner-metric"><span>Completed booking value</span><strong>{formatCurrency(completedValue)}</strong><small>{adminBookings.filter(item => item.status === 'completed').length} completed bookings · not verified as paid</small></article>
+                                <article className="tm-owner-metric"><span>Pending booking value</span><strong>{formatCurrency(pendingValue)}</strong><small>{adminBookings.filter(item => item.status === 'pending').length} awaiting response</small></article>
+                                <article className="tm-owner-metric"><span>Confirmed booking value</span><strong>{formatCurrency(confirmedValue)}</strong><small>{adminBookings.filter(item => item.status === 'confirmed').length} confirmed bookings</small></article>
+                              </div>
+                              <div className="tm-owner-grid-two">
+                                <section className="tm-platform-settings-group">
+                                  <h3>Booking status summary</h3>
+                                  {['pending','confirmed','completed','rejected','cancelled'].map(status => {
+                                    const rows = adminBookings.filter(item => item.status === status);
+                                    const value = rows.reduce((sum,item) => sum + amountOf(item),0);
+                                    return <div className="tm-owner-list-row" key={status}><div><strong>{status.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase())}</strong><small>{rows.length} bookings</small></div><strong>{formatCurrency(value)}</strong></div>;
+                                  })}
+                                </section>
+                                <section className="tm-platform-settings-group">
+                                  <h3>Payment & commission status</h3>
+                                  <p className="tm-display-settings-note">TimeMate currently has no verified payment transaction or settlement records connected to this dashboard. Therefore:</p>
+                                  <div className="tm-owner-list-row"><strong>Collected payments</strong><span>Not available</span></div>
+                                  <div className="tm-owner-list-row"><strong>Refunds</strong><span>Not available</span></div>
+                                  <div className="tm-owner-list-row"><strong>TimeMate commission</strong><span>Not calculated</span></div>
+                                  <div className="tm-owner-list-row"><strong>Net platform revenue</strong><span>Not calculated</span></div>
+                                  <p className="tm-display-settings-note">Completed booking value means the booking was marked completed; it does not confirm that the customer paid. Do not use these figures as accounting or payout totals.</p>
+                                </section>
+                              </div>
+                              <section className="tm-platform-settings-group">
+                                <h3>Recent booking ledger</h3>
+                                {adminBookings.length === 0 ? <p className="tm-owner-empty">No booking records available.</p> : <div className="tm-owner-table-wrap"><table><thead><tr><th>Booking</th><th>Booking date</th><th>Amount</th><th>Status</th></tr></thead><tbody>{adminBookings.slice(0,30).map(item => <tr key={item.id}><td>{String(item.id).slice(0,8)}…</td><td>{formatDate(item.created_at)}</td><td>{formatCurrency(amountOf(item))}</td><td><StatusBadge status={item.status}/></td></tr>)}</tbody></table></div>}
+                              </section>
+                            </>
+                          );
+                        })()}
                       </article>
                     )}
 
