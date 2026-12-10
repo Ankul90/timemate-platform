@@ -41,6 +41,7 @@ import {
 import { supabase } from './lib/supabase';
 import './style.css';
 import './owner-dashboard.css';
+import TimeMateAIAssistant from './TimeMateAIAssistant.jsx';
 
 /* ==========================================
    TIMEMATE CONFIGURATION
@@ -5196,6 +5197,12 @@ export default function App() {
           );
         })}
       </nav>
+
+      <TimeMateAIAssistant
+        user={user}
+        onNavigate={setActiveTab}
+        onSearch={(query) => setSearchText(query)}
+      />
     </div>
   );
       }
