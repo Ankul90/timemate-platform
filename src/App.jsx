@@ -254,6 +254,11 @@ export default function App() {
   const [adminApplications, setAdminApplications] = useState([]);
   const [adminBookings, setAdminBookings] = useState([]);
   const [adminSupportTickets, setAdminSupportTickets] = useState([]);
+  const [adminSafetyReports, setAdminSafetyReports] = useState([]);
+  const [safetyReportDrafts, setSafetyReportDrafts] = useState({});
+  const [mySafetyReports, setMySafetyReports] = useState([]);
+  const [safetyForm, setSafetyForm] = useState({ companionId: '', category: 'unsafe_behavior', description: '' });
+  const [safetySubmitting, setSafetySubmitting] = useState(false);
   const [supportReplyDrafts, setSupportReplyDrafts] = useState({});
   const [mySupportTickets, setMySupportTickets] = useState([]);
   const [supportForm, setSupportForm] = useState({ subject: '', category: 'general', message: '' });
@@ -2040,7 +2045,8 @@ export default function App() {
         applicationsResult,
         bookingsResult,
         verificationsResult,
-        supportTicketsResult
+        supportTicketsResult,
+        safetyReportsResult
       ] = await Promise.all([
         supabase
           .from('profiles')
@@ -2065,6 +2071,11 @@ export default function App() {
         supabase
           .from('timemate_support_tickets')
           .select('*')
+          .order('created_at', { ascending: false }),
+
+        supabase
+          .from('timemate_safety_reports')
+          .select('*')
           .order('created_at', { ascending: false })
       ]);
 
@@ -2073,12 +2084,14 @@ export default function App() {
       if (bookingsResult.error) throw bookingsResult.error;
       if (verificationsResult.error) throw verificationsResult.error;
       if (supportTicketsResult.error) throw supportTicketsResult.error;
+      if (safetyReportsResult.error) throw safetyReportsResult.error;
 
       setAdminUsers(usersResult.data || []);
       setAdminApplications(applicationsResult.data || []);
       setAdminBookings(bookingsResult.data || []);
       setAdminVerifications(verificationsResult.data || []);
       setAdminSupportTickets(supportTicketsResult.data || []);
+      setAdminSafetyReports(safetyReportsResult.data || []);
     } catch (err) {
       setError(
         'Admin data could not be loaded. Check Admin database permissions. ' +
@@ -2208,7 +2221,10 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (activeTab === 'settings' && user?.id) loadMySupportTickets();
+    if (activeTab === 'settings' && user?.id) {
+      loadMySupportTickets();
+      loadMySafetyReports();
+    }
   }, [activeTab, user?.id]);
 
   async function submitSupportTicket(event) {
@@ -2239,6 +2255,67 @@ export default function App() {
     } finally {
       setSupportSubmitting(false);
     }
+  }
+
+  async function loadMySafetyReports() {
+    if (!user?.id) return;
+    const { data, error: reportError } = await supabase
+      .from('timemate_safety_reports')
+      .select('id,companion_id,category,description,status,priority,admin_note,created_at,updated_at')
+      .eq('reporter_id', user.id)
+      .order('created_at', { ascending: false });
+    if (reportError) { setError(getErrorMessage(reportError)); return; }
+    setMySafetyReports(data || []);
+  }
+
+  async function submitSafetyReport(event) {
+    event.preventDefault();
+    if (!user?.id || !safetyForm.companionId) {
+      setError('Please select the companion you want to report.');
+      return;
+    }
+    const description = safetyForm.description.trim();
+    if (description.length < 10) {
+      setError('Please describe the safety concern in at least 10 characters.');
+      return;
+    }
+    const target = companions.find(item => item.id === safetyForm.companionId);
+    if (!target?.user_id || target.user_id === user.id) {
+      setError('The selected report target is not valid.');
+      return;
+    }
+    setError(''); setSuccess(''); setSafetySubmitting(true);
+    try {
+      const { error: insertError } = await supabase.from('timemate_safety_reports').insert({
+        reporter_id: user.id,
+        reported_user_id: target.user_id,
+        companion_id: target.id,
+        category: safetyForm.category,
+        description
+      });
+      if (insertError) throw insertError;
+      setSafetyForm({ companionId: '', category: 'unsafe_behavior', description: '' });
+      await loadMySafetyReports();
+      setSuccess('Safety report submitted. The TimeMate Owner team will review it.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setSafetySubmitting(false);
+    }
+  }
+
+  async function updateSafetyReport(reportId, updates) {
+    if (!isAdmin) { setError('Only an authorized Owner can manage safety reports.'); return; }
+    setError(''); setSuccess('');
+    try {
+      const payload = { ...updates, updated_at: new Date().toISOString(), reviewed_by: user.id, reviewed_at: new Date().toISOString() };
+      const { error: updateError } = await supabase.from('timemate_safety_reports').update(payload).eq('id', reportId);
+      if (updateError) throw updateError;
+      const { data, error: refreshError } = await supabase.from('timemate_safety_reports').select('*').order('created_at', { ascending: false });
+      if (refreshError) throw refreshError;
+      setAdminSafetyReports(data || []);
+      setSuccess('Safety report updated successfully.');
+    } catch (err) { setError(getErrorMessage(err)); }
   }
 
   async function updateSupportTicket(ticketId, updates) {
@@ -4020,6 +4097,36 @@ export default function App() {
               ))}
             </section>
 
+            <section className="tm-personal-settings-group tm-member-support">
+              <h2>Safety & Report a Concern</h2>
+              <p>Report unsafe behaviour or a concern about a companion. Share factual details; urgent danger should be reported to local emergency services.</p>
+              <form className="tm-member-support-form" onSubmit={submitSafetyReport}>
+                <label>Companion to report</label>
+                <select className="tm-input" required value={safetyForm.companionId} onChange={event => setSafetyForm(current => ({...current,companionId:event.target.value}))}>
+                  <option value="">Select a companion</option>
+                  {companions.filter(item => item.user_id !== user?.id).map(item => (
+                    <option key={item.id} value={item.id}>{item.profiles?.full_name || item.full_name || 'TimeMate companion'}{item.city ? ' · '+item.city : ''}</option>
+                  ))}
+                </select>
+                <label>Concern type</label>
+                <select className="tm-input" value={safetyForm.category} onChange={event => setSafetyForm(current => ({...current,category:event.target.value}))}>
+                  <option value="harassment">Harassment</option><option value="fake_profile">Fake profile</option><option value="unsafe_behavior">Unsafe behaviour</option><option value="scam_or_fraud">Scam or fraud</option><option value="inappropriate_content">Inappropriate content</option><option value="other">Other</option>
+                </select>
+                <label>Describe what happened</label>
+                <textarea className="tm-input" rows="4" minLength="10" maxLength="5000" required value={safetyForm.description} onChange={event => setSafetyForm(current => ({...current,description:event.target.value}))} placeholder="Include relevant details, dates or booking context. Avoid sharing passwords or payment credentials."/>
+                <button className="tm-btn tm-btn-primary" type="submit" disabled={safetySubmitting || companions.length === 0}>{safetySubmitting ? 'Submitting report…' : 'Submit Safety Report'}</button>
+              </form>
+              <h3 className="tm-member-support-history-title">My Safety Reports</h3>
+              {mySafetyReports.length === 0 ? <p className="tm-owner-empty">You have not submitted any safety reports.</p> : mySafetyReports.map(report => (
+                <article className="tm-member-ticket" key={report.id}>
+                  <div><strong>{report.category.replaceAll('_',' ')}</strong><StatusBadge status={report.status}/></div>
+                  <small>{formatDate(report.created_at)} · Priority: {report.priority}</small>
+                  <p>{report.description}</p>
+                  {report.admin_note && <div className="tm-support-admin-reply"><strong>Owner update</strong><p>{report.admin_note}</p></div>}
+                </article>
+              ))}
+            </section>
+
             <section className="tm-personal-settings-group">
               <h2>Display Settings</h2>
               <label>Website Theme</label>
@@ -4101,7 +4208,7 @@ export default function App() {
                       <button key={id} className={ownerSection === id ? 'tm-owner-side-link active' : 'tm-owner-side-link'} onClick={() => setOwnerSection(id)}>
                         <span className="tm-owner-side-dot" />
                         <span>{label}</span>
-                        {['finance','payouts','countries','safety'].includes(id) && <small>Coming soon</small>}
+                        {['finance','payouts','countries'].includes(id) && <small>Coming soon</small>}
                       </button>
                     ))}
                     <div className="tm-owner-side-note">
@@ -4340,6 +4447,55 @@ export default function App() {
                             </section>
                           );
                         })}
+                      </article>
+                    )}
+
+                    {ownerSection === 'safety' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading">
+                          <div><h2>Safety & Verification</h2><p>Review identity checks and member safety reports. Use suspension controls carefully and investigate before taking action.</p></div>
+                          <span className="tm-owner-count">{adminSafetyReports.filter(report => ['open','investigating'].includes(report.status)).length} active reports</span>
+                        </div>
+                        <div className="tm-owner-row-actions" style={{marginBottom:14}}>
+                          <button type="button" onClick={loadAdminData}>Refresh safety data</button>
+                        </div>
+                        <section className="tm-platform-settings-group">
+                          <h3>Identity verification queue</h3>
+                          {adminVerifications.length === 0 ? <p className="tm-owner-empty">No identity verification submissions found.</p> : adminVerifications.map(item => {
+                            const companion = adminApplications.find(app => app.id === item.companion_id);
+                            const member = adminUsers.find(person => person.id === item.user_id);
+                            return (
+                              <div className="tm-owner-list-row" key={item.id}>
+                                <div><strong>{member?.full_name || 'Companion member'}</strong><small>{companion?.city || 'City not set'} · Submitted {formatDate(item.submitted_at)}</small><StatusBadge status={item.status}/></div>
+                                <div className="tm-owner-row-actions">
+                                  <button type="button" onClick={() => openVerificationDocument(item.file_path)}>View document</button>
+                                  {item.status === 'pending' && <><button type="button" onClick={() => reviewCompanionVerification(item,'approved')}>Verify</button><button type="button" className="danger" onClick={() => reviewCompanionVerification(item,'rejected')}>Reject</button></>}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </section>
+                        <section className="tm-platform-settings-group">
+                          <h3>Member safety reports</h3>
+                          {adminSafetyReports.length === 0 ? <p className="tm-owner-empty">No safety reports have been submitted.</p> : adminSafetyReports.map(report => {
+                            const reporter = adminUsers.find(person => person.id === report.reporter_id);
+                            const target = adminUsers.find(person => person.id === report.reported_user_id);
+                            const draft = safetyReportDrafts[report.id] ?? report.admin_note ?? '';
+                            return (
+                              <section className="tm-support-ticket" key={report.id}>
+                                <div className="tm-owner-panel-heading"><div><h3>{report.category.replaceAll('_',' ')}</h3><p>Reported by {reporter?.full_name || 'Member'} · About {target?.full_name || 'Companion'} · {formatDate(report.created_at)}</p></div><StatusBadge status={report.status}/></div>
+                                <p className="tm-support-ticket-message">{report.description}</p>
+                                <div className="tm-support-ticket-controls">
+                                  <label>Priority<select className="tm-input" value={report.priority} onChange={event => updateSafetyReport(report.id,{priority:event.target.value})}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
+                                  <label>Status<select className="tm-input" value={report.status} onChange={event => updateSafetyReport(report.id,{status:event.target.value})}><option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option></select></label>
+                                </div>
+                                <label className="tm-support-reply-label">Internal Owner note</label>
+                                <textarea className="tm-input tm-support-reply-input" rows="3" maxLength="5000" placeholder="Record investigation notes or the action taken…" value={draft} onChange={event => setSafetyReportDrafts(current => ({...current,[report.id]:event.target.value}))}/>
+                                <div className="tm-owner-row-actions"><button type="button" onClick={() => updateSafetyReport(report.id,{admin_note:String(draft).trim() || null})}>Save Owner note</button></div>
+                              </section>
+                            );
+                          })}
+                        </section>
                       </article>
                     )}
 
