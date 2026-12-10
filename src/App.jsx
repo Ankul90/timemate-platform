@@ -938,7 +938,10 @@ export default function App() {
 
       if (authMode === 'signup' && !otpSent) {
         const age = ageFromDate(authForm.dateOfBirth);
-        if (!authForm.fullName.trim()) throw new Error('Please enter your full name.');
+        if (!authForm.fullName.trim()) {
+          setError('Please enter your full name.');
+          return;
+        }
         if (!authForm.dateOfBirth || age < MINIMUM_AGE) {
           setError('You must be at least 18 years old.');
           return;
