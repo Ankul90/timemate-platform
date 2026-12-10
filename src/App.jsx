@@ -300,6 +300,7 @@ export default function App() {
     hourlyRate: '',
     activities: []
   });
+  const [activityDraft, setActivityDraft] = useState('');
 
   const [bookingForm, setBookingForm] = useState({
     startTime: '',
@@ -983,7 +984,10 @@ export default function App() {
         display_accent: /^#[0-9A-Fa-f]{6}$/.test(platformSettings.display_accent || '') ? platformSettings.display_accent : '#6d5dfc',
         display_font_size: ['small', 'medium', 'large'].includes(platformSettings.display_font_size) ? platformSettings.display_font_size : 'medium',
         display_density: ['compact', 'comfortable'].includes(platformSettings.display_density) ? platformSettings.display_density : 'comfortable',
-        display_home: ['explore', 'feed'].includes(platformSettings.display_home) ? platformSettings.display_home : 'explore'
+        display_home: ['explore', 'feed'].includes(platformSettings.display_home) ? platformSettings.display_home : 'explore',
+        activity_categories: Array.isArray(platformSettings.activity_categories) && platformSettings.activity_categories.length
+          ? [...new Set(platformSettings.activity_categories.map((item) => String(item).trim()).filter(Boolean))].slice(0, 40)
+          : ACTIVITIES
       };
 
       if (payload.support_email && !isValidEmail(payload.support_email)) {
@@ -1004,6 +1008,39 @@ export default function App() {
       setSuccess('Platform settings saved successfully.');
     } catch (saveError) {
       setError(getErrorMessage(saveError));
+    } finally {
+      setPlatformSettingsSaving(false);
+    }
+  }
+
+  async function saveActivityCategories(event) {
+    event.preventDefault();
+    if (!isAdmin || !user?.id) {
+      setError('Only the authorized Owner can manage activities.');
+      return;
+    }
+    const categories = [...new Set((platformSettings.activity_categories || ACTIVITIES)
+      .map((item) => String(item).trim()).filter(Boolean))].slice(0, 40);
+    if (!categories.length) {
+      setError('Keep at least one activity category active.');
+      return;
+    }
+    setError('');
+    setSuccess('');
+    setPlatformSettingsSaving(true);
+    try {
+      const { data, error: readError } = await supabase
+        .from('timemate_platform_settings').select('settings').eq('id', 1).maybeSingle();
+      if (readError) throw readError;
+      const mergedSettings = { ...(data?.settings || {}), ...platformSettings, activity_categories: categories };
+      const { error: saveError } = await supabase.from('timemate_platform_settings').upsert({
+        id: 1, settings: mergedSettings, updated_by: user.id, updated_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+      if (saveError) throw saveError;
+      setPlatformSettings((current) => ({ ...current, activity_categories: categories }));
+      setSuccess('Activity categories saved. They are now available in companion applications.');
+    } catch (err) {
+      setError(getErrorMessage(err));
     } finally {
       setPlatformSettingsSaving(false);
     }
@@ -3528,7 +3565,7 @@ export default function App() {
               <label>Activities You Offer</label>
 
               <div className="tm-checkbox-grid">
-                {ACTIVITIES.map((activity) => (
+                {(platformSettings.activity_categories?.length ? platformSettings.activity_categories : ACTIVITIES).map((activity) => (
                   <label
                     className="tm-checkbox-option"
                     key={activity}
@@ -4110,13 +4147,46 @@ export default function App() {
                       </article>
                     )}
 
-                    {['finance','payouts','countries','activities','safety','support'].includes(ownerSection) && (
+                    {ownerSection === 'activities' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading"><div><h2>Activities & Categories</h2><p>Manage the activities companions can select in their applications.</p></div><span className="tm-owner-count">{(platformSettings.activity_categories || ACTIVITIES).length} categories</span></div>
+                        <form className="tm-platform-settings-form" onSubmit={saveActivityCategories}>
+                          <section className="tm-platform-settings-group">
+                            <h3>Add a new activity</h3>
+                            <div className="tm-owner-row-actions">
+                              <input className="tm-input" value={activityDraft} maxLength="60" placeholder="Example: Museum Visits" onChange={(event) => setActivityDraft(event.target.value)} />
+                              <button className="tm-btn tm-btn-primary tm-btn-small" type="button" disabled={!activityDraft.trim() || (platformSettings.activity_categories || ACTIVITIES).length >= 40} onClick={() => {
+                                const value = activityDraft.trim();
+                                const current = platformSettings.activity_categories || ACTIVITIES;
+                                if (value && !current.some((item) => item.toLowerCase() === value.toLowerCase())) {
+                                  updatePlatformSetting('activity_categories', [...current, value]);
+                                  setActivityDraft('');
+                                }
+                              }}>Add Category</button>
+                            </div>
+                            <p className="tm-display-settings-note">Maximum 40 categories. Category names are saved in the existing secure platform settings record.</p>
+                          </section>
+                          <section className="tm-platform-settings-group">
+                            <h3>Active activities</h3>
+                            {(platformSettings.activity_categories || ACTIVITIES).map((activity) => (
+                              <div className="tm-owner-list-row" key={activity}>
+                                <strong>{activity}</strong>
+                                <button className="tm-btn tm-btn-danger tm-btn-small" type="button" disabled={(platformSettings.activity_categories || ACTIVITIES).length <= 1} onClick={() => updatePlatformSetting('activity_categories', (platformSettings.activity_categories || ACTIVITIES).filter((item) => item !== activity))}>Remove</button>
+                              </div>
+                            ))}
+                          </section>
+                          <button className="tm-btn tm-btn-primary" type="submit" disabled={platformSettingsSaving || !isAdmin}>Save Activity Categories</button>
+                        </form>
+                      </article>
+                    )}
+
+                    {['finance','payouts','countries','safety','support'].includes(ownerSection) && (
                       <article className="tm-owner-panel tm-owner-module-pending">
                         <div className="tm-owner-module-icon"><ShieldCheck size={28}/></div>
                         <span className="tm-owner-eyebrow">OWNER CONTROL MODULE</span>
-                        <h2>{{finance:'Revenue & Finance',payouts:'Companion Payouts',countries:'Countries & Currencies',activities:'Activities & Categories',safety:'Safety & Verification',support:'Support Center'}[ownerSection]}</h2>
-                        <p>This module is included in your Owner Dashboard structure. Its real database tables, secure actions and reports will be connected next. No sample transactions or fake financial totals are displayed.</p>
-                        <span className="tm-owner-module-status">Coming soon · Not active yet</span>
+                        <h2>{{finance:'Revenue & Finance',payouts:'Companion Payouts',countries:'Countries & Currencies',safety:'Safety & Verification',support:'Support Center'}[ownerSection]}</h2>
+                        <p>This module is queued for implementation. Financial totals and payment actions will remain disabled until the real payment and payout workflow is connected.</p>
+                        <span className="tm-owner-module-status">Implementation in progress</span>
                       </article>
                     )}
                   </div>
