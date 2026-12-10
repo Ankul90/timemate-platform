@@ -2875,3 +2875,33 @@ body,
   color: #4b5563 !important;
   opacity: 1 !important;
 }
+
+
+/* Public profile identity badges: gender + account type */
+.tm-profile-type-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 7px 0 10px;
+}
+.tm-profile-type-badge,
+.tm-profile-gender-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 800;
+  color: #111827 !important;
+  background: #e5e7eb;
+  border: 1px solid #cbd5e1;
+}
+.tm-profile-type-badge {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+.tm-profile-gender-badge {
+  background: #f3f4f6;
+}
