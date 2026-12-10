@@ -2905,3 +2905,53 @@ body,
 .tm-profile-gender-badge {
   background: #f3f4f6;
 }
+
+
+/* Shared music import from Android and supported music apps */
+.tm-music-share-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid rgba(109, 93, 252, .28);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(109, 93, 252, .09), rgba(37, 99, 235, .06));
+}
+.tm-music-share-copy {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.tm-music-share-copy strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #263650;
+  font-size: 14px;
+}
+.tm-music-share-copy p,
+.tm-music-share-copy small {
+  margin: 0;
+  color: #4b5870;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.tm-music-share-panel .tm-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 600px) {
+  .tm-music-share-panel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .tm-music-share-panel > .tm-btn,
+  .tm-music-share-panel .tm-inline-actions .tm-btn {
+    width: 100%;
+  }
+}
