@@ -1739,6 +1739,41 @@ export default function App() {
     setSuccess('');
 
     try {
+      if (booking.other_user_id) {
+        const otherUserId = booking.other_user_id;
+        if (otherUserId === user.id) throw new Error('You cannot chat with your own account.');
+        const [participantA, participantB] = [user.id, otherUserId].sort();
+        const { data: existingConnectionChat, error: lookupConnectionChatError } = await supabase
+          .from('conversations')
+          .select('*')
+          .eq('participant_a', participantA)
+          .eq('participant_b', participantB)
+          .is('booking_id', null)
+          .maybeSingle();
+        if (lookupConnectionChatError) throw lookupConnectionChatError;
+
+        let conversation = existingConnectionChat;
+        if (!conversation) {
+          const { data, error: createConnectionChatError } = await supabase
+            .from('conversations')
+            .insert({
+              participant_a: participantA,
+              participant_b: participantB,
+              booking_id: null,
+              customer_id: null,
+              companion_id: null
+            })
+            .select()
+            .single();
+          if (createConnectionChatError) throw createConnectionChatError;
+          conversation = data;
+        }
+        setSelectedConversation(conversation);
+        setActiveTab('chat');
+        await loadMessages(conversation.id);
+        return;
+      }
+
       if (booking.status !== 'confirmed') {
         throw new Error(
           'Private chat is available only after a booking is confirmed.'
@@ -3816,7 +3851,10 @@ export default function App() {
                     <div className="tm-profile-type-line">{item.other_profile?.gender && <span className="tm-profile-gender-badge">{item.other_profile.gender}</span>}<span className="tm-profile-type-badge">{item.other_profile?.account_type || 'Member'}</span></div>
                     <p>{item.other_profile?.city || 'City not provided'} · Connected {new Date(item.created_at).toLocaleDateString()}</p>
                   </div>
-                  <span className="tm-status-badge">Connected</span>
+                  <div className="tm-inline-actions">
+                    <span className="tm-status-badge">Connected</span>
+                    <button className="tm-btn tm-btn-primary tm-btn-small" onClick={() => openConversation(item)}>Chat</button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -3845,13 +3883,25 @@ export default function App() {
               <div>
                 <h1>Private Messages</h1>
                 <p>
-                  Conversations connected to confirmed bookings.
+                  Private chat with people you have connected with, or through confirmed bookings.
                 </p>
               </div>
             </div>
 
             {!selectedConversation ? (
               <div className="tm-list">
+                {connections.map((connection) => (
+                  <article className="tm-list-card" key={`connection-${connection.id}`}>
+                    <div className="tm-list-card-main">
+                      <div className="tm-list-icon"><MessageCircle size={22} /></div>
+                      <div>
+                        <h3>{connection.other_profile?.full_name || 'Connected member'}</h3>
+                        <p>Connection chat · {connection.other_profile?.city || 'City not provided'}</p>
+                      </div>
+                    </div>
+                    <button className="tm-btn tm-btn-primary tm-btn-small" onClick={() => openConversation(connection)}>Open Chat</button>
+                  </article>
+                ))}
                 {bookings
                   .filter(
                     (booking) => booking.status === 'confirmed'
@@ -3885,13 +3935,13 @@ export default function App() {
                     </article>
                   ))}
 
-                {bookings.filter(
+                {connections.length === 0 && bookings.filter(
                   (booking) => booking.status === 'confirmed'
                 ).length === 0 && (
                   <EmptyState
                     icon={MessageCircle}
                     title="No conversations available"
-                    description="Confirm a booking to start a private conversation."
+                    description="Accept a connection request to start a private chat, or confirm a booking."
                   />
                 )}
               </div>
