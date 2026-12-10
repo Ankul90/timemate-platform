@@ -3223,3 +3223,298 @@ body,
     margin: 0 auto;
   }
 }
+
+
+/* =========================================================
+   TIMEMATE PUBLIC FRONT PAGE — COMPLETE VISUAL REDESIGN
+   Warm editorial / premium travel-club direction
+========================================================= */
+.tm-auth-page {
+  --tm-public-ink: #172b2a;
+  --tm-public-muted: #61716c;
+  --tm-public-green: #176b55;
+  --tm-public-orange: #f0a45b;
+  min-height: 100vh !important;
+  color: var(--tm-public-ink) !important;
+  background: #f4f1e9 !important;
+  background-image:
+    radial-gradient(circle at 8% 24%, rgba(239,164,91,.18), transparent 28%),
+    radial-gradient(circle at 88% 72%, rgba(23,107,85,.12), transparent 30%) !important;
+}
+.tm-auth-page .tm-header {
+  min-height: 82px !important;
+  padding: 14px clamp(18px, 5vw, 76px) !important;
+  background: rgba(250,249,245,.94) !important;
+  border-bottom: 1px solid #e5e1d7 !important;
+  box-shadow: 0 5px 24px rgba(32,49,42,.04) !important;
+}
+.tm-auth-page .tm-brand {
+  color: #173a32 !important;
+  font-size: 23px !important;
+  letter-spacing: -.7px;
+}
+.tm-auth-page .tm-logo {
+  background: linear-gradient(145deg, #176b55, #269b78) !important;
+  border-radius: 15px !important;
+  box-shadow: 0 8px 20px rgba(23,107,85,.22) !important;
+}
+.tm-auth-page .tm-public-header-actions .tm-header-action-button {
+  min-height: 46px;
+  padding: 0 23px;
+  border: 1px solid #176b55 !important;
+  border-radius: 999px !important;
+  background: #176b55 !important;
+  color: #fff !important;
+  font-weight: 800;
+  box-shadow: 0 8px 20px rgba(23,107,85,.15);
+}
+.tm-auth-page .tm-auth-layout {
+  width: min(1240px, 90%) !important;
+  min-height: calc(100vh - 82px) !important;
+  margin: 0 auto !important;
+  padding: clamp(34px, 6vw, 78px) 0 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.12fr) minmax(350px, .78fr) !important;
+  gap: clamp(30px, 6vw, 86px) !important;
+  align-items: center !important;
+}
+.tm-auth-page .tm-auth-hero {
+  position: relative;
+  isolation: isolate;
+  max-width: none !important;
+  padding: clamp(25px, 4vw, 50px) 0 !important;
+  color: var(--tm-public-ink) !important;
+}
+.tm-auth-page .tm-auth-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -20px;
+  top: -4%;
+  width: min(48%, 360px);
+  height: 108%;
+  border-radius: 48% 48% 28px 28px;
+  background:
+    linear-gradient(180deg, rgba(15,42,34,.03), rgba(15,42,34,.18)),
+    url("https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=85") center/cover;
+  box-shadow: 0 24px 55px rgba(34,55,44,.16);
+  opacity: .95;
+}
+.tm-auth-page .tm-auth-hero .tm-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  border: 1px solid #d9e3d9;
+  border-radius: 999px;
+  background: rgba(255,255,255,.78);
+  color: #176b55 !important;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+.tm-auth-page .tm-auth-hero h1 {
+  max-width: 690px;
+  margin: 18px 0 20px !important;
+  color: #173a32 !important;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(42px, 6vw, 76px) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -3.5px !important;
+  font-weight: 800;
+}
+.tm-auth-page .tm-auth-hero h1 span {
+  display: block;
+  color: #176b55 !important;
+}
+.tm-auth-page .tm-auth-hero > p {
+  max-width: 470px !important;
+  margin: 0 !important;
+  color: #586a63 !important;
+  font-size: clamp(14px, 1.5vw, 17px) !important;
+  line-height: 1.8 !important;
+  font-weight: 500;
+}
+.tm-auth-page .tm-auth-features {
+  display: grid !important;
+  grid-template-columns: 1fr;
+  gap: 13px !important;
+  margin-top: 30px !important;
+}
+.tm-auth-page .tm-auth-features div {
+  width: fit-content;
+  min-width: 245px;
+  padding: 11px 15px;
+  border: 1px solid rgba(216,225,216,.9);
+  border-radius: 14px;
+  background: rgba(255,255,255,.78);
+  color: #29463d !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 7px 20px rgba(34,55,44,.035);
+}
+.tm-auth-page .tm-auth-features svg {
+  color: #176b55 !important;
+}
+.tm-auth-page .tm-auth-card {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  justify-self: end;
+  padding: clamp(25px, 3.2vw, 39px) !important;
+  border: 1px solid #ebe7dc !important;
+  border-radius: 27px !important;
+  background: #fffefa !important;
+  box-shadow: 0 28px 80px rgba(43,58,47,.13) !important;
+  backdrop-filter: none !important;
+}
+.tm-auth-page .tm-auth-heading {
+  margin-bottom: 27px !important;
+}
+.tm-auth-page .tm-auth-heading .tm-logo {
+  width: 53px;
+  height: 53px;
+  margin-bottom: 18px !important;
+  border-radius: 17px !important;
+  font-size: 29px;
+}
+.tm-auth-page .tm-auth-heading h2 {
+  color: #172b2a !important;
+  font-size: clamp(23px, 2.5vw, 29px) !important;
+  font-weight: 800;
+  letter-spacing: -.8px;
+}
+.tm-auth-page .tm-auth-heading p {
+  color: #718079 !important;
+  font-size: 13px;
+}
+.tm-auth-page .tm-auth-card .tm-form label {
+  color: #263d35 !important;
+  font-size: 12px;
+  font-weight: 800;
+}
+.tm-auth-page .tm-auth-card .tm-input {
+  min-height: 49px;
+  padding: 13px 15px;
+  border: 1px solid #dfe5dc !important;
+  border-radius: 13px !important;
+  background: #f8faf6 !important;
+  color: #172b2a !important;
+  -webkit-text-fill-color: #172b2a !important;
+  font-size: 14px;
+}
+.tm-auth-page .tm-auth-card .tm-input:focus {
+  border-color: #268267 !important;
+  box-shadow: 0 0 0 4px rgba(38,130,103,.12) !important;
+}
+.tm-auth-page .tm-auth-card .tm-input::placeholder {
+  color: #87948d !important;
+  -webkit-text-fill-color: #87948d !important;
+}
+.tm-auth-page .tm-auth-card .tm-btn-primary {
+  min-height: 51px;
+  border-radius: 14px !important;
+  background: linear-gradient(110deg, #176b55, #279878) !important;
+  color: #fff !important;
+  box-shadow: 0 10px 22px rgba(23,107,85,.2) !important;
+  font-size: 14px;
+}
+.tm-auth-page .tm-auth-switch {
+  color: #66766f !important;
+}
+.tm-auth-page .tm-auth-switch button {
+  color: #176b55 !important;
+}
+.tm-auth-page .tm-auth-legal {
+  color: #89948d !important;
+}
+.tm-auth-page .tm-alert-success {
+  background: #edf7ef !important;
+  border-color: #d7eadb !important;
+  color: #286747 !important;
+}
+.tm-auth-page .tm-alert-error {
+  color: #a53242 !important;
+}
+@media (max-width: 760px) {
+  .tm-auth-page .tm-header {
+    min-height: 70px !important;
+    padding: 10px 18px !important;
+  }
+  .tm-auth-page .tm-brand {
+    font-size: 20px !important;
+  }
+  .tm-auth-page .tm-brand .tm-logo {
+    width: 39px;
+    height: 39px;
+  }
+  .tm-auth-page .tm-public-header-actions .tm-header-action-button {
+    min-height: 42px;
+    padding: 0 17px;
+    font-size: 13px;
+  }
+  .tm-auth-page .tm-auth-layout {
+    width: min(92%, 500px) !important;
+    min-height: auto !important;
+    padding: 32px 0 48px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 26px !important;
+  }
+  .tm-auth-page .tm-auth-hero {
+    width: 100%;
+    padding: 24px 0 18px !important;
+    text-align: left !important;
+  }
+  .tm-auth-page .tm-auth-hero::before {
+    right: 0;
+    top: 0;
+    width: 42%;
+    height: 100%;
+    border-radius: 45% 45% 18px 18px;
+    opacity: .23;
+  }
+  .tm-auth-page .tm-auth-hero .tm-eyebrow {
+    max-width: 100%;
+    font-size: 8px;
+    letter-spacing: 1px;
+    padding: 8px 10px;
+  }
+  .tm-auth-page .tm-auth-hero h1 {
+    max-width: 390px;
+    margin: 17px 0 13px !important;
+    font-size: clamp(39px, 10vw, 54px) !important;
+    line-height: 1.02 !important;
+    letter-spacing: -2.4px !important;
+  }
+  .tm-auth-page .tm-auth-hero > p {
+    max-width: 390px !important;
+    font-size: 14px !important;
+    line-height: 1.65 !important;
+  }
+  .tm-auth-page .tm-auth-features {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+    margin-top: 18px !important;
+  }
+  .tm-auth-page .tm-auth-features div {
+    min-width: 0;
+    padding: 9px 11px;
+    font-size: 11px !important;
+    border-radius: 12px;
+  }
+  .tm-auth-page .tm-auth-card {
+    width: 100%;
+    max-width: 500px;
+    padding: 25px 21px !important;
+    border-radius: 23px !important;
+  }
+}
+@media (max-width: 380px) {
+  .tm-auth-page .tm-auth-hero h1 {
+    font-size: 37px !important;
+  }
+  .tm-auth-page .tm-auth-card {
+    padding: 22px 17px !important;
+  }
+}
