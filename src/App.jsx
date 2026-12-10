@@ -4462,7 +4462,6 @@ export default function App() {
                           const completedValue = adminBookings.filter(item => item.status === 'completed').reduce((sum, item) => sum + amountOf(item), 0);
                           const pendingValue = adminBookings.filter(item => item.status === 'pending').reduce((sum, item) => sum + amountOf(item), 0);
                           const confirmedValue = adminBookings.filter(item => item.status === 'confirmed').reduce((sum, item) => sum + amountOf(item), 0);
-                          const rejectedCancelledValue = adminBookings.filter(item => ['rejected','cancelled'].includes(item.status)).reduce((sum, item) => sum + amountOf(item), 0);
                           return (
                             <>
                               <div className="tm-owner-metrics">
