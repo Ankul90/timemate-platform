@@ -2875,7 +2875,7 @@ export default function App() {
                 </>
               )}
 
-              {(authMode === 'login' || authMode === 'signup') && (
+              {((authMode === 'login' && authMethod === 'mobile') || authMode === 'signup') && (
                 <>
                   <label>Mobile Number (OTP Login)</label>
                   <input
