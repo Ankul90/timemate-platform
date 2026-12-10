@@ -1748,7 +1748,6 @@ export default function App() {
           .select('*')
           .eq('participant_a', participantA)
           .eq('participant_b', participantB)
-          .is('booking_id', null)
           .maybeSingle();
         if (lookupConnectionChatError) throw lookupConnectionChatError;
 
