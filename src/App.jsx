@@ -4778,7 +4778,6 @@ export default function App() {
           </section>
         )}
       </main>
-      </main>
 
       <footer className="tm-footer tm-dashboard-footer">
         <span>© {new Date().getFullYear()} TimeMate</span>
