@@ -295,9 +295,12 @@ export default function App() {
 
   const [authMode, setAuthMode] = useState('login');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [otp, setOtp] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
 
   const [authForm, setAuthForm] = useState({
     fullName: '',
+    phone: '',
     email: '',
     password: '',
     dateOfBirth: '',
@@ -903,10 +906,16 @@ export default function App() {
     setSuccess('');
 
     const email = authForm.email.trim().toLowerCase();
+    const phone = authForm.phone.trim().replace(/[\\s()-]/g, '');
     const password = authForm.password;
 
     if (authMode === 'signup' && !platformSettings.allow_new_signups) {
       setError('New registrations are temporarily disabled by TimeMate.');
+      return;
+    }
+
+    if (authMode === 'forgot' && !isValidEmail(email)) {
+      setError('Please enter a valid email address.');
       return;
     }
 
@@ -919,12 +928,35 @@ export default function App() {
         setError('The new passwords do not match.');
         return;
       }
-    } else if (!isValidEmail(email)) {
-      setError('Please enter a valid email address.');
-      return;
-    } else if (authMode !== 'forgot' && password.length < 8) {
-      setError('Password must contain at least 8 characters.');
-      return;
+    }
+
+    if (authMode === 'login' || authMode === 'signup') {
+      if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) {
+        setError('Enter your mobile number with country code, for example +919876543210.');
+        return;
+      }
+
+      if (authMode === 'signup' && !otpSent) {
+        const age = ageFromDate(authForm.dateOfBirth);
+        if (!authForm.fullName.trim()) throw new Error('Please enter your full name.');
+        if (!authForm.dateOfBirth || age < MINIMUM_AGE) {
+          setError('You must be at least 18 years old.');
+          return;
+        }
+        if (!authForm.city.trim()) {
+          setError('Please enter your city.');
+          return;
+        }
+        if (!authForm.gender) {
+          setError('Please select your gender.');
+          return;
+        }
+      }
+
+      if (otpSent && (!/^\\d{6}$/.test(otp.trim()))) {
+        setError('Enter the 6-digit OTP sent to your mobile number.');
+        return;
+      }
     }
 
     setLoading(true);
@@ -943,29 +975,13 @@ export default function App() {
         setAuthForm((current) => ({ ...current, password: '' }));
         setConfirmPassword('');
         setAuthMode('login');
-        setSuccess('Your password has been changed. Please sign in with your new password.');
-      } else if (authMode === 'signup') {
-        const age = ageFromDate(authForm.dateOfBirth);
-
-        if (!authForm.fullName.trim()) {
-          throw new Error('Please enter your full name.');
-        }
-
-        if (!authForm.dateOfBirth || age < MINIMUM_AGE) {
-          throw new Error('You must be at least 18 years old.');
-        }
-
-        if (!authForm.city.trim()) {
-          throw new Error('Please enter your city.');
-        }
-        if (!authForm.gender) throw new Error('Please select your gender.');
-
-        const { data, error: signupError } =
-          await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              emailRedirectTo: window.location.origin,
+        setOtp('');
+        setOtpSent(false);
+        setSuccess('Your password has been changed. Please sign in with your mobile number.');
+      } else if (!otpSent) {
+        const options = authMode === 'signup'
+          ? {
+              shouldCreateUser: true,
               data: {
                 full_name: authForm.fullName.trim(),
                 date_of_birth: authForm.dateOfBirth,
@@ -973,27 +989,26 @@ export default function App() {
                 gender: authForm.gender
               }
             }
-          });
+          : { shouldCreateUser: false };
 
-        if (signupError) throw signupError;
-
-        if (data.session) {
-          setSuccess('Account created successfully.');
-        } else {
-          setSuccess(
-            'Account created. Please verify your email before signing in.'
-          );
-        }
+        const { error: otpError } = await supabase.auth.signInWithOtp({
+          phone,
+          options
+        });
+        if (otpError) throw otpError;
+        setOtpSent(true);
+        setOtp('');
+        setSuccess('OTP sent. Enter the 6-digit code to continue.');
       } else {
-        const { error: loginError } =
-          await supabase.auth.signInWithPassword({
-            email,
-            password
-          });
-
-        if (loginError) throw loginError;
-
-        setSuccess('Welcome back to TimeMate.');
+        const { error: verifyError } = await supabase.auth.verifyOtp({
+          phone,
+          token: otp.trim(),
+          type: 'sms'
+        });
+        if (verifyError) throw verifyError;
+        setOtpSent(false);
+        setOtp('');
+        setSuccess('Mobile number verified. Welcome to TimeMate.');
       }
     } catch (err) {
       setError(getErrorMessage(err));
@@ -2847,40 +2862,68 @@ export default function App() {
                 </>
               )}
 
-              {authMode !== 'reset' && (
+              {(authMode === 'login' || authMode === 'signup') && (
                 <>
-                  <label>Email Address</label>
+                  <label>Mobile Number (OTP Login)</label>
+                  <input
+                    className="tm-input"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="+91 9876543210"
+                    value={authForm.phone}
+                    onChange={(e) => {
+                      setAuthForm({ ...authForm, phone: e.target.value });
+                      setOtpSent(false);
+                      setOtp('');
+                    }}
+                    required
+                    disabled={otpSent}
+                  />
+                  <small className="tm-form-hint">Include country code. Example: +91 for India.</small>
+                  {otpSent && (
+                    <>
+                      <label>6-Digit OTP</label>
+                      <input
+                        className="tm-input"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        maxLength={6}
+                        placeholder="Enter OTP"
+                        value={otp}
+                        onChange={(e) => setOtp(e.target.value.replace(/\\D/g, '').slice(0, 6))}
+                        required
+                      />
+                    </>
+                  )}
+                </>
+              )}
+
+              {authMode === 'forgot' && (
+                <>
+                  <label>Verified Email Address</label>
                   <input
                     className="tm-input"
                     type="email"
                     placeholder="you@example.com"
                     value={authForm.email}
-                    onChange={(e) =>
-                      setAuthForm({
-                        ...authForm,
-                        email: e.target.value
-                      })
-                    }
+                    onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
                     required
                   />
                 </>
               )}
 
-              {authMode !== 'forgot' && (
+              {authMode === 'reset' && (
                 <>
-                  <label>{authMode === 'reset' ? 'New Password' : 'Password'}</label>
+                  <label>New Password</label>
                   <input
                     className="tm-input"
                     type="password"
                     placeholder="Minimum 8 characters"
                     minLength={8}
                     value={authForm.password}
-                    onChange={(e) =>
-                      setAuthForm({
-                        ...authForm,
-                        password: e.target.value
-                      })
-                    }
+                    onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
                     required
                   />
                 </>
@@ -2908,13 +2951,11 @@ export default function App() {
               >
                 {loading
                   ? 'Please wait...'
-                  : authMode === 'login'
-                    ? 'Sign In'
-                    : authMode === 'signup'
-                      ? 'Create Account'
-                      : authMode === 'forgot'
-                        ? 'Send Reset Link'
-                        : 'Update Password'}
+                  : authMode === 'login' || authMode === 'signup'
+                    ? otpSent ? 'Verify OTP' : 'Send OTP'
+                    : authMode === 'forgot'
+                      ? 'Send Reset Link'
+                      : 'Update Password'}
 
                 <ChevronRight size={18} />
               </button>
@@ -2949,6 +2990,8 @@ export default function App() {
                     setError('');
                     setSuccess('');
                     setConfirmPassword('');
+                    setOtp('');
+                    setOtpSent(false);
                   }}
                 >
                   {authMode === 'signup' || authMode === 'forgot' ? 'Sign In' : 'Sign Up'}
