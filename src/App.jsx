@@ -339,10 +339,38 @@ export default function App() {
   const [socialPostSongTitle, setSocialPostSongTitle] = useState('');
   const [socialPostSongUrl, setSocialPostSongUrl] = useState('');
   const [socialPostSongFile, setSocialPostSongFile] = useState(null);
+  const [sharedMusicUrl, setSharedMusicUrl] = useState('');
+  const [sharedMusicTitle, setSharedMusicTitle] = useState('');
+  const [sharedMusicNotice, setSharedMusicNotice] = useState('');
   const [editingSocialPostId, setEditingSocialPostId] = useState(null);
   const [editSocialPostDraft, setEditSocialPostDraft] = useState('');
   const [socialCommentDrafts, setSocialCommentDrafts] = useState({});
   const [socialFeedLoading, setSocialFeedLoading] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('share_target') !== 'music') return;
+
+    const title = (params.get('title') || '').trim().slice(0, 120);
+    const sharedText = (params.get('text') || '').trim();
+    const rawUrl = (params.get('url') || ( /^https:\/\//i.test(sharedText) ? sharedText : '')).trim();
+
+    if (rawUrl) {
+      try {
+        const parsed = new URL(rawUrl);
+        if (parsed.protocol !== 'https:') throw new Error('Only secure HTTPS music links are supported.');
+        setSharedMusicUrl(parsed.href);
+        setSharedMusicTitle(title || sharedText.replace(parsed.href, '').trim().slice(0, 120));
+        setSharedMusicNotice('Music shared from another app. Choose where you want to add it.');
+      } catch {
+        setSharedMusicNotice('This shared item did not contain a supported HTTPS music link.');
+      }
+    } else {
+      setSharedMusicNotice('The sharing app did not provide a music link. Try Share from the music app again.');
+    }
+
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -3192,6 +3220,27 @@ export default function App() {
               </button>
             </div>
 
+            {sharedMusicNotice && (
+              <div className="tm-music-share-panel" role="status">
+                <div className="tm-music-share-copy">
+                  <strong><Music size={17} /> Music received from another app</strong>
+                  <p>{sharedMusicNotice}</p>
+                  {sharedMusicTitle && <small>{sharedMusicTitle}</small>}
+                </div>
+                {sharedMusicUrl && (
+                  <div className="tm-inline-actions">
+                    <button className="tm-btn tm-btn-primary tm-btn-small" type="button" onClick={() => { setSocialPostSongTitle(sharedMusicTitle); setSocialPostSongUrl(sharedMusicUrl); setSuccess('Shared music added to your post draft.'); }}>
+                      Add to this post
+                    </button>
+                    <button className="tm-btn tm-btn-secondary tm-btn-small" type="button" onClick={() => { setProfileSongTitle(sharedMusicTitle); setProfileSongUrl(sharedMusicUrl); setActiveTab('profile'); setSuccess('Shared music added to your profile song draft.'); }}>
+                      Add to profile
+                    </button>
+                  </div>
+                )}
+                <button className="tm-text-btn" type="button" onClick={() => { setSharedMusicNotice(''); setSharedMusicUrl(''); setSharedMusicTitle(''); }}>Dismiss</button>
+              </div>
+            )}
+
             <form className="tm-social-compose" onSubmit={createSocialPost}>
               <div className="tm-social-compose-top">
                 <Avatar name={displayName} image={profile?.avatar_url} />
@@ -4396,6 +4445,18 @@ export default function App() {
                 Save Profile
               </button>
             </form>
+
+            {sharedMusicNotice && sharedMusicUrl && (
+              <div className="tm-music-share-panel" role="status">
+                <div className="tm-music-share-copy">
+                  <strong><Music size={17} /> Music received from another app</strong>
+                  <p>{sharedMusicNotice}</p>
+                  {sharedMusicTitle && <small>{sharedMusicTitle}</small>}
+                </div>
+                <button className="tm-btn tm-btn-primary tm-btn-small" type="button" onClick={() => { setProfileSongTitle(sharedMusicTitle); setProfileSongUrl(sharedMusicUrl); setSuccess('Shared music added to your profile song draft.'); }}>Use for profile song</button>
+                <button className="tm-text-btn" type="button" onClick={() => { setSharedMusicNotice(''); setSharedMusicUrl(''); setSharedMusicTitle(''); }}>Dismiss</button>
+              </div>
+            )}
 
             <form className="tm-form tm-profile-song-form" onSubmit={saveProfileSong}>
               <div className="tm-section-heading">
