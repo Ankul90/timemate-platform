@@ -300,13 +300,15 @@ export default function App() {
     email: '',
     password: '',
     dateOfBirth: '',
-    city: ''
+    city: '',
+    gender: ''
   });
 
   const [profileForm, setProfileForm] = useState({
     fullName: '',
     city: '',
-    dateOfBirth: ''
+    dateOfBirth: '',
+    gender: ''
   });
 
   const [profileSongTitle, setProfileSongTitle] = useState('');
@@ -534,7 +536,8 @@ export default function App() {
       setProfileForm({
         fullName: data.full_name || '',
         city: data.city || '',
-        dateOfBirth: data.date_of_birth || ''
+        dateOfBirth: data.date_of_birth || '',
+        gender: data.gender || ''
       });
     }
 
@@ -590,7 +593,7 @@ export default function App() {
       const { data: profilesData, error: profilesError } =
         await supabase
           .from('profiles')
-          .select('id, full_name, city, avatar_url')
+          .select('id, full_name, city, avatar_url, gender')
           .in('id', userIds);
 
       if (profilesError) throw profilesError;
@@ -641,22 +644,33 @@ export default function App() {
     ].filter(Boolean))];
 
     let profileMap = new Map();
+    let companionUserIds = new Set();
     if (otherIds.length) {
       const { data: profileRows, error: profileError } = await supabase
         .from('profiles')
-        .select('id, full_name, city, avatar_url')
+        .select('id, full_name, city, avatar_url, gender')
         .in('id', otherIds);
       if (profileError) throw profileError;
       profileMap = new Map((profileRows || []).map((item) => [item.id, item]));
+      const { data: companionRows, error: companionError } = await supabase
+        .from('companion_profiles')
+        .select('user_id, status')
+        .in('user_id', otherIds);
+      if (companionError) throw companionError;
+      companionUserIds = new Set((companionRows || []).filter((item) => item.status === 'approved').map((item) => item.user_id));
     }
+    const profileWithType = (id) => {
+      const item = profileMap.get(id);
+      return item ? { ...item, account_type: companionUserIds.has(id) ? 'Companion' : 'Customer' } : null;
+    };
 
     setConnectionRequests(requestRows.map((item) => ({
       ...item,
-      other_profile: profileMap.get(item.sender_id === user.id ? item.receiver_id : item.sender_id) || null
+      other_profile: profileWithType(item.sender_id === user.id ? item.receiver_id : item.sender_id)
     })));
     setConnections(connectionRows.map((item) => {
       const otherId = item.user_a === user.id ? item.user_b : item.user_a;
-      return { ...item, other_user_id: otherId, other_profile: profileMap.get(otherId) || null };
+      return { ...item, other_user_id: otherId, other_profile: profileWithType(otherId) };
     }));
   }, [user?.id]);
 
@@ -904,6 +918,7 @@ export default function App() {
         if (!authForm.city.trim()) {
           throw new Error('Please enter your city.');
         }
+        if (!authForm.gender) throw new Error('Please select your gender.');
 
         const { data, error: signupError } =
           await supabase.auth.signUp({
@@ -914,7 +929,8 @@ export default function App() {
               data: {
                 full_name: authForm.fullName.trim(),
                 date_of_birth: authForm.dateOfBirth,
-                city: authForm.city.trim()
+                city: authForm.city.trim(),
+                gender: authForm.gender
               }
             }
           });
@@ -999,6 +1015,7 @@ export default function App() {
           full_name: profileForm.fullName.trim(),
           city: profileForm.city.trim(),
           date_of_birth: profileForm.dateOfBirth || null,
+          gender: profileForm.gender || null,
           updated_at: new Date().toISOString()
         })
         .eq('id', user.id);
@@ -2714,6 +2731,15 @@ export default function App() {
                     required
                   />
 
+                  <label>Gender</label>
+                  <select className="tm-input" value={authForm.gender} onChange={(e) => setAuthForm({ ...authForm, gender: e.target.value })} required>
+                    <option value="">Select your gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                  </select>
+
                   <label>Date of Birth</label>
 
                   <input
@@ -3359,6 +3385,11 @@ export default function App() {
                       <div className="tm-companion-body">
                         <h3>{name}</h3>
 
+                        <div className="tm-profile-type-line">
+                          <span className="tm-profile-type-badge">Companion</span>
+                          {companion.profiles?.gender && <span className="tm-profile-gender-badge">{companion.profiles.gender}</span>}
+                        </div>
+
                         <p className="tm-location">
                           <MapPin size={15} />
                           {companion.city ||
@@ -3753,6 +3784,7 @@ export default function App() {
                 <div className="tm-list-row" key={item.id}>
                   <div>
                     <strong>{item.other_profile?.full_name || 'TimeMate member'}</strong>
+                    <div className="tm-profile-type-line">{item.other_profile?.gender && <span className="tm-profile-gender-badge">{item.other_profile.gender}</span>}<span className="tm-profile-type-badge">{item.other_profile?.account_type || 'Member'}</span></div>
                     <p>{item.other_profile?.city || 'City not provided'} · Sent {new Date(item.created_at).toLocaleDateString()}</p>
                   </div>
                   <div className="tm-inline-actions">
@@ -3771,6 +3803,7 @@ export default function App() {
                 <div className="tm-list-row" key={item.id}>
                   <div>
                     <strong>{item.other_profile?.full_name || 'TimeMate member'}</strong>
+                    <div className="tm-profile-type-line">{item.other_profile?.gender && <span className="tm-profile-gender-badge">{item.other_profile.gender}</span>}<span className="tm-profile-type-badge">{item.other_profile?.account_type || 'Member'}</span></div>
                     <p>{item.other_profile?.city || 'City not provided'} · Connected {new Date(item.created_at).toLocaleDateString()}</p>
                   </div>
                   <span className="tm-status-badge">Connected</span>
@@ -3786,6 +3819,7 @@ export default function App() {
                 <div className="tm-list-row" key={item.id}>
                   <div>
                     <strong>{item.other_profile?.full_name || 'TimeMate member'}</strong>
+                    <div className="tm-profile-type-line">{item.other_profile?.gender && <span className="tm-profile-gender-badge">{item.other_profile.gender}</span>}<span className="tm-profile-type-badge">{item.other_profile?.account_type || 'Member'}</span></div>
                     <p>{item.other_profile?.city || 'City not provided'} · Waiting for response</p>
                   </div>
                   <span className="tm-status-badge">Pending</span>
@@ -4272,6 +4306,15 @@ export default function App() {
                   })
                 }
               />
+
+              <label>Gender</label>
+              <select className="tm-input" value={profileForm.gender} onChange={(e) => setProfileForm({ ...profileForm, gender: e.target.value })}>
+                <option value="">Select your gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
 
               <label>City</label>
 
