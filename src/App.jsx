@@ -530,14 +530,24 @@ export default function App() {
 
     if (profileError) throw profileError;
 
-    setProfile(data || null);
+    let profileData = data || null;
+    const signupGender = user?.user_metadata?.gender;
+    if (profileData && !profileData.gender && signupGender) {
+      const { error: genderSyncError } = await supabase
+        .from('profiles')
+        .update({ gender: signupGender, updated_at: new Date().toISOString() })
+        .eq('id', user.id);
+      if (!genderSyncError) profileData = { ...profileData, gender: signupGender };
+    }
 
-    if (data) {
+    setProfile(profileData);
+
+    if (profileData) {
       setProfileForm({
-        fullName: data.full_name || '',
-        city: data.city || '',
-        dateOfBirth: data.date_of_birth || '',
-        gender: data.gender || ''
+        fullName: profileData.full_name || '',
+        city: profileData.city || '',
+        dateOfBirth: profileData.date_of_birth || '',
+        gender: profileData.gender || ''
       });
     }
 
