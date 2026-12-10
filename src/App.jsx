@@ -353,7 +353,8 @@ export default function App() {
 
     const title = (params.get('title') || '').trim().slice(0, 120);
     const sharedText = (params.get('text') || '').trim();
-    const rawUrl = (params.get('url') || ( /^https:\/\//i.test(sharedText) ? sharedText : '')).trim();
+    const embeddedUrl = sharedText.match(/https:\/\/[^\\s]+/i)?.[0] || '';
+    const rawUrl = (params.get('url') || embeddedUrl).trim();
 
     if (rawUrl) {
       try {
