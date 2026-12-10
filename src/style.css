@@ -2831,3 +2831,47 @@ body {
   .tm-admin-user-detail-grid { grid-template-columns: 1fr; }
   .tm-admin-user-detail-grid .tm-admin-user-detail-wide { grid-column: auto; }
 }
+
+
+/* GLOBAL READABILITY FIX — high contrast dark text across the whole app */
+:root {
+  --text: #111827 !important;
+  --muted: #374151 !important;
+  color: #111827 !important;
+}
+body,
+.tm-page {
+  color: #111827 !important;
+}
+.tm-page :is(
+  h1, h2, h3, h4, h5, h6,
+  p, label, small, strong, b, em,
+  td, th, li, dt, dd,
+  .tm-muted, .tm-eyebrow, .tm-section-subtitle,
+  .tm-modal-heading p, .tm-admin-user-detail-grid small,
+  .tm-admin-user-detail-grid strong, .tm-admin-user-detail-grid p
+) {
+  color: #111827 !important;
+  opacity: 1 !important;
+}
+.tm-page :is(input, textarea, select, option) {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+}
+.tm-page :is(input, textarea)::placeholder {
+  color: #4b5563 !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #4b5563 !important;
+}
+.tm-modal,
+.tm-modal :is(h1,h2,h3,h4,p,label,small,strong,span,li) {
+  color: #111827;
+}
+.tm-modal :is(input,textarea,select,option) {
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+}
+.tm-modal :is(input,textarea)::placeholder {
+  color: #4b5563 !important;
+  opacity: 1 !important;
+}
