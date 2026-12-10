@@ -253,6 +253,8 @@ export default function App() {
   const [adminUsers, setAdminUsers] = useState([]);
   const [adminApplications, setAdminApplications] = useState([]);
   const [adminBookings, setAdminBookings] = useState([]);
+  const [adminSupportTickets, setAdminSupportTickets] = useState([]);
+  const [supportReplyDrafts, setSupportReplyDrafts] = useState({});
 
   const [activeTab, setActiveTab] = useState('explore');
   const [ownerSection, setOwnerSection] = useState('overview');
@@ -2034,7 +2036,8 @@ export default function App() {
         usersResult,
         applicationsResult,
         bookingsResult,
-        verificationsResult
+        verificationsResult,
+        supportTicketsResult
       ] = await Promise.all([
         supabase
           .from('profiles')
@@ -2054,18 +2057,25 @@ export default function App() {
         supabase
           .from('companion_verification_submissions')
           .select('*')
-          .order('submitted_at', { ascending: false })
+          .order('submitted_at', { ascending: false }),
+
+        supabase
+          .from('timemate_support_tickets')
+          .select('*')
+          .order('created_at', { ascending: false })
       ]);
 
       if (usersResult.error) throw usersResult.error;
       if (applicationsResult.error) throw applicationsResult.error;
       if (bookingsResult.error) throw bookingsResult.error;
       if (verificationsResult.error) throw verificationsResult.error;
+      if (supportTicketsResult.error) throw supportTicketsResult.error;
 
       setAdminUsers(usersResult.data || []);
       setAdminApplications(applicationsResult.data || []);
       setAdminBookings(bookingsResult.data || []);
       setAdminVerifications(verificationsResult.data || []);
+      setAdminSupportTickets(supportTicketsResult.data || []);
     } catch (err) {
       setError(
         'Admin data could not be loaded. Check Admin database permissions. ' +
@@ -2175,6 +2185,35 @@ export default function App() {
         .createSignedUrl(filePath, 60);
       if (signedUrlError) throw signedUrlError;
       window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  async function updateSupportTicket(ticketId, updates) {
+    if (!isAdmin) {
+      setError('Only an authorized Owner can manage support tickets.');
+      return;
+    }
+    setError('');
+    setSuccess('');
+    try {
+      const payload = { ...updates, updated_at: new Date().toISOString() };
+      if (Object.prototype.hasOwnProperty.call(updates, 'admin_reply')) {
+        payload.replied_at = new Date().toISOString();
+      }
+      const { error: updateError } = await supabase
+        .from('timemate_support_tickets')
+        .update(payload)
+        .eq('id', ticketId);
+      if (updateError) throw updateError;
+      const { data, error: refreshError } = await supabase
+        .from('timemate_support_tickets')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (refreshError) throw refreshError;
+      setAdminSupportTickets(data || []);
+      setSuccess('Support ticket updated successfully.');
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -4180,11 +4219,59 @@ export default function App() {
                       </article>
                     )}
 
-                    {['finance','payouts','countries','safety','support'].includes(ownerSection) && (
+                    {ownerSection === 'support' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading">
+                          <div><h2>Support Center</h2><p>Review member requests, reply, set priority and track resolution.</p></div>
+                          <span className="tm-owner-count">{adminSupportTickets.filter(ticket => !['resolved','closed'].includes(ticket.status)).length} open tickets</span>
+                        </div>
+                        <div className="tm-owner-row-actions" style={{marginBottom:14}}>
+                          <button type="button" onClick={loadAdminData}>Refresh tickets</button>
+                        </div>
+                        {adminSupportTickets.length === 0 ? (
+                          <p className="tm-owner-empty">No support tickets have been submitted yet.</p>
+                        ) : adminSupportTickets.map(ticket => {
+                          const member = adminUsers.find(item => item.id === ticket.user_id);
+                          return (
+                            <section className="tm-support-ticket" key={ticket.id}>
+                              <div className="tm-owner-panel-heading">
+                                <div>
+                                  <h3>{ticket.subject}</h3>
+                                  <p>{member?.full_name || 'TimeMate member'} · {ticket.category} · {formatDate(ticket.created_at)}</p>
+                                </div>
+                                <StatusBadge status={ticket.status}/>
+                              </div>
+                              <p className="tm-support-ticket-message">{ticket.message}</p>
+                              <div className="tm-support-ticket-controls">
+                                <label>Priority
+                                  <select className="tm-input" value={ticket.priority} onChange={event => updateSupportTicket(ticket.id,{priority:event.target.value})}>
+                                    <option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option>
+                                  </select>
+                                </label>
+                                <label>Status
+                                  <select className="tm-input" value={ticket.status} onChange={event => updateSupportTicket(ticket.id,{status:event.target.value})}>
+                                    <option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option><option value="closed">Closed</option>
+                                  </select>
+                                </label>
+                              </div>
+                              {ticket.admin_reply && <div className="tm-support-admin-reply"><strong>Previous Owner reply</strong><p>{ticket.admin_reply}</p></div>}
+                              <label className="tm-support-reply-label">Reply to member</label>
+                              <textarea className="tm-input tm-support-reply-input" rows="3" maxLength="5000" placeholder="Write a helpful response…" value={supportReplyDrafts[ticket.id] ?? ticket.admin_reply ?? ''} onChange={event => setSupportReplyDrafts(current => ({...current,[ticket.id]:event.target.value}))}/>
+                              <div className="tm-owner-row-actions">
+                                <button type="button" disabled={!String(supportReplyDrafts[ticket.id] ?? ticket.admin_reply ?? '').trim()} onClick={() => updateSupportTicket(ticket.id,{admin_reply:String(supportReplyDrafts[ticket.id] ?? ticket.admin_reply ?? '').trim(),status:'in_progress'})}>Send reply</button>
+                                <button type="button" className="danger" onClick={() => updateSupportTicket(ticket.id,{status:'resolved'})}>Mark resolved</button>
+                              </div>
+                            </section>
+                          );
+                        })}
+                      </article>
+                    )}
+
+                    {['finance','payouts','countries','safety'].includes(ownerSection) && (
                       <article className="tm-owner-panel tm-owner-module-pending">
                         <div className="tm-owner-module-icon"><ShieldCheck size={28}/></div>
                         <span className="tm-owner-eyebrow">OWNER CONTROL MODULE</span>
-                        <h2>{{finance:'Revenue & Finance',payouts:'Companion Payouts',countries:'Countries & Currencies',safety:'Safety & Verification',support:'Support Center'}[ownerSection]}</h2>
+                        <h2>{{finance:'Revenue & Finance',payouts:'Companion Payouts',countries:'Countries & Currencies',safety:'Safety & Verification'}[ownerSection]}</h2>
                         <p>This module is queued for implementation. Financial totals and payment actions will remain disabled until the real payment and payout workflow is connected.</p>
                         <span className="tm-owner-module-status">Implementation in progress</span>
                       </article>
