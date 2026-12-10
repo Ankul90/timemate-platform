@@ -1,0 +1,203 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Bot, Mic, MicOff, Send, X, Volume2, VolumeX, Sparkles } from 'lucide-react';
+import { supabase } from './lib/supabase';
+
+const QUICK_PROMPTS = [
+  'How do I book a companion?',
+  'Open my bookings',
+  'How do I update my profile?'
+];
+
+function getNavigationCommand(message) {
+  const text = String(message || '').toLowerCase();
+  const routes = [
+    { words: ['booking', 'bookings', 'reservation'], tab: 'bookings', label: 'Bookings' },
+    { words: ['profile', 'my account', 'account details'], tab: 'profile', label: 'Profile' },
+    { words: ['setting', 'settings', 'preferences'], tab: 'settings', label: 'Settings' },
+    { words: ['feed', 'posts', 'social'], tab: 'feed', label: 'Feed' },
+    { words: ['explore', 'companions', 'search companion', 'find companion'], tab: 'explore', label: 'Explore' },
+    { words: ['chat', 'messages', 'inbox'], tab: 'chat', label: 'Chat' }
+  ];
+  return routes.find((route) => route.words.some((word) => text.includes(word)));
+}
+
+export default function TimeMateAIAssistant({ user, onNavigate, onSearch }) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [notice, setNotice] = useState('');
+  const [messages, setMessages] = useState([]);
+  const scrollRef = useRef(null);
+  const recognitionRef = useRef(null);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setMessages([]);
+      return;
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(`timemate-ai-chat-${user.id}`) || '[]');
+      setMessages(Array.isArray(saved) ? saved.slice(-20) : []);
+    } catch {
+      setMessages([]);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    try {
+      localStorage.setItem(`timemate-ai-chat-${user.id}`, JSON.stringify(messages.slice(-20)));
+    } catch {
+      // Chat remains available for this session if storage is unavailable.
+    }
+  }, [messages, user?.id]);
+
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [messages, open, busy]);
+
+  useEffect(() => () => {
+    try { recognitionRef.current?.stop(); } catch { /* no active recognition */ }
+  }, []);
+
+  function speak(text) {
+    if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = /[\u0900-\u097F]/.test(text) ? 'hi-IN' : 'en-IN';
+    utterance.rate = 1;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function startVoiceInput() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setNotice('Voice input is not supported in this browser. Please use Chrome or type your message.');
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'hi-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event) => {
+      const spoken = event.results?.[0]?.[0]?.transcript || '';
+      setDraft((current) => current ? `${current} ${spoken}` : spoken);
+      setNotice('Voice message captured. Press Send when ready.');
+    };
+    recognition.onerror = () => setNotice('Microphone could not hear you. Check microphone permission and try again.');
+    recognition.onend = () => setListening(false);
+    recognitionRef.current = recognition;
+    setNotice('Listening… Speak now.');
+    setListening(true);
+    try { recognition.start(); } catch { setListening(false); setNotice('Could not start the microphone. Please try again.'); }
+  }
+
+  async function sendMessage(value = draft) {
+    const message = String(value || '').trim();
+    if (!message || busy) return;
+    if (!user?.id) {
+      setNotice('Please sign in to use your personal AI assistant.');
+      return;
+    }
+    const nextMessages = [...messages, { role: 'user', content: message, at: new Date().toISOString() }].slice(-20);
+    setMessages(nextMessages);
+    setDraft('');
+    setNotice('');
+    setBusy(true);
+
+    const navigation = getNavigationCommand(message);
+    if (navigation && /\b(open|go to|show|take me|kholo|dikhao|jao)\b|खोल|दिखा|जाओ/i.test(message)) {
+      onNavigate?.(navigation.tab);
+      const reply = `Opening ${navigation.label} for you. You can continue from that page.`;
+      setMessages((current) => [...current, { role: 'assistant', content: reply, at: new Date().toISOString() }].slice(-20));
+      speak(reply);
+      setBusy(false);
+      return;
+    }
+
+    const searchMatch = message.match(/(?:search|find|look for|dhundo| खोजो)\s+(.+)/i);
+    if (searchMatch && onSearch) {
+      onSearch(searchMatch[1].trim());
+      onNavigate?.('explore');
+      const reply = `I opened Explore and searched for: ${searchMatch[1].trim()}.`;
+      setMessages((current) => [...current, { role: 'assistant', content: reply, at: new Date().toISOString() }].slice(-20));
+      speak(reply);
+      setBusy(false);
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase.functions.invoke('timemate-ai', {
+        body: {
+          message,
+          history: nextMessages.slice(-9).map(({ role, content }) => ({ role, content }))
+        }
+      });
+      if (error) throw error;
+      const reply = String(data?.reply || 'I could not prepare an answer. Please try again.').slice(0, 5000);
+      setMessages((current) => [...current, { role: 'assistant', content: reply, at: new Date().toISOString() }].slice(-20));
+      speak(reply);
+    } catch (error) {
+      const reply = error?.message?.includes('Failed to send')
+        ? 'AI service is not connected yet. Please ask the TimeMate Owner to finish AI setup.'
+        : `I could not connect right now. ${error?.message || 'Please try again shortly.'}`;
+      setMessages((current) => [...current, { role: 'assistant', content: reply, at: new Date().toISOString() }].slice(-20));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      {open && (
+        <section className="tm-ai-panel" aria-label="TimeMate AI Assistant">
+          <header className="tm-ai-header">
+            <div className="tm-ai-avatar"><Bot size={21} /></div>
+            <div className="tm-ai-heading">
+              <strong>TimeMate AI</strong>
+              <span><i /> Your app guide</span>
+            </div>
+            <button type="button" className="tm-ai-header-icon" title={voiceEnabled ? 'Mute voice replies' : 'Enable voice replies'} onClick={() => setVoiceEnabled((value) => !value)}>
+              {voiceEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+            </button>
+            <button type="button" className="tm-ai-header-icon" title="Close assistant" onClick={() => setOpen(false)}><X size={19} /></button>
+          </header>
+
+          <div className="tm-ai-messages" ref={scrollRef}>
+            {messages.length === 0 && (
+              <div className="tm-ai-welcome">
+                <div className="tm-ai-welcome-icon"><Sparkles size={23} /></div>
+                <h3>Hello! I’m your TimeMate AI.</h3>
+                <p>Ask me how to use TimeMate. You can type or use the microphone.</p>
+                <div className="tm-ai-quick-prompts">
+                  {QUICK_PROMPTS.map((prompt) => <button type="button" key={prompt} onClick={() => sendMessage(prompt)}>{prompt}</button>)}
+                </div>
+              </div>
+            )}
+            {messages.map((item, index) => (
+              <div className={`tm-ai-message tm-ai-${item.role}`} key={`${item.at || index}-${index}`}>
+                <span>{item.content}</span>
+              </div>
+            ))}
+            {busy && <div className="tm-ai-message tm-ai-assistant"><span className="tm-ai-typing">Thinking…</span></div>}
+          </div>
+
+          {notice && <div className="tm-ai-notice">{notice}</div>}
+          <form className="tm-ai-composer" onSubmit={(event) => { event.preventDefault(); sendMessage(); }}>
+            <button type="button" className={`tm-ai-mic ${listening ? 'is-listening' : ''}`} title="Speak to TimeMate AI" onClick={listening ? () => recognitionRef.current?.stop() : startVoiceInput}>
+              {listening ? <MicOff size={19} /> : <Mic size={19} />}
+            </button>
+            <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask TimeMate anything…" maxLength={1200} />
+            <button type="submit" className="tm-ai-send" disabled={!draft.trim() || busy} title="Send message"><Send size={18} /></button>
+          </form>
+          <div className="tm-ai-footer">AI answers may be imperfect. Sensitive actions always need confirmation.</div>
+        </section>
+      )}
+      <button type="button" className={`tm-ai-launcher ${open ? 'is-open' : ''}`} onClick={() => setOpen((value) => !value)} aria-label="Open TimeMate AI Assistant" title="TimeMate AI Assistant">
+        {open ? <X size={24} /> : <><Bot size={23} /><span>AI Help</span></>}
+      </button>
+    </>
+  );
+}
