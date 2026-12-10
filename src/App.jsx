@@ -255,6 +255,9 @@ export default function App() {
   const [adminBookings, setAdminBookings] = useState([]);
   const [adminSupportTickets, setAdminSupportTickets] = useState([]);
   const [supportReplyDrafts, setSupportReplyDrafts] = useState({});
+  const [mySupportTickets, setMySupportTickets] = useState([]);
+  const [supportForm, setSupportForm] = useState({ subject: '', category: 'general', message: '' });
+  const [supportSubmitting, setSupportSubmitting] = useState(false);
 
   const [activeTab, setActiveTab] = useState('explore');
   const [ownerSection, setOwnerSection] = useState('overview');
@@ -2190,6 +2193,54 @@ export default function App() {
     }
   }
 
+  async function loadMySupportTickets() {
+    if (!user?.id) return;
+    const { data, error: ticketError } = await supabase
+      .from('timemate_support_tickets')
+      .select('id,subject,category,message,status,priority,admin_reply,created_at,updated_at')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false });
+    if (ticketError) {
+      setError(getErrorMessage(ticketError));
+      return;
+    }
+    setMySupportTickets(data || []);
+  }
+
+  useEffect(() => {
+    if (activeTab === 'settings' && user?.id) loadMySupportTickets();
+  }, [activeTab, user?.id]);
+
+  async function submitSupportTicket(event) {
+    event.preventDefault();
+    if (!user?.id) return;
+    const subject = supportForm.subject.trim();
+    const message = supportForm.message.trim();
+    if (subject.length < 3 || message.length < 10) {
+      setError('Please enter a subject (at least 3 characters) and message (at least 10 characters).');
+      return;
+    }
+    setError('');
+    setSuccess('');
+    setSupportSubmitting(true);
+    try {
+      const { error: submitError } = await supabase.from('timemate_support_tickets').insert({
+        user_id: user.id,
+        subject,
+        category: supportForm.category,
+        message
+      });
+      if (submitError) throw submitError;
+      setSupportForm({ subject: '', category: 'general', message: '' });
+      await loadMySupportTickets();
+      setSuccess('Your support ticket has been submitted. You can track its status below.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setSupportSubmitting(false);
+    }
+  }
+
   async function updateSupportTicket(ticketId, updates) {
     if (!isAdmin) {
       setError('Only an authorized Owner can manage support tickets.');
@@ -3942,6 +3993,31 @@ export default function App() {
                 <ShieldCheck size={18} />
                 <span>Your bookings, messages and account activity remain protected by your TimeMate account permissions.</span>
               </div>
+            </section>
+
+            <section className="tm-personal-settings-group tm-member-support">
+              <h2>Support Center</h2>
+              <p>Send a request to the TimeMate team and track replies from the Owner.</p>
+              <form className="tm-member-support-form" onSubmit={submitSupportTicket}>
+                <label>Subject</label>
+                <input className="tm-input" maxLength="150" required minLength="3" placeholder="How can we help?" value={supportForm.subject} onChange={event => setSupportForm(current => ({...current,subject:event.target.value}))}/>
+                <label>Category</label>
+                <select className="tm-input" value={supportForm.category} onChange={event => setSupportForm(current => ({...current,category:event.target.value}))}>
+                  <option value="general">General</option><option value="account">Account</option><option value="booking">Booking</option><option value="payment">Payment</option><option value="safety">Safety</option><option value="technical">Technical issue</option>
+                </select>
+                <label>Message</label>
+                <textarea className="tm-input" rows="4" maxLength="5000" minLength="10" required placeholder="Describe your issue or question…" value={supportForm.message} onChange={event => setSupportForm(current => ({...current,message:event.target.value}))}/>
+                <button className="tm-btn tm-btn-primary" type="submit" disabled={supportSubmitting}>{supportSubmitting ? 'Submitting…' : 'Submit Support Ticket'}</button>
+              </form>
+              <h3 className="tm-member-support-history-title">My Support Requests</h3>
+              {mySupportTickets.length === 0 ? <p className="tm-owner-empty">You have not submitted any support tickets yet.</p> : mySupportTickets.map(ticket => (
+                <article className="tm-member-ticket" key={ticket.id}>
+                  <div><strong>{ticket.subject}</strong><StatusBadge status={ticket.status}/></div>
+                  <small>{ticket.category} · {formatDate(ticket.created_at)} · Priority: {ticket.priority}</small>
+                  <p>{ticket.message}</p>
+                  {ticket.admin_reply && <div className="tm-support-admin-reply"><strong>TimeMate Owner reply</strong><p>{ticket.admin_reply}</p></div>}
+                </article>
+              ))}
             </section>
 
             <section className="tm-personal-settings-group">
