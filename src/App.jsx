@@ -937,7 +937,7 @@ export default function App() {
     }
 
     if ((authMode === 'login' && authMethod === 'mobile') || authMode === 'signup') {
-      if (!/^\\+[1-9][0-9]{7,14}$/.test(phone)) {
+      if (!phone.startsWith('+') || !/^[1-9][0-9]{7,14}$/.test(phone.slice(1))) {
         setError('Enter your mobile number with country code, for example +919876543210.');
         return;
       }
