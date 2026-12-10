@@ -2498,30 +2498,12 @@ export default function App() {
           </div>
 
           <div className="tm-public-header-actions">
-            <button className="tm-header-action-button" type="button" aria-label="Display settings" title="Display settings" onClick={() => setPublicDisplaySettingsOpen((open) => !open)}>
-              <Settings size={17} /> Display
-            </button>
             <button className="tm-header-action-button" type="button" onClick={() => setAuthMode('login')}>
               <LogIn size={17} /> Login
             </button>
           </div>
         </header>
 
-        {publicDisplaySettingsOpen && (
-          <div className="tm-public-display-panel">
-            <strong>Display Settings</strong>
-            <label>Theme</label>
-            <select className="tm-input" value={personalDisplay.theme} onChange={(event) => updatePersonalDisplay('theme', event.target.value)}>
-              <option value="system">Device setting</option><option value="light">Light</option><option value="dark">Dark</option>
-            </select>
-            <label>Font Size</label>
-            <select className="tm-input" value={personalDisplay.fontSize} onChange={(event) => updatePersonalDisplay('fontSize', event.target.value)}>
-              <option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option>
-            </select>
-            <label>Accent Colour</label>
-            <input type="color" value={personalDisplay.accent} onChange={(event) => updatePersonalDisplay('accent', event.target.value)} />
-          </div>
-        )}
 
         <main className="tm-auth-layout">
           <section className="tm-auth-hero">
