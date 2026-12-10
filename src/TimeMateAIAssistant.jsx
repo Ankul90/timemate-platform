@@ -196,6 +196,11 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch }) {
             {messages.map((item, index) => (
               <div className={`tm-ai-message tm-ai-${item.role}`} key={`${item.at || index}-${index}`}>
                 <span>{item.content}</span>
+                {item.role === 'assistant' && (
+                  <button type="button" className="tm-ai-read-button" title="Read this reply aloud" aria-label="Read this reply aloud" onClick={() => speak(item.content)}>
+                    <Volume2 size={15} />
+                  </button>
+                )}
               </div>
             ))}
             {busy && <div className="tm-ai-message tm-ai-assistant"><span className="tm-ai-typing">Thinking…</span></div>}
