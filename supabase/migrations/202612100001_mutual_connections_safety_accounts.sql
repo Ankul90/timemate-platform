@@ -174,7 +174,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $guard$
 begin
   if auth.uid() is not null and not public.timemate_is_admin() then
     new.is_active := old.is_active;
@@ -192,7 +192,7 @@ begin
   end if;
   return new;
 end;
-$$;
+$guard$;
 
 drop trigger if exists timemate_guard_profile_account_state on public.profiles;
 create trigger timemate_guard_profile_account_state
