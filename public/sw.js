@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'timemate-cache-v2';
+const CACHE_NAME = 'timemate-cache-v3';
 
 const APP_SHELL = [
   '/',
