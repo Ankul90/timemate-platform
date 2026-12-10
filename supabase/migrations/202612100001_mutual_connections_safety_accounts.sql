@@ -192,7 +192,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists timemate_guard_profile_account_state on public.profiles;
 create trigger timemate_guard_profile_account_state
