@@ -255,6 +255,11 @@ export default function App() {
   const [adminBookings, setAdminBookings] = useState([]);
   const [adminSupportTickets, setAdminSupportTickets] = useState([]);
   const [adminSafetyReports, setAdminSafetyReports] = useState([]);
+  const [adminPayoutRequests, setAdminPayoutRequests] = useState([]);
+  const [myPayoutRequests, setMyPayoutRequests] = useState([]);
+  const [payoutForm, setPayoutForm] = useState({ amount: '', payoutDestination: '' });
+  const [payoutSubmitting, setPayoutSubmitting] = useState(false);
+  const [payoutDrafts, setPayoutDrafts] = useState({});
   const [safetyReportDrafts, setSafetyReportDrafts] = useState({});
   const [mySafetyReports, setMySafetyReports] = useState([]);
   const [safetyForm, setSafetyForm] = useState({ companionId: '', category: 'unsafe_behavior', description: '' });
@@ -2046,7 +2051,8 @@ export default function App() {
         bookingsResult,
         verificationsResult,
         supportTicketsResult,
-        safetyReportsResult
+        safetyReportsResult,
+        payoutsResult
       ] = await Promise.all([
         supabase
           .from('profiles')
@@ -2076,6 +2082,11 @@ export default function App() {
         supabase
           .from('timemate_safety_reports')
           .select('*')
+          .order('created_at', { ascending: false }),
+
+        supabase
+          .from('timemate_companion_payouts')
+          .select('*')
           .order('created_at', { ascending: false })
       ]);
 
@@ -2085,6 +2096,7 @@ export default function App() {
       if (verificationsResult.error) throw verificationsResult.error;
       if (supportTicketsResult.error) throw supportTicketsResult.error;
       if (safetyReportsResult.error) throw safetyReportsResult.error;
+      if (payoutsResult.error) throw payoutsResult.error;
 
       setAdminUsers(usersResult.data || []);
       setAdminApplications(applicationsResult.data || []);
@@ -2092,6 +2104,7 @@ export default function App() {
       setAdminVerifications(verificationsResult.data || []);
       setAdminSupportTickets(supportTicketsResult.data || []);
       setAdminSafetyReports(safetyReportsResult.data || []);
+      setAdminPayoutRequests(payoutsResult.data || []);
     } catch (err) {
       setError(
         'Admin data could not be loaded. Check Admin database permissions. ' +
@@ -2220,12 +2233,24 @@ export default function App() {
     setMySupportTickets(data || []);
   }
 
+  async function loadMyPayoutRequests() {
+    if (!user?.id) return;
+    const { data, error: payoutError } = await supabase
+      .from('timemate_companion_payouts')
+      .select('id,amount,payout_destination,status,admin_note,payment_reference,created_at,processed_at')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false });
+    if (payoutError) { setError(getErrorMessage(payoutError)); return; }
+    setMyPayoutRequests(data || []);
+  }
+
   useEffect(() => {
     if (activeTab === 'settings' && user?.id) {
       loadMySupportTickets();
       loadMySafetyReports();
+      if (companionProfile?.id) loadMyPayoutRequests();
     }
-  }, [activeTab, user?.id]);
+  }, [activeTab, user?.id, companionProfile?.id]);
 
   async function submitSupportTicket(event) {
     event.preventDefault();
@@ -2302,6 +2327,50 @@ export default function App() {
     } finally {
       setSafetySubmitting(false);
     }
+  }
+
+  async function submitPayoutRequest(event) {
+    event.preventDefault();
+    if (!user?.id || !companionProfile?.id) {
+      setError('An active companion profile is required to request a payout.');
+      return;
+    }
+    const amount = Number(payoutForm.amount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setError('Enter a valid payout amount greater than zero.');
+      return;
+    }
+    setError(''); setSuccess(''); setPayoutSubmitting(true);
+    try {
+      const { error: insertError } = await supabase
+        .from('timemate_companion_payouts')
+        .insert({ companion_id: companionProfile.id, user_id: user.id, amount, payout_destination: payoutForm.payoutDestination.trim() || null });
+      if (insertError) throw insertError;
+      setPayoutForm({ amount: '', payoutDestination: '' });
+      await loadMyPayoutRequests();
+      setSuccess('Payout request submitted. The Owner will review it.');
+    } catch (err) { setError(getErrorMessage(err)); }
+    finally { setPayoutSubmitting(false); }
+  }
+
+  async function updatePayoutRequest(requestId, updates) {
+    if (!isAdmin) { setError('Only an authorized Owner can manage payouts.'); return; }
+    const paymentReference = String(updates.payment_reference || '').trim();
+    if (updates.status === 'paid' && !paymentReference) {
+      setError('Enter the external payment reference before marking this request as paid.');
+      return;
+    }
+    setError(''); setSuccess('');
+    try {
+      const { error: updateError } = await supabase.from('timemate_companion_payouts').update({
+        status: updates.status,
+        admin_note: String(updates.admin_note || '').trim() || null,
+        payment_reference: paymentReference || null
+      }).eq('id', requestId);
+      if (updateError) throw updateError;
+      await loadAdminData();
+      setSuccess('Payout request updated. Mark it paid only after the external transfer is complete.');
+    } catch (err) { setError(getErrorMessage(err)); }
   }
 
   async function updateSafetyReport(reportId, updates) {
@@ -4072,6 +4141,29 @@ export default function App() {
               </div>
             </section>
 
+            {companionProfile?.id && (
+              <section className="tm-personal-settings-group tm-member-support">
+                <h2><Wallet size={19}/> Companion Payout Requests</h2>
+                <p>Submit a manual payout request for Owner review. This does not calculate available earnings or guarantee payment. Never enter bank passwords, OTPs or card details.</p>
+                <form className="tm-member-support-form" onSubmit={submitPayoutRequest}>
+                  <label>Requested amount (INR)</label>
+                  <input className="tm-input" type="number" min="1" step="0.01" required value={payoutForm.amount} onChange={event => setPayoutForm(current => ({...current,amount:event.target.value}))} placeholder="Enter amount"/>
+                  <label>UPI ID or masked payout destination (optional)</label>
+                  <input className="tm-input" maxLength="120" value={payoutForm.payoutDestination} onChange={event => setPayoutForm(current => ({...current,payoutDestination:event.target.value}))} placeholder="Example: name@upi or bank ending 1234"/>
+                  <button className="tm-btn tm-btn-primary" type="submit" disabled={payoutSubmitting}>{payoutSubmitting ? 'Submitting…' : 'Submit Payout Request'}</button>
+                </form>
+                <h3 className="tm-member-support-history-title">My Payout Requests</h3>
+                {myPayoutRequests.length === 0 ? <p className="tm-owner-empty">No payout requests submitted yet.</p> : myPayoutRequests.map(request => (
+                  <article className="tm-member-ticket" key={request.id}>
+                    <div><strong>{formatCurrency(request.amount)}</strong><StatusBadge status={request.status}/></div>
+                    <small>{formatDate(request.created_at)}{request.payout_destination ? ' · '+request.payout_destination : ''}</small>
+                    {request.admin_note && <p>Owner note: {request.admin_note}</p>}
+                    {request.payment_reference && <p>Payment reference: {request.payment_reference}</p>}
+                  </article>
+                ))}
+              </section>
+            )}
+
             <section className="tm-personal-settings-group tm-member-support">
               <h2>Support Center</h2>
               <p>Send a request to the TimeMate team and track replies from the Owner.</p>
@@ -4208,7 +4300,7 @@ export default function App() {
                       <button key={id} className={ownerSection === id ? 'tm-owner-side-link active' : 'tm-owner-side-link'} onClick={() => setOwnerSection(id)}>
                         <span className="tm-owner-side-dot" />
                         <span>{label}</span>
-                        {['payouts','countries'].includes(id) && <small>Coming soon</small>}
+                        {id === 'countries' && <small>Coming soon</small>}
                       </button>
                     ))}
                     <div className="tm-owner-side-note">
@@ -4499,6 +4591,34 @@ export default function App() {
                       </article>
                     )}
 
+                    {ownerSection === 'payouts' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading"><div><h2>Companion Payouts</h2><p>Review manual requests. Verify eligibility and complete any external transfer yourself before marking a request paid.</p></div><span className="tm-owner-count">{adminPayoutRequests.filter(item => item.status === 'pending').length} pending</span></div>
+                        <div className="tm-owner-row-actions" style={{marginBottom:14}}><button type="button" onClick={loadAdminData} disabled={dataLoading}>Refresh payout requests</button></div>
+                        <p className="tm-display-settings-note">Requested amounts are entered by companions and are not verified earnings or calculated available balances. This dashboard does not send money or verify transfers automatically.</p>
+                        {adminPayoutRequests.length === 0 ? <p className="tm-owner-empty">No payout requests have been submitted.</p> : adminPayoutRequests.map(request => {
+                          const member = adminUsers.find(item => item.id === request.user_id);
+                          const draft = payoutDrafts[request.id] || {};
+                          const note = draft.note ?? request.admin_note ?? '';
+                          const reference = draft.reference ?? request.payment_reference ?? '';
+                          return (
+                            <section className="tm-support-ticket" key={request.id}>
+                              <div className="tm-owner-panel-heading"><div><h3>{formatCurrency(request.amount)}</h3><p>{member?.full_name || 'Companion'} · {request.payout_destination || 'Destination not provided'} · {formatDate(request.created_at)}</p></div><StatusBadge status={request.status}/></div>
+                              <label className="tm-support-reply-label">Owner note</label>
+                              <textarea className="tm-input tm-support-reply-input" rows="2" maxLength="2000" value={note} onChange={event => setPayoutDrafts(current => ({...current,[request.id]:{...current[request.id],note:event.target.value}}))} placeholder="Add review note…"/>
+                              <label className="tm-support-reply-label">External payment reference (required to mark paid)</label>
+                              <input className="tm-input" maxLength="180" value={reference} onChange={event => setPayoutDrafts(current => ({...current,[request.id]:{...current[request.id],reference:event.target.value}}))} placeholder="UTR / transaction reference"/>
+                              <div className="tm-owner-row-actions">
+                                <button type="button" disabled={request.status === 'paid'} onClick={() => updatePayoutRequest(request.id,{status:'approved',admin_note:note,payment_reference:reference})}>Approve</button>
+                                <button type="button" className="danger" disabled={request.status === 'paid'} onClick={() => updatePayoutRequest(request.id,{status:'rejected',admin_note:note,payment_reference:reference})}>Reject</button>
+                                <button type="button" disabled={request.status === 'paid' || !reference.trim()} onClick={() => updatePayoutRequest(request.id,{status:'paid',admin_note:note,payment_reference:reference})}>Mark Paid</button>
+                              </div>
+                            </section>
+                          );
+                        })}
+                      </article>
+                    )}
+
                     {ownerSection === 'safety' && (
                       <article className="tm-owner-panel">
                         <div className="tm-owner-panel-heading">
@@ -4548,7 +4668,7 @@ export default function App() {
                       </article>
                     )}
 
-                    {['finance','payouts','countries','safety'].includes(ownerSection) && (
+                    {['countries'].includes(ownerSection) && (
                       <article className="tm-owner-panel tm-owner-module-pending">
                         <div className="tm-owner-module-icon"><ShieldCheck size={28}/></div>
                         <span className="tm-owner-eyebrow">OWNER CONTROL MODULE</span>
