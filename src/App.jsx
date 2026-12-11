@@ -3908,7 +3908,7 @@ export default function App() {
                 </h1>
 
                 <p>
-                  Connect with approved companions and plan
+                  Discover companions and plan
                   meaningful activities together.
                 </p>
               </div>
