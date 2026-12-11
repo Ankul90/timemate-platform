@@ -2052,14 +2052,6 @@ export default function App() {
         );
       }
 
-      const { data: existing, error: findError } = await supabase
-        .from('conversations')
-        .select('*')
-        .eq('booking_id', booking.id)
-        .maybeSingle();
-
-      if (findError) throw findError;
-
       // bookings.companion_id is a companion_profiles.id.
       // conversations.companion_id and participants use auth user IDs.
       const { data: companionRow, error: companionLookupError } = await supabase
@@ -2074,6 +2066,17 @@ export default function App() {
       }
 
       const companionUserId = companionRow.user_id;
+      const [participantA, participantB] = [booking.customer_id, companionUserId].sort();
+
+      // One conversation is allowed per pair, even when they also have a booking.
+      // Reuse the existing connection conversation instead of inserting a duplicate.
+      const { data: existing, error: findError } = await supabase
+        .from('conversations')
+        .select('*')
+        .or(`and(participant_a.eq.${participantA},participant_b.eq.${participantB}),and(participant_a.eq.${participantB},participant_b.eq.${participantA})`)
+        .maybeSingle();
+
+      if (findError) throw findError;
 
       let conversation = existing;
 
@@ -2084,15 +2087,26 @@ export default function App() {
             booking_id: booking.id,
             customer_id: booking.customer_id,
             companion_id: companionUserId,
-            participant_a: booking.customer_id,
-            participant_b: companionUserId
+            participant_a: participantA,
+            participant_b: participantB
           })
           .select()
           .single();
 
-        if (createError) throw createError;
-
-        conversation = data;
+        if (createError?.code === '23505') {
+          const { data: duplicateConversation, error: reloadError } = await supabase
+            .from('conversations')
+            .select('*')
+            .or(`and(participant_a.eq.${participantA},participant_b.eq.${participantB}),and(participant_a.eq.${participantB},participant_b.eq.${participantA})`)
+            .maybeSingle();
+          if (reloadError) throw reloadError;
+          if (!duplicateConversation) throw createError;
+          conversation = duplicateConversation;
+        } else if (createError) {
+          throw createError;
+        } else {
+          conversation = data;
+        }
       }
 
       const otherBookingUserId = user.id === booking.customer_id
