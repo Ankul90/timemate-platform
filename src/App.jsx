@@ -323,6 +323,7 @@ export default function App() {
   });
 
   const profilePhotoInputRef = useRef(null);
+  const [showProfilePhotoViewer, setShowProfilePhotoViewer] = useState(false);
   const [profilePhotoDraft, setProfilePhotoDraft] = useState(null);
   const [profilePhotoFilter, setProfilePhotoFilter] = useState('none');
   const [profilePhotoZoom, setProfilePhotoZoom] = useState(1);
@@ -4758,36 +4759,51 @@ export default function App() {
               <button
                 type="button"
                 className="tm-profile-avatar-edit-trigger"
-                onClick={() => profilePhotoInputRef.current?.click()}
-                aria-label="Edit profile photo"
-                title="Tap profile photo to edit"
+                onClick={() => setShowProfilePhotoViewer(true)}
+                aria-label="View profile photo"
+                title="View profile photo"
               >
                 <Avatar
                   name={displayName}
                   image={profile?.avatar_url}
                   size="large"
                 />
-                <span className="tm-profile-avatar-edit-hint"><ImageIcon size={14} /> Edit</span>
               </button>
 
-              <div>
+              <div className="tm-profile-photo-details">
                 <h3>{displayName}</h3>
                 <p>{user.email}</p>
-
-                <label className="tm-btn tm-btn-secondary tm-upload-btn">
-                  <ImageIcon size={17} />
-                  Change Photo
-
-                  <input
-                    ref={profilePhotoInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={uploadProfilePhoto}
-                    hidden
-                  />
-                </label>
+                <span className="tm-profile-photo-tip">Tap your photo to view it. Editing is available inside.</span>
               </div>
             </div>
+
+            <input
+              ref={profilePhotoInputRef}
+              className="tm-hidden-photo-input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={uploadProfilePhoto}
+              hidden
+            />
+
+            {showProfilePhotoViewer && (
+              <div className="tm-photo-viewer-backdrop" role="dialog" aria-modal="true" aria-label="Profile photo">
+                <div className="tm-photo-viewer">
+                  <div className="tm-photo-viewer-heading">
+                    <div><h3>Profile Photo</h3><p>Your TimeMate display picture</p></div>
+                    <button type="button" className="tm-photo-viewer-close" onClick={() => setShowProfilePhotoViewer(false)} aria-label="Close photo"><X size={20} /></button>
+                  </div>
+                  <div className="tm-photo-viewer-image">
+                    {profile?.avatar_url
+                      ? <img src={profile.avatar_url} alt={displayName + ' profile photo'} />
+                      : <Avatar name={displayName} size="large" />}
+                  </div>
+                  <button type="button" className="tm-btn tm-btn-primary tm-photo-viewer-edit" onClick={() => { setShowProfilePhotoViewer(false); profilePhotoInputRef.current?.click(); }}>
+                    <ImageIcon size={17} /> Edit Profile Photo
+                  </button>
+                </div>
+              </div>
+            )}
 
             {profilePhotoDraft && (
               <div className="tm-photo-editor" role="dialog" aria-modal="true" aria-label="Edit profile photo">
