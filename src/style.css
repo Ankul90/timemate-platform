@@ -3751,3 +3751,172 @@ body,
   .tm-message { max-width:86%; }
   .tm-message-action-sheet { padding-left:16px; padding-right:16px; }
 }
+
+
+/* =========================================================
+   TIMEMATE FINAL UI QUALITY PASS
+   Consistent form contrast, native control theme, focus states
+========================================================= */
+
+/* Keep native form controls light even when the phone uses dark mode.
+   This prevents dark browser-rendered search fields on white surfaces. */
+.tm-dashboard-page,
+.tm-dashboard-page.tm-theme-system {
+  color-scheme: light;
+}
+
+.tm-page :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]),
+  textarea,
+  select
+) {
+  color-scheme: light !important;
+  background-color: #ffffff !important;
+  color: #172033 !important;
+  -webkit-text-fill-color: #172033 !important;
+  caret-color: #5141c8 !important;
+  border-color: #d5dce8;
+}
+
+.tm-page :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]),
+  textarea,
+  select
+)::placeholder {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  opacity: 1 !important;
+}
+
+.tm-page :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]):not([type="range"]),
+  textarea,
+  select
+):focus {
+  background-color: #ffffff !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  border-color: #7665e8 !important;
+  box-shadow: 0 0 0 3px rgba(109, 93, 252, .14) !important;
+  outline: none;
+}
+
+.tm-page select option {
+  color: #172033 !important;
+  background: #ffffff !important;
+}
+
+/* Explore search: explicit appearance and contrast on every device/browser. */
+.tm-dashboard-page .tm-search-bar {
+  background: #ffffff !important;
+  border: 1px solid #e1e6f0 !important;
+  box-shadow: 0 12px 30px rgba(18, 27, 48, .10) !important;
+}
+
+.tm-dashboard-page .tm-search-bar input,
+.tm-dashboard-page .tm-search-bar input[type="search"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  color-scheme: light !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  color: #172033 !important;
+  -webkit-text-fill-color: #172033 !important;
+  caret-color: #5141c8 !important;
+  opacity: 1 !important;
+  border: 0 !important;
+  border-radius: 10px;
+  box-shadow: none !important;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tm-dashboard-page .tm-search-bar input::placeholder,
+.tm-dashboard-page .tm-search-bar input[type="search"]::placeholder {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  opacity: 1 !important;
+  font-weight: 500;
+}
+
+.tm-dashboard-page .tm-search-bar input:focus,
+.tm-dashboard-page .tm-search-bar input[type="search"]:focus {
+  outline: none;
+  background: #ffffff !important;
+  color: #111827 !important;
+  -webkit-text-fill-color: #111827 !important;
+  box-shadow: none !important;
+}
+
+.tm-dashboard-page .tm-search-bar input[type="search"]::-webkit-search-cancel-button {
+  cursor: pointer;
+  -webkit-appearance: searchfield-cancel-button;
+}
+
+/* Consistent keyboard focus and touch feedback across the app. */
+.tm-page button:focus-visible,
+.tm-page a:focus-visible,
+.tm-page input:focus-visible,
+.tm-page textarea:focus-visible,
+.tm-page select:focus-visible {
+  outline: 3px solid rgba(109, 93, 252, .30);
+  outline-offset: 2px;
+}
+
+.tm-dashboard-page .tm-content-card,
+.tm-dashboard-page .tm-list-card,
+.tm-dashboard-page .tm-owner-panel,
+.tm-dashboard-page .tm-social-post,
+.tm-dashboard-page .tm-social-compose,
+.tm-dashboard-page .tm-companion-card,
+.tm-dashboard-page .tm-chat-window {
+  border-color: #e3e8f1;
+  box-shadow: 0 12px 32px rgba(13, 24, 45, .10);
+}
+
+.tm-dashboard-page .tm-companion-card,
+.tm-dashboard-page .tm-content-card,
+.tm-dashboard-page .tm-list-card,
+.tm-dashboard-page .tm-owner-panel,
+.tm-dashboard-page .tm-social-post,
+.tm-dashboard-page .tm-social-compose {
+  border-radius: 20px;
+}
+
+.tm-dashboard-page .tm-btn,
+.tm-dashboard-page .tm-search-bar button {
+  min-height: 46px;
+  border-radius: 13px;
+  font-weight: 800;
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+
+.tm-dashboard-page .tm-btn:active,
+.tm-dashboard-page .tm-search-bar button:active {
+  transform: translateY(1px) scale(.99);
+}
+
+@media (max-width: 520px) {
+  .tm-dashboard-page .tm-search-bar {
+    gap: 8px;
+    padding: 7px 8px 7px 12px;
+  }
+  .tm-dashboard-page .tm-search-bar input,
+  .tm-dashboard-page .tm-search-bar input[type="search"] {
+    min-height: 44px;
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+  .tm-dashboard-page .tm-search-bar button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding-inline: 14px;
+    font-size: 13px;
+  }
+}
