@@ -2960,8 +2960,8 @@ body,
 /* TimeMate AI Assistant */
 .tm-ai-launcher{position:fixed;right:20px;bottom:92px;z-index:1200;display:flex;align-items:center;gap:9px;padding:13px 17px;border:0;border-radius:999px;background:linear-gradient(135deg,#6557df,#8b5cf6);color:#fff;font-weight:800;box-shadow:0 12px 32px rgba(77,62,180,.32)}
 .tm-ai-launcher.is-open{width:48px;height:48px;justify-content:center;padding:0}
-.tm-ai-panel{position:fixed;right:20px;bottom:154px;z-index:1201;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100dvh - 190px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #dce1f0;border-radius:20px;background:#fff;box-shadow:0 22px 70px rgba(20,28,55,.24);color:#20283a}
-.tm-ai-header{display:flex;align-items:center;gap:10px;padding:14px 15px;background:#171b32;color:#fff}
+.tm-ai-panel{resize:both;min-width:290px;min-height:360px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 90px);box-sizing:border-box;position:fixed;right:20px;bottom:154px;z-index:1201;width:min(390px,calc(100vw - 28px));height:min(590px,calc(100dvh - 190px));display:flex;flex-direction:column;overflow:hidden;border:1px solid #dce1f0;border-radius:20px;background:#fff;box-shadow:0 22px 70px rgba(20,28,55,.24);color:#20283a}
+.tm-ai-header{display:flex;user-select:none;-webkit-user-select:none;align-items:center;gap:10px;padding:14px 15px;background:#171b32;color:#fff}
 .tm-ai-avatar{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#6759e8,#a56be9)}
 .tm-ai-heading{display:flex;flex:1;flex-direction:column;gap:3px}
 .tm-ai-heading strong{font-size:14px;color:#fff!important}
