@@ -82,20 +82,30 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    try {
-      // Always check the network first so deployed HTML, JS and CSS updates
-      // are not hidden behind an old cache entry on returning devices.
-      const response = await fetch(request);
-      if (response && response.ok) {
-        cache.put(request, response.clone()).catch(() => {});
+    const mustBeFresh = request.mode === 'navigate' ||
+      ['script', 'style', 'worker', 'manifest'].includes(request.destination) ||
+      url.pathname.startsWith('/assets/');
+
+    if (mustBeFresh) {
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
+        return response;
+      } catch (error) {
+        return (await cache.match(request)) ||
+          (request.mode === 'navigate' ? (await cache.match('/index.html')) : null) ||
+          Response.error();
       }
+    }
+
+    // Reuse already cached images and other static media for a faster feed.
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    try {
+      const response = await fetch(request);
+      if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
       return response;
     } catch (error) {
-      const cached = await cache.match(request);
-      if (cached) return cached;
-      if (request.mode === 'navigate') {
-        return (await cache.match('/index.html')) || Response.error();
-      }
       return Response.error();
     }
   })());
