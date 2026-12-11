@@ -1764,8 +1764,7 @@ export default function App() {
     const allowedStatuses = [
       'confirmed',
       'rejected',
-      'cancelled',
-      'completed'
+      'cancelled'
     ];
 
     if (!allowedStatuses.includes(newStatus)) {
@@ -1785,7 +1784,6 @@ export default function App() {
       && ['pending', 'confirmed'].includes(booking.status);
     const validForCompanion = isAssignedCompanion && (
       (booking.status === 'pending' && ['confirmed', 'rejected'].includes(newStatus))
-      || (booking.status === 'confirmed' && newStatus === 'completed')
     );
     if (!validForCustomer && !validForCompanion) {
       setError('You cannot perform this action for this booking or its current status.');
@@ -1828,6 +1826,63 @@ export default function App() {
 
       await loadBookings();
       setSuccess('Booking status updated.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  async function requestBookingCompletion(bookingId) {
+    if (!user?.id || !companionProfile?.id) return;
+    const booking = bookings.find((item) => item.id === bookingId);
+    if (!booking || booking.companion_id !== companionProfile.id || booking.status !== 'confirmed' || booking.companion_completed_at) {
+      setError('This booking is not ready for completion confirmation.');
+      return;
+    }
+    if (!window.confirm('Mark this booking as completed? The customer must confirm it before it is finally completed.')) return;
+    setError('');
+    setSuccess('');
+    try {
+      const { data, error: updateError } = await supabase
+        .from('bookings')
+        .update({ companion_completed_at: new Date().toISOString() })
+        .eq('id', bookingId)
+        .eq('status', 'confirmed')
+        .is('companion_completed_at', null)
+        .select('id,companion_completed_at')
+        .maybeSingle();
+      if (updateError) throw updateError;
+      if (!data?.id) throw new Error('Completion request was not saved. Refresh and check the latest booking status.');
+      await loadBookings();
+      setSuccess('Completion submitted. Waiting for customer confirmation.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  async function confirmBookingCompletion(bookingId) {
+    if (!user?.id) return;
+    const booking = bookings.find((item) => item.id === bookingId);
+    if (!booking || booking.customer_id !== user.id || booking.status !== 'confirmed' || !booking.companion_completed_at || booking.customer_completed_at) {
+      setError('This booking is not waiting for your completion confirmation.');
+      return;
+    }
+    if (!window.confirm('Confirm that this booking/service has been completed?')) return;
+    setError('');
+    setSuccess('');
+    try {
+      const { data, error: updateError } = await supabase
+        .from('bookings')
+        .update({ status: 'completed', customer_completed_at: new Date().toISOString() })
+        .eq('id', bookingId)
+        .eq('status', 'confirmed')
+        .not('companion_completed_at', 'is', null)
+        .is('customer_completed_at', null)
+        .select('id,status,customer_completed_at')
+        .maybeSingle();
+      if (updateError) throw updateError;
+      if (!data?.id) throw new Error('Booking was not confirmed as completed. Refresh and check its latest status.');
+      await loadBookings();
+      setSuccess('Booking completed successfully. Thank you for confirming.');
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -4289,6 +4344,12 @@ export default function App() {
 
                       <div className="tm-list-actions">
                         <StatusBadge status={booking.status} />
+                        {booking.status === 'confirmed' && booking.companion_completed_at && !booking.customer_completed_at && (
+                          <p className="tm-booking-detail"><strong>Awaiting your completion confirmation</strong></p>
+                        )}
+                        {booking.status === 'confirmed' && !booking.companion_completed_at && isCustomer && (
+                          <p className="tm-booking-detail">Waiting for the companion to mark this service complete.</p>
+                        )}
 
                         {booking.status === 'pending' &&
                           isCompanion && (
@@ -4341,17 +4402,22 @@ export default function App() {
                         )}
 
                         {booking.status === 'confirmed' &&
-                          isCompanion && (
+                          isCompanion && !booking.companion_completed_at && (
                             <button
-                              className="tm-btn tm-btn-secondary tm-btn-small"
-                              onClick={() =>
-                                updateBookingStatus(
-                                  booking.id,
-                                  'completed'
-                                )
-                              }
+                              className="tm-btn tm-btn-primary tm-btn-small"
+                              onClick={() => requestBookingCompletion(booking.id)}
                             >
-                              Complete
+                              Mark as Completed
+                            </button>
+                          )}
+
+                        {booking.status === 'confirmed' &&
+                          isCustomer && booking.companion_completed_at && !booking.customer_completed_at && (
+                            <button
+                              className="tm-btn tm-btn-primary tm-btn-small"
+                              onClick={() => confirmBookingCompletion(booking.id)}
+                            >
+                              Confirm Completion
                             </button>
                           )}
                       </div>
