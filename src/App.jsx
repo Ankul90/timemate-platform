@@ -2033,7 +2033,14 @@ export default function App() {
           if (createConnectionChatError) throw createConnectionChatError;
           conversation = data;
         }
-        setSelectedConversation(conversation);
+        const { data: partnerProfile, error: partnerProfileError } = await supabase
+          .from('profiles')
+          .select('id, full_name, city, avatar_url')
+          .eq('id', otherUserId)
+          .maybeSingle();
+        if (partnerProfileError) throw partnerProfileError;
+
+        setSelectedConversation({ ...conversation, other_profile: partnerProfile || null });
         setActiveTab('chat');
         await loadMessages(conversation.id);
         return;
@@ -2088,7 +2095,17 @@ export default function App() {
         conversation = data;
       }
 
-      setSelectedConversation(conversation);
+      const otherBookingUserId = user.id === booking.customer_id
+        ? companionUserId
+        : booking.customer_id;
+      const { data: bookingPartnerProfile, error: bookingPartnerProfileError } = await supabase
+        .from('profiles')
+        .select('id, full_name, city, avatar_url')
+        .eq('id', otherBookingUserId)
+        .maybeSingle();
+      if (bookingPartnerProfileError) throw bookingPartnerProfileError;
+
+      setSelectedConversation({ ...conversation, other_profile: bookingPartnerProfile || null });
       setActiveTab('chat');
 
       await loadMessages(conversation.id);
@@ -4392,8 +4409,8 @@ export default function App() {
                   </button>
 
                   <div>
-                    <h3>TimeMate Conversation</h3>
-                    <p>Private booking conversation</p>
+                    <h3>{selectedConversation.other_profile?.full_name || 'TimeMate member'}</h3>
+                    <p>{selectedConversation.other_profile?.city || 'Private TimeMate chat'}</p>
                   </div>
                 </div>
 
