@@ -2439,7 +2439,11 @@ export default function App() {
       event.target.value = '';
       return;
     }
-    setProfilePhotoDraft({ file, previewUrl: URL.createObjectURL(file) });
+    const previewUrl = URL.createObjectURL(file);
+    setProfilePhotoDraft({ file, previewUrl, width: 0, height: 0 });
+    const probe = new Image();
+    probe.onload = () => setProfilePhotoDraft((current) => current?.previewUrl === previewUrl ? { ...current, width: probe.naturalWidth, height: probe.naturalHeight } : current);
+    probe.src = previewUrl;
     setProfilePhotoFilter('none');
     setProfilePhotoZoom(1);
     setProfilePhotoOffset({ x: 0, y: 0 });
@@ -2459,9 +2463,11 @@ export default function App() {
     const drag = photoDragRef.current;
     if (!drag) return;
     const scale = 320 / (drag.width || 320);
-    const maxOffset = Math.max(0, 160 * (profilePhotoZoom - 1) + 110);
-    const x = Math.max(-maxOffset, Math.min(maxOffset, drag.offsetX + (event.clientX - drag.startX) * scale));
-    const y = Math.max(-maxOffset, Math.min(maxOffset, drag.offsetY + (event.clientY - drag.startY) * scale));
+    const baseScale = Math.max(320 / (profilePhotoDraft?.width || 320), 320 / (profilePhotoDraft?.height || 320));
+    const maxX = Math.max(0, ((profilePhotoDraft?.width || 320) * baseScale * profilePhotoZoom - 320) / 2);
+    const maxY = Math.max(0, ((profilePhotoDraft?.height || 320) * baseScale * profilePhotoZoom - 320) / 2);
+    const x = Math.max(-maxX, Math.min(maxX, drag.offsetX + (event.clientX - drag.startX) * scale));
+    const y = Math.max(-maxY, Math.min(maxY, drag.offsetY + (event.clientY - drag.startY) * scale));
     setProfilePhotoOffset({ x, y });
   }
 
@@ -2477,10 +2483,12 @@ export default function App() {
   }
 
   function nudgeProfilePhoto(dx, dy) {
-    const maxOffset = Math.max(0, 160 * (profilePhotoZoom - 1) + 110);
+    const baseScale = Math.max(320 / (profilePhotoDraft?.width || 320), 320 / (profilePhotoDraft?.height || 320));
+    const maxX = Math.max(0, ((profilePhotoDraft?.width || 320) * baseScale * profilePhotoZoom - 320) / 2);
+    const maxY = Math.max(0, ((profilePhotoDraft?.height || 320) * baseScale * profilePhotoZoom - 320) / 2);
     setProfilePhotoOffset((current) => ({
-      x: Math.max(-maxOffset, Math.min(maxOffset, current.x + dx)),
-      y: Math.max(-maxOffset, Math.min(maxOffset, current.y + dy))
+      x: Math.max(-maxX, Math.min(maxX, current.x + dx)),
+      y: Math.max(-maxY, Math.min(maxY, current.y + dy))
     }));
   }
 
