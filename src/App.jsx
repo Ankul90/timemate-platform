@@ -1052,6 +1052,42 @@ export default function App() {
   }
 
   /* ==========================================
+     ADD OR VERIFY OPTIONAL EMAIL
+  ========================================== */
+
+  async function saveAccountEmail(event) {
+    event.preventDefault();
+    if (!user?.id) return;
+
+    setError('');
+    setSuccess('');
+
+    const formData = new FormData(event.currentTarget);
+    const email = String(formData.get('optionalEmail') || '').trim().toLowerCase();
+
+    if (!isValidEmail(email)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+
+    if (email === String(user.email || '').toLowerCase() && user.email_confirmed_at) {
+      setSuccess('This email address is already verified.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { error: emailError } = await supabase.auth.updateUser({ email });
+      if (emailError) throw emailError;
+      setSuccess('A verification link has been sent to your email. Open that email and confirm the link. You can continue using mobile OTP meanwhile.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  /* ==========================================
      SAVE USER PROFILE
   ========================================== */
 
@@ -4460,6 +4496,28 @@ export default function App() {
               </div>
             </div>
 
+            <form className="tm-form" onSubmit={saveAccountEmail}>
+              <label>Email Address (Optional)</label>
+              <input
+                className="tm-input"
+                type="email"
+                name="optionalEmail"
+                defaultValue={user.email || ''}
+                placeholder="you@example.com"
+                autoComplete="email"
+              />
+              <small className="tm-form-hint">
+                {user.email_confirmed_at
+                  ? 'Your email address is verified.'
+                  : user.email
+                    ? 'Your email is not verified yet. You can resend verification by submitting it again.'
+                    : 'Email is optional. Add it now or later and verify it from your inbox.'}
+              </small>
+              <button className="tm-btn tm-btn-secondary" type="submit" disabled={loading}>
+                {loading ? 'Please wait...' : user.email_confirmed_at ? 'Update Email' : 'Add / Verify Email'}
+              </button>
+            </form>
+
             <form className="tm-form" onSubmit={saveProfile}>
               <label>Full Name</label>
 
@@ -4474,15 +4532,6 @@ export default function App() {
                   })
                 }
                 required
-              />
-
-              <label>Email</label>
-
-              <input
-                className="tm-input"
-                type="email"
-                value={user.email || ''}
-                disabled
               />
 
               <label>Date of Birth</label>
