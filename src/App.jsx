@@ -1492,8 +1492,26 @@ export default function App() {
         });
       if (insertError) throw insertError;
 
+      const { data: resetProfile, error: resetError } = await supabase
+        .from('companion_profiles')
+        .update({
+          verification_status: 'pending',
+          verification_submitted_at: new Date().toISOString(),
+          verified_at: null,
+          verified_by: null,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', companionProfile.id)
+        .select('id')
+        .maybeSingle();
+      if (resetError) throw resetError;
+      if (!resetProfile?.id) {
+        throw new Error('Your document was submitted, but the verification status could not be refreshed. Please contact support.');
+      }
+
       setVerificationFile(null);
       await loadMyVerification();
+      await loadMyApplication();
       setSuccess('Verification document submitted securely. The Owner will review it.');
     } catch (err) {
       setError(getErrorMessage(err));
@@ -2433,13 +2451,20 @@ export default function App() {
     }
 
     if (status === 'approved' && platformSettings.require_companion_verification) {
-      const verified = adminVerifications.some(
-        (item) => item.companion_id === applicationId && item.status === 'approved'
-      );
-      if (!verified) {
-        setError('Approve the companion identity verification before approving this application. You can change this rule in Platform Settings.');
+      const application = adminApplications.find((item) => item.id === applicationId);
+      if (application?.verification_status !== 'verified') {
+        setError('Approve the latest identity verification before approving this companion. You can change this rule in Platform Settings.');
         return;
       }
+    }
+
+    if (status === 'rejected' || status === 'suspended') {
+      const confirmed = window.confirm(
+        status === 'suspended'
+          ? 'Suspend this companion? Their profile will be removed from public discovery.'
+          : 'Reject this companion application?'
+      );
+      if (!confirmed) return;
     }
 
     try {
@@ -2473,26 +2498,43 @@ export default function App() {
     setSuccess('');
     try {
       const reviewedAt = new Date().toISOString();
-      const { error: submissionError } = await supabase
+      const confirmed = status === 'rejected'
+        ? window.confirm('Reject this identity verification submission? The companion will need to submit a new document.')
+        : true;
+      if (!confirmed) return;
+
+      const { data: reviewedSubmission, error: submissionError } = await supabase
         .from('companion_verification_submissions')
         .update({
           status,
           reviewed_at: reviewedAt,
           reviewed_by: user.id
         })
-        .eq('id', submission.id);
+        .eq('id', submission.id)
+        .eq('status', 'pending')
+        .select('id')
+        .maybeSingle();
       if (submissionError) throw submissionError;
+      if (!reviewedSubmission?.id) {
+        throw new Error('This verification was already reviewed or is no longer available. Refresh the Owner dashboard.');
+      }
 
-      const { error: profileError } = await supabase
+      const { data: updatedProfile, error: profileError } = await supabase
         .from('companion_profiles')
         .update({
           verification_status: status === 'approved' ? 'verified' : 'rejected',
           verification_submitted_at: submission.submitted_at,
           verified_at: status === 'approved' ? reviewedAt : null,
-          verified_by: status === 'approved' ? user.id : null
+          verified_by: status === 'approved' ? user.id : null,
+          updated_at: reviewedAt
         })
-        .eq('id', submission.companion_id);
+        .eq('id', submission.companion_id)
+        .select('id')
+        .maybeSingle();
       if (profileError) throw profileError;
+      if (!updatedProfile?.id) {
+        throw new Error('Verification was reviewed, but the companion profile could not be updated. Please contact support before approving the application.');
+      }
 
       await loadAdminData();
       await loadMyApplication();
