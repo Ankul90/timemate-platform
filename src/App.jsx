@@ -2712,6 +2712,29 @@ export default function App() {
     }
   }
 
+  async function setAdminUserStatus(targetUser, enabled) {
+    if (!isAdmin) { setError('Only an authorized Owner can change account status.'); return; }
+    if (!targetUser?.id || targetUser.id === user?.id) {
+      setError('You cannot change the status of the Owner account currently in use.');
+      return;
+    }
+    const actionLabel = enabled ? 're-enable' : 'disable';
+    if (!window.confirm('Are you sure you want to ' + actionLabel + ' this user account?')) return;
+    setError(''); setSuccess('');
+    try {
+      const { data, error: invokeError } = await supabase.functions.invoke('timemate-owner-delete', {
+        body: { action: 'set_user_status', recordId: targetUser.id, enabled }
+      });
+      if (invokeError) throw invokeError;
+      if (data?.error) throw new Error(data.error);
+      await loadAdminData();
+      setSelectedAdminUser(null);
+      setSuccess(data?.message || 'User account status updated.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
   async function deleteAdminRecord(action, recordId, displayLabel) {
     if (!isAdmin) { setError('Only an authorized Owner can delete records.'); return; }
     if (action === 'delete_user' && recordId === user?.id) { setError('You cannot delete the account you are currently using as Owner.'); return; }
@@ -4896,7 +4919,7 @@ export default function App() {
 
                     {ownerSection === 'users' && (
                       <article className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Registered users</h2><p>Profiles currently available in TimeMate.</p></div><span className="tm-owner-count">{adminUsers.length} users</span></div>
-                        <div className="tm-owner-table-wrap"><table><thead><tr><th>Name</th><th>Account type</th><th>City</th><th>Joined</th><th>Account ID</th><th>Owner actions</th></tr></thead><tbody>{adminUsers.map(item => { const companion = adminApplications.find(application => application.user_id === item.id); return <tr key={item.id}><td>{item.full_name || 'Member'}</td><td>{companion ? 'Companion' : 'Customer / Member'}</td><td>{item.city || companion?.city || '—'}</td><td>{formatDate(item.created_at)}</td><td>{String(item.id).slice(0,12)}…</td><td><div className="tm-owner-row-actions"><button type="button" onClick={() => setSelectedAdminUser(item)}>View profile</button><button className="danger" disabled={item.id === user?.id} onClick={() => deleteAdminRecord('delete_user', item.id, 'user account')}>Delete account</button></div></td></tr>; })}</tbody></table></div>
+                        <div className="tm-owner-table-wrap"><table><thead><tr><th>Name</th><th>Account type</th><th>City</th><th>Joined</th><th>Account ID</th><th>Owner actions</th></tr></thead><tbody>{adminUsers.map(item => { const companion = adminApplications.find(application => application.user_id === item.id); return <tr key={item.id}><td>{item.full_name || 'Member'}</td><td>{companion ? 'Companion' : 'Customer / Member'}</td><td>{item.city || companion?.city || '—'}</td><td>{formatDate(item.created_at)}</td><td>{String(item.id).slice(0,12)}…</td><td><div className="tm-owner-row-actions"><button type="button" onClick={() => setSelectedAdminUser(item)}>View profile</button><button type="button" disabled={item.id === user?.id} onClick={() => setAdminUserStatus(item, item.is_active === false)}>{item.is_active === false ? 'Enable account' : 'Disable account'}</button><button className="danger" disabled={item.id === user?.id} onClick={() => deleteAdminRecord('delete_user', item.id, 'user account')}>Delete account</button></div></td></tr>; })}</tbody></table></div>
                       </article>
                     )}
 
