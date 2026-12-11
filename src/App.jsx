@@ -222,6 +222,8 @@ export default function App() {
   const [notifications, setNotifications] = useState([]);
   const [conversations, setConversations] = useState([]);
   const [messages, setMessages] = useState([]);
+  const [messageActionTarget, setMessageActionTarget] = useState(null);
+  const messageLongPressTimer = useRef(null);
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [platformSettings, setPlatformSettings] = useState({
@@ -2221,6 +2223,62 @@ export default function App() {
     } catch (err) {
       setError(getErrorMessage(err));
     }
+  }
+
+  async function handleMessageAction(action, message) {
+    if (!message || !user?.id) return;
+    setMessageActionTarget(null);
+    setError('');
+
+    try {
+      if (action === 'edit') {
+        if (message.sender_id !== user.id) return;
+        const revisedText = window.prompt('Edit your message:', message.message_text || '');
+        if (revisedText === null) return;
+        const content = revisedText.trim();
+        if (!content) {
+          setError('Message cannot be empty.');
+          return;
+        }
+        if (content.length > 3000) {
+          setError('Message is too long. Maximum 3000 characters.');
+          return;
+        }
+        const { error: editError } = await supabase
+          .from('messages')
+          .update({ message_text: content, edited_at: new Date().toISOString() })
+          .eq('id', message.id)
+          .eq('sender_id', user.id);
+        if (editError) throw editError;
+      } else if (action === 'delete_everyone') {
+        if (message.sender_id !== user.id) return;
+        if (!window.confirm('Delete this message for everyone?')) return;
+        const { error: deleteError } = await supabase
+          .from('messages')
+          .update({ deleted_for_everyone: true, message_text: 'This message was deleted.' })
+          .eq('id', message.id)
+          .eq('sender_id', user.id);
+        if (deleteError) throw deleteError;
+      } else if (action === 'delete_me') {
+        const { error: hideError } = await supabase
+          .from('message_hidden_for_me')
+          .upsert({ message_id: message.id, user_id: user.id }, { onConflict: 'message_id,user_id', ignoreDuplicates: true });
+        if (hideError) throw hideError;
+      }
+      if (selectedConversation?.id) await loadMessages(selectedConversation.id);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  function startMessageLongPress(message) {
+    if (messageLongPressTimer.current) clearTimeout(messageLongPressTimer.current);
+    messageLongPressTimer.current = setTimeout(() => setMessageActionTarget(message), 550);
+  }
+
+  function cancelMessageLongPress() {
+    if (messageLongPressTimer.current) clearTimeout(messageLongPressTimer.current);
+    messageLongPressTimer.current = null;
   }
 
   /* ==========================================
@@ -4471,14 +4529,42 @@ export default function App() {
                           ? 'tm-message tm-message-own'
                           : 'tm-message tm-message-other'
                       }
+                      onContextMenu={(event) => {
+                        event.preventDefault();
+                        setMessageActionTarget(message);
+                      }}
+                      onTouchStart={() => startMessageLongPress(message)}
+                      onTouchEnd={cancelMessageLongPress}
+                      onTouchMove={cancelMessageLongPress}
+                      onTouchCancel={cancelMessageLongPress}
+                      onMouseDown={() => startMessageLongPress(message)}
+                      onMouseUp={cancelMessageLongPress}
+                      onMouseLeave={cancelMessageLongPress}
                     >
-                      <p>{message.message_text}</p>
-
+                      <p>{message.deleted_for_everyone ? 'This message was deleted.' : message.message_text}</p>
                       <small>
                         {formatDateTime(message.created_at)}
+                        {message.edited_at && !message.deleted_for_everyone ? ' · Edited' : ''}
+                        {!message.deleted_for_everyone && ' · Hold for options'}
                       </small>
                     </div>
                   ))}
+
+                  {messageActionTarget && (
+                    <div className="tm-message-action-backdrop" onClick={() => setMessageActionTarget(null)}>
+                      <div className="tm-message-action-sheet" onClick={(event) => event.stopPropagation()}>
+                        <strong>Message options</strong>
+                        {messageActionTarget.sender_id === user.id && !messageActionTarget.deleted_for_everyone && (
+                          <button type="button" onClick={() => handleMessageAction('edit', messageActionTarget)}>Edit message</button>
+                        )}
+                        <button type="button" onClick={() => handleMessageAction('delete_me', messageActionTarget)}>Delete for me</button>
+                        {messageActionTarget.sender_id === user.id && !messageActionTarget.deleted_for_everyone && (
+                          <button type="button" className="tm-danger-action" onClick={() => handleMessageAction('delete_everyone', messageActionTarget)}>Delete for everyone</button>
+                        )}
+                        <button type="button" onClick={() => setMessageActionTarget(null)}>Cancel</button>
+                      </div>
+                    </div>
+                  )}
 
                   {messages.length === 0 && (
                     <EmptyState
