@@ -48,3 +48,123 @@
 .tm-member-ticket>div:first-child strong{font-size:13px;color:#44516a}
 .tm-member-ticket>small{display:block;color:#929bad;font-size:10px;margin-top:7px}
 .tm-member-ticket>p{white-space:pre-wrap;color:#65728a;font-size:12px;line-height:1.6}
+
+
+/* =========================================================
+   FOUNDER DASHBOARD — ACCESSIBLE LIGHT/DARK SURFACES
+========================================================= */
+.tm-dashboard-page.tm-theme-system .tm-owner-dashboard,
+.tm-dashboard-page.tm-theme-light .tm-owner-dashboard {
+  background: #f4f6fb;
+  color: #25334a;
+  border: 1px solid #e5e9f2;
+  border-radius: 24px;
+  padding: 20px;
+}
+.tm-dashboard-page.tm-theme-system .tm-owner-topbar h1,
+.tm-dashboard-page.tm-theme-light .tm-owner-topbar h1,
+.tm-dashboard-page.tm-theme-system .tm-owner-welcome h2,
+.tm-dashboard-page.tm-theme-light .tm-owner-welcome h2,
+.tm-dashboard-page.tm-theme-system .tm-owner-panel-heading h2,
+.tm-dashboard-page.tm-theme-light .tm-owner-panel-heading h2,
+.tm-dashboard-page.tm-theme-system .tm-owner-panel-heading h3,
+.tm-dashboard-page.tm-theme-light .tm-owner-panel-heading h3 {
+  color: #202945 !important;
+}
+.tm-dashboard-page.tm-theme-system .tm-owner-topbar p,
+.tm-dashboard-page.tm-theme-light .tm-owner-topbar p,
+.tm-dashboard-page.tm-theme-system .tm-owner-welcome p,
+.tm-dashboard-page.tm-theme-light .tm-owner-welcome p,
+.tm-dashboard-page.tm-theme-system .tm-owner-metric span,
+.tm-dashboard-page.tm-theme-light .tm-owner-metric span,
+.tm-dashboard-page.tm-theme-system .tm-owner-metric small,
+.tm-dashboard-page.tm-theme-light .tm-owner-metric small,
+.tm-dashboard-page.tm-theme-system .tm-owner-empty,
+.tm-dashboard-page.tm-theme-light .tm-owner-empty {
+  color: #59677e !important;
+}
+.tm-dashboard-page.tm-theme-system .tm-owner-metric strong,
+.tm-dashboard-page.tm-theme-light .tm-owner-metric strong,
+.tm-dashboard-page.tm-theme-system .tm-owner-list-row strong,
+.tm-dashboard-page.tm-theme-light .tm-owner-list-row strong {
+  color: #202945 !important;
+}
+.tm-dashboard-page.tm-theme-system .tm-owner-sidebar,
+.tm-dashboard-page.tm-theme-light .tm-owner-sidebar,
+.tm-dashboard-page.tm-theme-system .tm-owner-metric,
+.tm-dashboard-page.tm-theme-light .tm-owner-metric,
+.tm-dashboard-page.tm-theme-system .tm-owner-panel,
+.tm-dashboard-page.tm-theme-light .tm-owner-panel {
+  background: #fff !important;
+  color: #25334a !important;
+  border-color: #e1e6f0 !important;
+}
+.tm-dashboard-page.tm-theme-system .tm-owner-side-link,
+.tm-dashboard-page.tm-theme-light .tm-owner-side-link {
+  color: #46536a;
+}
+.tm-dashboard-page.tm-theme-system .tm-owner-side-link.active,
+.tm-dashboard-page.tm-theme-light .tm-owner-side-link.active {
+  color: #5b43c5;
+  background: #f0edff;
+}
+.tm-dashboard-page.tm-theme-system .tm-owner-table-wrap th,
+.tm-dashboard-page.tm-theme-light .tm-owner-table-wrap th {
+  color: #475569;
+  background: #f5f6fa;
+}
+.tm-dashboard-page.tm-theme-system .tm-owner-table-wrap td,
+.tm-dashboard-page.tm-theme-light .tm-owner-table-wrap td {
+  color: #334155;
+}
+.tm-dashboard-page.tm-theme-dark .tm-owner-dashboard {
+  background: #101827;
+  color: #edf2ff;
+  border: 1px solid #273449;
+  border-radius: 24px;
+  padding: 20px;
+}
+.tm-dashboard-page.tm-theme-dark .tm-owner-sidebar,
+.tm-dashboard-page.tm-theme-dark .tm-owner-metric,
+.tm-dashboard-page.tm-theme-dark .tm-owner-panel {
+  background: #182438 !important;
+  color: #edf2ff !important;
+  border-color: #30415a !important;
+}
+.tm-dashboard-page.tm-theme-dark .tm-owner-topbar h1,
+.tm-dashboard-page.tm-theme-dark .tm-owner-welcome h2,
+.tm-dashboard-page.tm-theme-dark .tm-owner-panel-heading h2,
+.tm-dashboard-page.tm-theme-dark .tm-owner-panel-heading h3,
+.tm-dashboard-page.tm-theme-dark .tm-owner-metric strong,
+.tm-dashboard-page.tm-theme-dark .tm-owner-list-row strong {
+  color: #f5f7ff !important;
+}
+.tm-dashboard-page.tm-theme-dark .tm-owner-topbar p,
+.tm-dashboard-page.tm-theme-dark .tm-owner-welcome p,
+.tm-dashboard-page.tm-theme-dark .tm-owner-metric span,
+.tm-dashboard-page.tm-theme-dark .tm-owner-metric small,
+.tm-dashboard-page.tm-theme-dark .tm-owner-empty,
+.tm-dashboard-page.tm-theme-dark .tm-owner-list-row small {
+  color: #b7c4d8 !important;
+}
+.tm-dashboard-page.tm-theme-dark .tm-owner-side-link {
+  color: #c5d0e2;
+}
+.tm-dashboard-page.tm-theme-dark .tm-owner-side-link.active {
+  color: #e2d9ff;
+  background: #302a50;
+}
+.tm-dashboard-page.tm-theme-dark .tm-owner-table-wrap th {
+  color: #c5d0e2;
+  background: #202e43;
+}
+.tm-dashboard-page.tm-theme-dark .tm-owner-table-wrap td {
+  color: #d6deeb;
+  border-color: #30415a;
+}
+@media (max-width: 760px) {
+  .tm-dashboard-page .tm-owner-dashboard {
+    padding: 12px 10px 24px;
+    border-radius: 18px;
+  }
+}
