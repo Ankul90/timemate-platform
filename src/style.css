@@ -3920,3 +3920,43 @@ body,
     font-size: 13px;
   }
 }
+
+
+/* =========================================================
+   TIMEMATE DESIGN SYSTEM — SYSTEM THEME CONTRAST FIX
+   System follows the app's clean light interface regardless
+   of the phone's OS dark-mode setting. Explicit Dark remains
+   available from Display Settings.
+========================================================= */
+.tm-dashboard-page.tm-theme-system {
+  color-scheme: light !important;
+  color: #202945 !important;
+  background: #f4f6fb !important;
+}
+.tm-dashboard-page.tm-theme-system .tm-header,
+.tm-dashboard-page.tm-theme-system .tm-mobile-dock {
+  color-scheme: light !important;
+  background: rgba(255,255,255,.97) !important;
+  color: #202945 !important;
+  border-color: #e4e8f1 !important;
+}
+.tm-dashboard-page.tm-theme-system .tm-content-card,
+.tm-dashboard-page.tm-theme-system .tm-list-card,
+.tm-dashboard-page.tm-theme-system .tm-social-post,
+.tm-dashboard-page.tm-theme-system .tm-social-compose,
+.tm-dashboard-page.tm-theme-system .tm-companion-card,
+.tm-dashboard-page.tm-theme-system .tm-owner-panel,
+.tm-dashboard-page.tm-theme-system .tm-chat-window {
+  background: #fff !important;
+  color: #26324b !important;
+  border-color: #e3e8f1 !important;
+}
+.tm-dashboard-page.tm-theme-system :is(h1,h2,h3,h4,strong,label,.tm-section-heading,.tm-brand,.tm-nav-link) {
+  color: #202945;
+}
+.tm-dashboard-page.tm-theme-system :is(p,small,.tm-muted,.tm-header-tag) {
+  color: #59677e;
+}
+.tm-dashboard-page.tm-theme-system .tm-footer {
+  color: #64748b;
+}
