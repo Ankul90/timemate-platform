@@ -3960,3 +3960,29 @@ body,
 .tm-dashboard-page.tm-theme-system .tm-footer {
   color: #64748b;
 }
+
+
+/* Mobile navigation: keep all six destinations on one clear row. */
+@media (max-width: 760px) {
+  .tm-dashboard-page .tm-mobile-dock {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    align-items: center;
+    min-height: 66px;
+    padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+    gap: 0;
+  }
+  .tm-dashboard-page .tm-mobile-dock button {
+    min-width: 0;
+    min-height: 48px;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 1px;
+    font-size: clamp(8px, 2.25vw, 10px);
+    white-space: nowrap;
+  }
+  .tm-dashboard-page .tm-mobile-dock button svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+  }
+}
