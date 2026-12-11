@@ -36,7 +36,7 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 
-const CACHE_NAME = 'timemate-cache-v3';
+const CACHE_NAME = 'timemate-cache-v4';
 
 const APP_SHELL = [
   '/',
@@ -75,40 +75,38 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-
   if (url.origin !== self.location.origin) return;
 
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(async () => {
-        return (
-          await caches.match('/index.html')
-        ) || Response.error();
-      })
-    );
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const mustBeFresh = request.mode === 'navigate' ||
+      ['script', 'style', 'worker', 'manifest'].includes(request.destination) ||
+      url.pathname.startsWith('/assets/');
 
-    return;
-  }
-
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-
-      return fetch(request).then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(request, copy);
-          });
-        }
-
+    if (mustBeFresh) {
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
         return response;
-      });
-    })
-  );
+      } catch (error) {
+        return (await cache.match(request)) ||
+          (request.mode === 'navigate' ? (await cache.match('/index.html')) : null) ||
+          Response.error();
+      }
+    }
+
+    // Reuse already cached images and other static media for a faster feed.
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    try {
+      const response = await fetch(request);
+      if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
+      return response;
+    } catch (error) {
+      return Response.error();
+    }
+  })());
 });

@@ -238,7 +238,7 @@ export default function App() {
     require_companion_verification: true,
     public_feed_enabled: true,
     comments_enabled: true,
-    display_theme: 'dark',
+    display_theme: 'light',
     display_accent: '#6d5dfc',
     display_font_size: 'medium',
     display_density: 'comfortable',
@@ -253,13 +253,13 @@ export default function App() {
   const [personalDisplay, setPersonalDisplay] = useState(() => {
     try {
       return {
-        theme: localStorage.getItem('timemate-personal-theme') || 'system',
+        theme: (() => { const savedTheme = localStorage.getItem('timemate-personal-theme'); return savedTheme === 'system' ? 'light' : (savedTheme || 'light'); })(),
         accent: localStorage.getItem('timemate-personal-accent') || '#6d5dfc',
         fontSize: localStorage.getItem('timemate-personal-font-size') || 'medium',
         density: localStorage.getItem('timemate-personal-density') || 'comfortable'
       };
     } catch {
-      return { theme: 'system', accent: '#6d5dfc', fontSize: 'medium', density: 'comfortable' };
+      return { theme: 'light', accent: '#6d5dfc', fontSize: 'medium', density: 'comfortable' };
     }
   });
 
@@ -1318,7 +1318,7 @@ export default function App() {
         require_companion_verification: Boolean(platformSettings.require_companion_verification),
         public_feed_enabled: Boolean(platformSettings.public_feed_enabled),
         comments_enabled: Boolean(platformSettings.comments_enabled),
-        display_theme: ['dark', 'light', 'system'].includes(platformSettings.display_theme) ? platformSettings.display_theme : 'dark',
+        display_theme: ['dark', 'light', 'system'].includes(platformSettings.display_theme) ? platformSettings.display_theme : 'light',
         display_accent: /^#[0-9A-Fa-f]{6}$/.test(platformSettings.display_accent || '') ? platformSettings.display_accent : '#6d5dfc',
         display_font_size: ['small', 'medium', 'large'].includes(platformSettings.display_font_size) ? platformSettings.display_font_size : 'medium',
         display_density: ['compact', 'comfortable'].includes(platformSettings.display_density) ? platformSettings.display_density : 'comfortable',
@@ -5335,7 +5335,7 @@ export default function App() {
                 <option value="compact">Compact</option>
               </select>
               <p className="tm-display-settings-note">Display preferences apply across the TimeMate website on this device. They do not change other members' settings.</p>
-              <button className="tm-btn tm-btn-secondary" type="button" onClick={() => setPersonalDisplay({ theme: 'system', accent: '#6d5dfc', fontSize: 'medium', density: 'comfortable' })}>
+              <button className="tm-btn tm-btn-secondary" type="button" onClick={() => setPersonalDisplay({ theme: 'light', accent: '#6d5dfc', fontSize: 'medium', density: 'comfortable' })}>
                 Reset Display Settings
               </button>
             </section>
