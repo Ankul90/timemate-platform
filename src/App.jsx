@@ -322,6 +322,7 @@ export default function App() {
     accountMode: 'customer'
   });
 
+  const profilePhotoInputRef = useRef(null);
   const [profilePhotoDraft, setProfilePhotoDraft] = useState(null);
   const [profilePhotoFilter, setProfilePhotoFilter] = useState('none');
   const [profilePhotoZoom, setProfilePhotoZoom] = useState(1);
@@ -4754,11 +4755,20 @@ export default function App() {
             </div>
 
             <div className="tm-profile-photo-section">
-              <Avatar
-                name={displayName}
-                image={profile?.avatar_url}
-                size="large"
-              />
+              <button
+                type="button"
+                className="tm-profile-avatar-edit-trigger"
+                onClick={() => profilePhotoInputRef.current?.click()}
+                aria-label="Edit profile photo"
+                title="Tap profile photo to edit"
+              >
+                <Avatar
+                  name={displayName}
+                  image={profile?.avatar_url}
+                  size="large"
+                />
+                <span className="tm-profile-avatar-edit-hint"><ImageIcon size={14} /> Edit</span>
+              </button>
 
               <div>
                 <h3>{displayName}</h3>
@@ -4769,8 +4779,9 @@ export default function App() {
                   Change Photo
 
                   <input
+                    ref={profilePhotoInputRef}
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     onChange={uploadProfilePhoto}
                     hidden
                   />
