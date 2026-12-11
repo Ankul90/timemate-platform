@@ -3598,3 +3598,40 @@ body,
   box-shadow:0 2px 8px #0002;
   pointer-events:none;
 }
+
+
+/* Profile photo viewer and single-action profile photo layout */
+.tm-profile-photo-details { min-width:0; }
+.tm-profile-photo-tip { display:block; margin-top:8px; color:var(--tm-muted,#687386); font-size:.84rem; line-height:1.45; }
+.tm-profile-avatar-edit-trigger { overflow:visible; }
+.tm-profile-avatar-edit-trigger .tm-avatar { cursor:zoom-in; transition:transform .18s ease, box-shadow .18s ease; }
+.tm-profile-avatar-edit-trigger:active .tm-avatar { transform:scale(.97); }
+.tm-photo-viewer-backdrop {
+  position:fixed; inset:0; z-index:10050; display:grid; place-items:center;
+  padding:20px; background:rgba(7,15,28,.76); backdrop-filter:blur(8px);
+}
+.tm-photo-viewer {
+  width:min(100%,420px); padding:22px; border:1px solid var(--tm-border,#d8dee8);
+  border-radius:24px; background:var(--tm-card,#fff); color:var(--tm-text,inherit);
+  box-shadow:0 24px 80px #0005; display:grid; gap:18px;
+}
+.tm-photo-viewer-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.tm-photo-viewer-heading h3 { margin:0 0 4px; font-size:1.15rem; }
+.tm-photo-viewer-heading p { margin:0; color:var(--tm-muted,#687386); font-size:.88rem; }
+.tm-photo-viewer-close {
+  width:38px; height:38px; display:grid; place-items:center; border:1px solid var(--tm-border,#d8dee8);
+  border-radius:12px; background:transparent; color:inherit; cursor:pointer;
+}
+.tm-photo-viewer-image {
+  width:min(72vw,300px); aspect-ratio:1; margin:4px auto 8px; overflow:hidden;
+  display:grid; place-items:center; border-radius:50%; background:var(--tm-surface,#edf1f5);
+  border:5px solid var(--tm-card,#fff); outline:1px solid var(--tm-border,#d8dee8);
+  box-shadow:0 12px 34px #0002;
+}
+.tm-photo-viewer-image img { width:100%; height:100%; object-fit:cover; }
+.tm-photo-viewer-image .tm-avatar { width:100%; height:100%; border-radius:50%; }
+.tm-photo-viewer-edit { width:100%; justify-content:center; min-height:48px; }
+@media(max-width:480px) {
+  .tm-photo-viewer { padding:18px; border-radius:20px; }
+  .tm-photo-viewer-image { width:min(68vw,260px); }
+}
