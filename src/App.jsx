@@ -39,6 +39,7 @@ import {
 } from 'lucide-react';
 
 import { supabase } from './lib/supabase';
+import { enableTimeMatePush } from './lib/firebase-messaging';
 import './style.css';
 import './owner-dashboard.css';
 import TimeMateAIAssistant from './TimeMateAIAssistant.jsx';
@@ -292,6 +293,8 @@ export default function App() {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushEnabled, setPushEnabled] = useState(false);
 
   const [authMode, setAuthMode] = useState('login');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -447,6 +450,34 @@ export default function App() {
     return () => {
       cancelled = true;
     };
+  }, [user?.id]);
+
+  const enablePushNotifications = useCallback(async () => {
+    if (!user?.id) {
+      setError('Please log in before enabling notifications.');
+      return;
+    }
+    setPushBusy(true);
+    setError('');
+    try {
+      const token = await enableTimeMatePush();
+      const { error: saveError } = await supabase
+        .from('timemate_push_tokens')
+        .upsert({
+          user_id: user.id,
+          token,
+          platform: 'web',
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'token' });
+      if (saveError) throw saveError;
+      setPushEnabled(true);
+      setSuccess('Push notifications are enabled on this device.');
+    } catch (pushError) {
+      console.error('Push notification setup failed:', pushError);
+      setError(pushError?.message || 'Could not enable push notifications. Check browser permission and Firebase settings.');
+    } finally {
+      setPushBusy(false);
+    }
   }, [user?.id]);
 
   const unreadNotifications = useMemo(
@@ -3335,6 +3366,16 @@ export default function App() {
         </nav>
 
         <div className="tm-header-actions">
+          <button
+            className="tm-header-action-button"
+            title="Enable push notifications on this device"
+            onClick={enablePushNotifications}
+            disabled={pushBusy || pushEnabled}
+          >
+            <Bell size={17} />
+            <span>{pushBusy ? 'Enabling…' : pushEnabled ? 'Push enabled' : 'Enable push'}</span>
+          </button>
+
           <button
             className="tm-icon-btn"
             title="Notifications"
