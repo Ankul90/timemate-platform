@@ -823,7 +823,41 @@ export default function App() {
 
     if (bookingError) throw bookingError;
 
-    setBookings(data || []);
+    const bookingRows = data || [];
+    const companionProfileIds = [...new Set(bookingRows.map((item) => item.companion_id).filter(Boolean))];
+    let companionUserMap = new Map();
+    if (companionProfileIds.length) {
+      const { data: companionRows, error: companionRowsError } = await supabase
+        .from('companion_profiles')
+        .select('id, user_id')
+        .in('id', companionProfileIds);
+      if (companionRowsError) throw companionRowsError;
+      companionUserMap = new Map((companionRows || []).map((item) => [item.id, item.user_id]));
+    }
+
+    const otherUserIds = [...new Set(bookingRows.map((item) =>
+      item.customer_id === user.id ? companionUserMap.get(item.companion_id) : item.customer_id
+    ).filter(Boolean))];
+    let bookingProfileMap = new Map();
+    if (otherUserIds.length) {
+      const { data: bookingProfiles, error: bookingProfilesError } = await supabase
+        .from('profiles')
+        .select('id, full_name, city, avatar_url, gender')
+        .in('id', otherUserIds);
+      if (bookingProfilesError) throw bookingProfilesError;
+      bookingProfileMap = new Map((bookingProfiles || []).map((item) => [item.id, item]));
+    }
+
+    setBookings(bookingRows.map((item) => {
+      const otherUserId = item.customer_id === user.id
+        ? companionUserMap.get(item.companion_id)
+        : item.customer_id;
+      return {
+        ...item,
+        other_user_id: otherUserId || null,
+        other_profile: bookingProfileMap.get(otherUserId) || null
+      };
+    }));
   }, [user?.id]);
 
   /* ==========================================
@@ -4381,9 +4415,9 @@ export default function App() {
                         </div>
 
                         <div>
-                          <h3>Confirmed Booking</h3>
+                          <h3>{booking.other_profile?.full_name || 'Booking member'}</h3>
                           <p>
-                            {formatDateTime(booking.start_time)}
+                            Confirmed booking · {booking.other_profile?.city || 'City not provided'} · {formatDateTime(booking.start_time)}
                           </p>
                         </div>
                       </div>
