@@ -454,6 +454,36 @@ export default function App() {
     [notifications]
   );
 
+  // Keep booking and other in-app notifications live while the member is online.
+  useEffect(() => {
+    if (!user?.id) return undefined;
+
+    const channel = supabase
+      .channel(`timemate-notifications-${user.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'timemate_notifications',
+          filter: `user_id=eq.${user.id}`
+        },
+        (payload) => {
+          const incoming = payload.new;
+          if (!incoming?.id) return;
+          setNotifications((previous) => [
+            incoming,
+            ...previous.filter((item) => item.id !== incoming.id)
+          ].slice(0, 50));
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id]);
+
   const filteredCompanions = useMemo(() => {
     const search = searchText.trim().toLowerCase();
 
