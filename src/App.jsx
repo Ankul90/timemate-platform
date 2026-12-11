@@ -1549,7 +1549,7 @@ export default function App() {
     }
 
     try {
-      const { error: bookingError } = await supabase
+      const { data: createdBooking, error: bookingError } = await supabase
         .from('bookings')
         .insert({
           customer_id: user.id,
@@ -1560,9 +1560,18 @@ export default function App() {
           notes: bookingForm.notes.trim() || null,
           total_amount: amount,
           status: 'pending'
-        });
+        })
+        .select('id')
+        .single();
 
       if (bookingError) throw bookingError;
+
+      // SMS is a best-effort add-on. A provider problem must never undo a booking.
+      const { data: smsResult, error: smsError } = await supabase.functions.invoke('timemate-sms', {
+        body: { booking_id: createdBooking.id, event: 'booking_created' }
+      });
+      if (smsError) console.warn('TimeMate booking SMS was not sent:', smsError.message);
+      else if (smsResult?.sent === false) console.info('TimeMate booking SMS status:', smsResult.message || smsResult.reason);
 
       setSelectedCompanion(null);
 
@@ -1613,6 +1622,13 @@ export default function App() {
         .eq('id', bookingId);
 
       if (updateError) throw updateError;
+
+      // SMS is best-effort and does not affect the saved booking status.
+      const { data: smsResult, error: smsError } = await supabase.functions.invoke('timemate-sms', {
+        body: { booking_id: bookingId, event: 'booking_status', status: newStatus }
+      });
+      if (smsError) console.warn('TimeMate booking status SMS was not sent:', smsError.message);
+      else if (smsResult?.sent === false) console.info('TimeMate booking SMS status:', smsResult.message || smsResult.reason);
 
       await loadBookings();
 
