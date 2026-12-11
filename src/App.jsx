@@ -27,6 +27,9 @@ import {
   Music,
   MessageCircle,
   MoreHorizontal,
+  Pencil,
+  Trash2,
+  Trash,
   Search,
   Send,
   Settings,
@@ -4545,7 +4548,7 @@ export default function App() {
                       <small>
                         {formatDateTime(message.created_at)}
                         {message.edited_at && !message.deleted_for_everyone ? ' · Edited' : ''}
-                        {!message.deleted_for_everyone && ' · Hold for options'}
+                        {!message.deleted_for_everyone && message.sender_id === user.id && ' · Edited anytime'}
                       </small>
                     </div>
                   ))}
@@ -4553,15 +4556,41 @@ export default function App() {
                   {messageActionTarget && (
                     <div className="tm-message-action-backdrop" onClick={() => setMessageActionTarget(null)}>
                       <div className="tm-message-action-sheet" onClick={(event) => event.stopPropagation()}>
-                        <strong>Message options</strong>
-                        {messageActionTarget.sender_id === user.id && !messageActionTarget.deleted_for_everyone && (
-                          <button type="button" onClick={() => handleMessageAction('edit', messageActionTarget)}>Edit message</button>
-                        )}
-                        <button type="button" onClick={() => handleMessageAction('delete_me', messageActionTarget)}>Delete for me</button>
-                        {messageActionTarget.sender_id === user.id && !messageActionTarget.deleted_for_everyone && (
-                          <button type="button" className="tm-danger-action" onClick={() => handleMessageAction('delete_everyone', messageActionTarget)}>Delete for everyone</button>
-                        )}
-                        <button type="button" onClick={() => setMessageActionTarget(null)}>Cancel</button>
+                        <div className="tm-message-action-grabber" />
+                        <div className="tm-message-action-heading">
+                          <div>
+                            <span className="tm-message-action-eyebrow">MESSAGE ACTIONS</span>
+                            <h3>Manage message</h3>
+                            <p>Choose what you want to do with this message.</p>
+                          </div>
+                          <button className="tm-message-action-close" type="button" aria-label="Close" onClick={() => setMessageActionTarget(null)}><X size={19}/></button>
+                        </div>
+                        <div className="tm-message-action-preview">
+                          <span className="tm-message-action-preview-label">SELECTED MESSAGE</span>
+                          <p>{messageActionTarget.deleted_for_everyone ? 'This message was deleted.' : messageActionTarget.message_text}</p>
+                        </div>
+                        <div className="tm-message-action-list">
+                          {messageActionTarget.sender_id === user.id && !messageActionTarget.deleted_for_everyone && (
+                            <button type="button" className="tm-message-action-option" onClick={() => handleMessageAction('edit', messageActionTarget)}>
+                              <span className="tm-message-action-icon tm-edit-icon"><Pencil size={19}/></span>
+                              <span className="tm-message-action-copy"><strong>Edit message</strong><small>Correct a typo or update your text</small></span>
+                              <ChevronRight size={18}/>
+                            </button>
+                          )}
+                          <button type="button" className="tm-message-action-option" onClick={() => handleMessageAction('delete_me', messageActionTarget)}>
+                            <span className="tm-message-action-icon tm-hide-icon"><Trash2 size={19}/></span>
+                            <span className="tm-message-action-copy"><strong>Delete for me</strong><small>Remove it only from your chat</small></span>
+                            <ChevronRight size={18}/>
+                          </button>
+                          {messageActionTarget.sender_id === user.id && !messageActionTarget.deleted_for_everyone && (
+                            <button type="button" className="tm-message-action-option tm-message-action-destructive" onClick={() => handleMessageAction('delete_everyone', messageActionTarget)}>
+                              <span className="tm-message-action-icon tm-delete-icon"><Trash size={19}/></span>
+                              <span className="tm-message-action-copy"><strong>Delete for everyone</strong><small>Remove your message for both people</small></span>
+                              <ChevronRight size={18}/>
+                            </button>
+                          )}
+                        </div>
+                        <button className="tm-message-action-cancel" type="button" onClick={() => setMessageActionTarget(null)}>Cancel</button>
                       </div>
                     </div>
                   )}
