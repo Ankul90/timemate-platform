@@ -473,14 +473,11 @@ export default function App() {
     setError('');
     try {
       const token = await enableTimeMatePush();
-      const { error: saveError } = await supabase
-        .from('timemate_push_tokens')
-        .upsert({
-          user_id: user.id,
-          token,
-          platform: 'web',
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'token' });
+      const { error: saveError } = await supabase.rpc('register_timemate_push_token', {
+        p_token: token,
+        p_platform: 'web',
+        p_device_label: 'TimeMate Web'
+      });
       if (saveError) throw saveError;
       setPushEnabled(true);
       setSuccess('Push notifications are enabled on this device.');
