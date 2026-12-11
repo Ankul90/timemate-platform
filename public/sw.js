@@ -36,7 +36,7 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 
-const CACHE_NAME = 'timemate-cache-v3';
+const CACHE_NAME = 'timemate-cache-v4';
 
 const APP_SHELL = [
   '/',
