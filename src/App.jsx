@@ -321,6 +321,11 @@ export default function App() {
     accountMode: 'customer'
   });
 
+  const [profilePhotoDraft, setProfilePhotoDraft] = useState(null);
+  const [profilePhotoFilter, setProfilePhotoFilter] = useState('none');
+  const [profilePhotoZoom, setProfilePhotoZoom] = useState(1);
+  const [profilePhotoSaving, setProfilePhotoSaving] = useState(false);
+
   const [profileSongTitle, setProfileSongTitle] = useState('');
   const [profileSongUrl, setProfileSongUrl] = useState('');
   const [profileSongAudioPath, setProfileSongAudioPath] = useState('');
@@ -2417,80 +2422,92 @@ export default function App() {
     }
   }
 
-  /* ==========================================
-     PROFILE PHOTO UPLOAD
-  ========================================== */
-
-  async function uploadProfilePhoto(event) {
+  function uploadProfilePhoto(event) {
     const file = event.target.files?.[0];
-
-    if (!file || !user?.id) return;
-
+    if (!file) return;
     setError('');
-    setSuccess('');
-
-    if (!file.type.startsWith('image/')) {
-      setError('Please select an image file.');
+    if (!file.type.startsWith('image/') || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setError('Please select a JPG, PNG or WEBP image.');
+      event.target.value = '';
       return;
     }
-
     if (file.size > 5 * 1024 * 1024) {
       setError('Image size must be less than 5 MB.');
+      event.target.value = '';
       return;
     }
+    setProfilePhotoDraft({ file, previewUrl: URL.createObjectURL(file) });
+    setProfilePhotoFilter('none');
+    setProfilePhotoZoom(1);
+    event.target.value = '';
+  }
 
+  function closeProfilePhotoEditor() {
+    if (profilePhotoDraft?.previewUrl) URL.revokeObjectURL(profilePhotoDraft.previewUrl);
+    setProfilePhotoDraft(null);
+    setProfilePhotoFilter('none');
+    setProfilePhotoZoom(1);
+  }
+
+  async function saveEditedProfilePhoto() {
+    if (!profilePhotoDraft?.file || !user?.id) return;
+    setProfilePhotoSaving(true);
+    setError('');
+    setSuccess('');
     try {
-      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-      if (!allowedTypes.includes(file.type)) {
-        throw new Error('Please upload a JPG, PNG, WEBP or GIF image.');
-      }
-
-      const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
-      const filePath = `${user.id}/${Date.now()}.${extension}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('avatars')
-        .upload(filePath, file, {
-          cacheControl: '3600',
-          upsert: true,
-          contentType: file.type
-        });
-
+      const image = new Image();
+      image.src = profilePhotoDraft.previewUrl;
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error('Could not read this image. Please choose another photo.'));
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 640;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Photo editor is not available in this browser.');
+      const filters = {
+        none: 'none', warm: 'sepia(0.22) saturate(1.2)', cool: 'saturate(0.85) hue-rotate(12deg)',
+        mono: 'grayscale(1)', vintage: 'sepia(0.45) contrast(1.08)', bright: 'brightness(1.15) saturate(1.08)',
+        soft: 'brightness(1.06) contrast(0.9) saturate(0.9)'
+      };
+      context.filter = filters[profilePhotoFilter] || 'none';
+      const baseScale = Math.max(640 / image.width, 640 / image.height);
+      const scale = baseScale * profilePhotoZoom;
+      const width = image.width * scale;
+      const height = image.height * scale;
+      context.drawImage(image, (640 - width) / 2, (640 - height) / 2, width, height);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+      if (!blob) throw new Error('Could not prepare the edited photo. Please try again.');
+      const filePath = `${user.id}/${Date.now()}.jpg`;
+      const { error: uploadError } = await supabase.storage.from('avatars').upload(filePath, blob, {
+        cacheControl: '3600', upsert: true, contentType: 'image/jpeg'
+      });
       if (uploadError) {
-        if (uploadError.message?.toLowerCase().includes('bucket')) {
-          throw new Error('Storage bucket "avatars" is missing. Run TimeMate-Supabase-FINAL.sql in Supabase SQL Editor.');
-        }
-        if (uploadError.message?.toLowerCase().includes('row-level security') || uploadError.message?.toLowerCase().includes('permission')) {
-          throw new Error('Photo upload permission denied. Run the Storage policies in TimeMate-Supabase-FINAL.sql.');
-        }
+        if (uploadError.message?.toLowerCase().includes('bucket')) throw new Error('Storage bucket "avatars" is missing.');
+        if (uploadError.message?.toLowerCase().includes('row-level security') || uploadError.message?.toLowerCase().includes('permission')) throw new Error('Photo upload permission denied. Check the avatars Storage policies.');
         throw uploadError;
       }
-
-      const { data: publicData } = supabase.storage
-        .from('avatars')
-        .getPublicUrl(filePath);
-
-      const avatarUrl = publicData.publicUrl;
-
-      const { error: updateError } = await supabase
-        .from('profiles')
-        .update({
-          avatar_url: avatarUrl,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', user.id);
-
+      const { data: publicData } = supabase.storage.from('avatars').getPublicUrl(filePath);
+      const { error: updateError } = await supabase.from('profiles').update({ avatar_url: publicData.publicUrl, updated_at: new Date().toISOString() }).eq('id', user.id);
       if (updateError) throw updateError;
-
       await loadProfile();
-
-      setSuccess('Profile photo uploaded successfully.');
+      closeProfilePhotoEditor();
+      setSuccess('Profile photo updated with your selected crop and filter.');
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      event.target.value = '';
+      setProfilePhotoSaving(false);
     }
   }
+
+  /* OLD_PROFILE_PHOTO_UPLOAD_REMOVED */
+
+  /* ==========================================
+      PROFILE PHOTO UPLOAD
+  ========================================== */
+
+  /* async function uploadProfilePhoto(event) {
 
   /* ==========================================
      ADMIN DASHBOARD DATA
@@ -4714,6 +4731,18 @@ export default function App() {
                 </label>
               </div>
             </div>
+
+            {profilePhotoDraft && (
+              <div className="tm-photo-editor" role="dialog" aria-modal="true" aria-label="Edit profile photo">
+                <div className="tm-photo-editor-heading"><div><h3>Edit Profile Photo</h3><p>Crop to a square, zoom in or out, and apply a filter.</p></div><button type="button" className="tm-text-btn" onClick={closeProfilePhotoEditor} disabled={profilePhotoSaving}><X size={20} /></button></div>
+                <div className="tm-photo-editor-preview"><img src={profilePhotoDraft.previewUrl} alt="Profile photo preview" style={{ filter: ({none:'none',warm:'sepia(0.22) saturate(1.2)',cool:'saturate(0.85) hue-rotate(12deg)',mono:'grayscale(1)',vintage:'sepia(0.45) contrast(1.08)',bright:'brightness(1.15) saturate(1.08)',soft:'brightness(1.06) contrast(0.9) saturate(0.9)'}[profilePhotoFilter]), transform: 'scale(' + profilePhotoZoom + ')' }} /></div>
+                <label>Photo Size / Zoom: {Math.round(profilePhotoZoom * 100)}%</label>
+                <input className="tm-input" type="range" min="1" max="2.5" step="0.05" value={profilePhotoZoom} onChange={(e) => setProfilePhotoZoom(Number(e.target.value))} />
+                <label>Photo Filters</label>
+                <div className="tm-photo-filter-grid">{[['none','Original'],['warm','Warm'],['cool','Cool'],['mono','Black & White'],['vintage','Vintage'],['bright','Bright'],['soft','Soft']].map(([value,label]) => <button key={value} type="button" className={'tm-photo-filter-btn' + (profilePhotoFilter === value ? ' is-active' : '')} onClick={() => setProfilePhotoFilter(value)}>{label}</button>)}</div>
+                <div className="tm-photo-editor-actions"><button type="button" className="tm-btn tm-btn-secondary" onClick={closeProfilePhotoEditor} disabled={profilePhotoSaving}>Cancel</button><button type="button" className="tm-btn tm-btn-primary" onClick={saveEditedProfilePhoto} disabled={profilePhotoSaving}>{profilePhotoSaving ? 'Saving...' : 'Save Profile Photo'}</button></div>
+              </div>
+            )}
 
             <form className="tm-form" onSubmit={saveAccountEmail}>
               <label>Email Address (Optional)</label>
