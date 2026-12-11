@@ -2919,29 +2919,6 @@ export default function App() {
      REALTIME NOTIFICATIONS
   ========================================== */
 
-  useEffect(() => {
-    if (!user?.id) return;
-
-    const channel = supabase
-      .channel(`timemate-notifications-${user.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'timemate_notifications',
-          filter: `user_id=eq.${user.id}`
-        },
-        () => {
-          loadNotifications();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [user?.id, loadNotifications]);
     /* ==========================================
      AUTH SCREEN
   ========================================== */
