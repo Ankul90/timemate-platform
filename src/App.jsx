@@ -1597,22 +1597,9 @@ export default function App() {
         });
       if (insertError) throw insertError;
 
-      const { data: resetProfile, error: resetError } = await supabase
-        .from('companion_profiles')
-        .update({
-          verification_status: 'pending',
-          verification_submitted_at: new Date().toISOString(),
-          verified_at: null,
-          verified_by: null,
-          updated_at: new Date().toISOString()
-        })
-        .eq('id', companionProfile.id)
-        .select('id')
-        .maybeSingle();
-      if (resetError) throw resetError;
-      if (!resetProfile?.id) {
-        throw new Error('Your document was submitted, but the verification status could not be refreshed. Please contact support.');
-      }
+      // The submission row is the source of truth for pending verification.
+      // Regular users are intentionally not allowed to update verification fields
+      // on companion_profiles; only the TimeMate admin review flow may do that.
 
       setVerificationFile(null);
       await loadMyVerification();
