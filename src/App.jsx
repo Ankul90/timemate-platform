@@ -4862,6 +4862,12 @@ export default function App() {
                           <article className="tm-owner-metric"><span>Total bookings</span><strong>{adminBookings.length}</strong><small>Booking records currently loaded</small></article>
                           <article className="tm-owner-metric tm-owner-metric-finance"><span>TimeMate commission</span><strong>Not connected</strong><small>Payment engine setup pending · No fake revenue shown</small></article>
                         </div>
+                        <div className="tm-owner-metrics tm-owner-action-metrics">
+                          <article className="tm-owner-metric"><span>Pending identity checks</span><strong>{adminVerifications.filter(item => item.status === 'pending').length}</strong><small>Documents awaiting Owner review</small></article>
+                          <article className="tm-owner-metric"><span>Open support tickets</span><strong>{adminSupportTickets.filter(ticket => !['resolved','closed'].includes(ticket.status)).length}</strong><small>Member requests needing attention</small></article>
+                          <article className="tm-owner-metric"><span>Active safety reports</span><strong>{adminSafetyReports.filter(report => ['open','investigating'].includes(report.status)).length}</strong><small>Reports still under review</small></article>
+                          <article className="tm-owner-metric"><span>Pending payout requests</span><strong>{adminPayoutRequests.filter(item => item.status === 'pending').length}</strong><small>Manual requests awaiting review</small></article>
+                        </div>
                         <div className="tm-owner-grid-two">
                           <article className="tm-owner-panel">
                             <div className="tm-owner-panel-heading"><div><h3>Companion applications</h3><p>Review new applications and account status.</p></div><button onClick={() => setOwnerSection('companions')}>View all →</button></div>
