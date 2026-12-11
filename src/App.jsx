@@ -1628,20 +1628,53 @@ export default function App() {
       return;
     }
 
+    const booking = bookings.find((item) => item.id === bookingId);
+    if (!booking) {
+      setError('Booking not found. Refresh your bookings and try again.');
+      return;
+    }
+
+    const isCustomer = booking.customer_id === user.id;
+    const isAssignedCompanion = booking.companion_id === companionProfile?.id;
+    const validForCustomer = isCustomer && newStatus === 'cancelled'
+      && ['pending', 'confirmed'].includes(booking.status);
+    const validForCompanion = isAssignedCompanion && (
+      (booking.status === 'pending' && ['confirmed', 'rejected'].includes(newStatus))
+      || (booking.status === 'confirmed' && newStatus === 'completed')
+    );
+    if (!validForCustomer && !validForCompanion) {
+      setError('You cannot perform this action for this booking or its current status.');
+      return;
+    }
+
+    if (['cancelled', 'rejected'].includes(newStatus)) {
+      const confirmed = window.confirm(
+        newStatus === 'cancelled'
+          ? 'Are you sure you want to cancel this booking?'
+          : 'Are you sure you want to reject this booking request?'
+      );
+      if (!confirmed) return;
+    }
+
     setError('');
     setSuccess('');
 
     try {
-      // Database RLS + trigger validate whether this user may perform
-      // this exact status transition (customer or companion).
-      const { error: updateError } = await supabase
+      // RLS and the database trigger remain the final authority for transitions.
+      const { data: updatedBooking, error: updateError } = await supabase
         .from('bookings')
         .update({ status: newStatus })
-        .eq('id', bookingId);
+        .eq('id', bookingId)
+        .eq('status', booking.status)
+        .select('id,status')
+        .maybeSingle();
 
       if (updateError) throw updateError;
+      if (!updatedBooking?.id) {
+        throw new Error('Booking was not updated. It may have changed already; refresh and check its latest status.');
+      }
 
-      // SMS is best-effort and does not affect the saved booking status.
+      // SMS is best-effort; failed SMS never rolls back the saved booking.
       const { data: smsResult, error: smsError } = await supabase.functions.invoke('timemate-sms', {
         body: { booking_id: bookingId, event: 'booking_status', status: newStatus }
       });
@@ -1649,7 +1682,6 @@ export default function App() {
       else if (smsResult?.sent === false) console.info('TimeMate booking SMS status:', smsResult.message || smsResult.reason);
 
       await loadBookings();
-
       setSuccess('Booking status updated.');
     } catch (err) {
       setError(getErrorMessage(err));
@@ -4002,19 +4034,12 @@ export default function App() {
                             </>
                           )}
 
-                        {['pending', 'confirmed'].includes(
-                          booking.status
-                        ) && (
+                        {isCustomer && ['pending', 'confirmed'].includes(booking.status) && (
                           <button
                             className="tm-btn tm-btn-secondary tm-btn-small"
-                            onClick={() =>
-                              updateBookingStatus(
-                                booking.id,
-                                'cancelled'
-                              )
-                            }
+                            onClick={() => updateBookingStatus(booking.id, 'cancelled')}
                           >
-                            Cancel
+                            Cancel booking
                           </button>
                         )}
 
