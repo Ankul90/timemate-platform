@@ -976,8 +976,21 @@ export default function App() {
       return;
     }
 
-    if (authMode === 'login' && authMethod === 'email' && !isValidEmail(email)) {
+    const usingEmail = authMethod === 'email';
+    const emailFlow = (authMode === 'signup' || authMode === 'login') && usingEmail;
+
+    if (emailFlow && !isValidEmail(email)) {
       setError('Please enter a valid email address.');
+      return;
+    }
+
+    if (emailFlow && password.length < 8) {
+      setError('Password must contain at least 8 characters.');
+      return;
+    }
+
+    if (authMode === 'signup' && (!authForm.fullName.trim() || !authForm.dateOfBirth || ageFromDate(authForm.dateOfBirth) < MINIMUM_AGE || !authForm.city.trim() || !authForm.gender)) {
+      setError('Complete your name, date of birth (18+), city and gender.');
       return;
     }
 
@@ -997,7 +1010,7 @@ export default function App() {
       }
     }
 
-    if ((authMode === 'login' && authMethod === 'mobile') || authMode === 'signup') {
+    if ((authMode === 'login' && authMethod === 'mobile') || (authMode === 'signup' && authMethod === 'mobile')) {
       if (!phone.startsWith('+') || !/^[1-9][0-9]{7,14}$/.test(phone.slice(1))) {
         setError('Enter your mobile number with country code, for example +919876543210.');
         return;
@@ -1032,7 +1045,25 @@ export default function App() {
     setLoading(true);
 
     try {
-      if (authMode === 'login' && authMethod === 'email') {
+      if (authMode === 'signup' && authMethod === 'email') {
+        const { data, error: signupError } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: {
+              full_name: authForm.fullName.trim(),
+              date_of_birth: authForm.dateOfBirth,
+              city: authForm.city.trim(),
+              gender: authForm.gender
+            }
+          }
+        });
+        if (signupError) throw signupError;
+        setSuccess(data?.session
+          ? 'Email account created. Your TimeMate account is ready.'
+          : 'Signup submitted. Check your email and confirm the verification link before signing in.');
+      } else if (authMode === 'login' && authMethod === 'email') {
         const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
         if (loginError) throw loginError;
         setSuccess('Welcome back to TimeMate.');
@@ -3079,7 +3110,7 @@ export default function App() {
                 </>
               )}
 
-              {((authMode === 'login' && authMethod === 'mobile') || authMode === 'signup') && (
+              {((authMode === 'login' && authMethod === 'mobile') || (authMode === 'signup' && authMethod === 'mobile')) && (
                 <>
                   <label>Mobile Number (OTP Login)</label>
                   <input
@@ -3117,7 +3148,18 @@ export default function App() {
                 </>
               )}
 
-              {authMode === 'login' && authMethod === 'email' && (
+              {((authMode === 'login' || authMode === 'signup') && authMethod === 'email') && (
+                <>
+                  <label>Email Address</label>
+                  <input className="tm-input" type="email" autoComplete="email" placeholder="you@example.com" value={authForm.email}
+                    onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} required />
+                  <label>Password (minimum 8 characters)</label>
+                  <input className="tm-input" type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} minLength={8} placeholder="Create a strong password" value={authForm.password}
+                    onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
+                </>
+              )}
+
+              {false && authMode === 'login' && authMethod === 'email' && (
                 <>
                   <label>Email Address</label>
                   <input className="tm-input" type="email" placeholder="you@example.com" value={authForm.email}
@@ -3179,17 +3221,21 @@ export default function App() {
               >
                 {loading
                   ? 'Please wait...'
-                  : authMode === 'login' || authMode === 'signup'
-                    ? otpSent ? 'Verify OTP' : 'Send OTP'
-                    : authMode === 'forgot'
-                      ? 'Send Reset Link'
-                      : 'Update Password'}
+                  : authMode === 'signup' && authMethod === 'email'
+                    ? 'Create Email Account'
+                    : authMode === 'login' && authMethod === 'email'
+                      ? 'Sign In'
+                      : authMode === 'login' || authMode === 'signup'
+                        ? otpSent ? 'Verify OTP' : 'Send OTP'
+                        : authMode === 'forgot'
+                          ? 'Send Reset Link'
+                          : 'Update Password'}
 
                 <ChevronRight size={18} />
               </button>
             </form>
 
-            {authMode === 'login' && (
+            {(authMode === 'login' || authMode === 'signup') && (
               <div className="tm-auth-switch">
                 {authMethod === 'mobile' ? 'Prefer email?' : 'Prefer mobile OTP?'}
                 <button type="button" onClick={() => {
