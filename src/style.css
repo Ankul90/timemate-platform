@@ -3563,3 +3563,38 @@ body,
   border-radius:10px; background:var(--tm-card,#fff); color:inherit; font-weight:700;
 }
 .tm-photo-position-controls button:active { background:var(--tm-accent,#0f766e); color:#fff; }
+
+
+.tm-profile-avatar-edit-trigger {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:inherit;
+  border-radius:50%;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.tm-profile-avatar-edit-trigger:focus-visible {
+  outline:3px solid var(--tm-accent,#0f766e);
+  outline-offset:4px;
+}
+.tm-profile-avatar-edit-hint {
+  position:absolute;
+  right:-5px;
+  bottom:0;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:5px 8px;
+  border-radius:999px;
+  background:var(--tm-accent,#0f766e);
+  color:#fff;
+  font-size:11px;
+  font-weight:700;
+  box-shadow:0 2px 8px #0002;
+  pointer-events:none;
+}
