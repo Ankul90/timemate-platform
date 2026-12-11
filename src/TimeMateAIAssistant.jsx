@@ -29,6 +29,14 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch }) {
   const [speaking, setSpeaking] = useState(false);
   const [notice, setNotice] = useState('');
   const [messages, setMessages] = useState([]);
+  const [position, setPosition] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('timemate-ai-position') || 'null');
+      return saved && Number.isFinite(saved.right) && Number.isFinite(saved.bottom) ? { right: saved.right, bottom: saved.bottom } : { right: 20, bottom: 92 };
+    } catch { return { right: 20, bottom: 92 }; }
+  });
+  const dragRef = useRef(null);
+  const suppressClickRef = useRef(false);
   const scrollRef = useRef(null);
   const recognitionRef = useRef(null);
 
@@ -53,6 +61,36 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch }) {
       // Chat remains available for this session if storage is unavailable.
     }
   }, [messages, user?.id]);
+
+  useEffect(() => {
+    try { localStorage.setItem('timemate-ai-position', JSON.stringify(position)); } catch { /* position remains for this session */ }
+  }, [position]);
+
+  useEffect(() => {
+    function move(event) {
+      if (!dragRef.current) return;
+      const drag = dragRef.current;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+      if (!drag.moved) return;
+      setPosition({ right: Math.min(Math.max(8, window.innerWidth - 70), Math.max(8, drag.right - dx)), bottom: Math.min(Math.max(8, window.innerHeight - 60), Math.max(8, drag.bottom - dy)) });
+    }
+    function stop() {
+      if (!dragRef.current) return;
+      suppressClickRef.current = dragRef.current.moved;
+      dragRef.current = null;
+    }
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+    return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', stop); window.removeEventListener('pointercancel', stop); };
+  }, []);
+
+  function startDrag(event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    dragRef.current = { x: event.clientX, y: event.clientY, right: position.right, bottom: position.bottom, moved: false };
+  }
 
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -161,8 +199,8 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch }) {
   return (
     <>
       {open && (
-        <section className="tm-ai-panel" aria-label="TimeMate AI Assistant">
-          <header className="tm-ai-header">
+        <section className="tm-ai-panel" aria-label="TimeMate AI Assistant" style={{ right: position.right + "px", bottom: (position.bottom + 62) + "px" }}>
+          <header className="tm-ai-header" onPointerDown={startDrag} style={{ touchAction: "none", cursor: "move" }}>
             <div className="tm-ai-avatar"><Bot size={21} /></div>
             <div className="tm-ai-heading">
               <strong>TimeMate AI</strong>
@@ -216,7 +254,7 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch }) {
           <div className="tm-ai-footer">AI answers may be imperfect. Sensitive actions always need confirmation.</div>
         </section>
       )}
-      <button type="button" className={`tm-ai-launcher ${open ? 'is-open' : ''}`} onClick={() => setOpen((value) => !value)} aria-label="Open TimeMate AI Assistant" title="TimeMate AI Assistant">
+      <button type="button" className={`tm-ai-launcher ${open ? 'is-open' : ''}`} onPointerDown={startDrag} onClick={() => { if (suppressClickRef.current) { suppressClickRef.current = false; return; } setOpen((value) => !value); }} style={{ right: position.right + "px", bottom: position.bottom + "px", touchAction: "none", cursor: "move" }} aria-label="Open TimeMate AI Assistant" title="Drag to move • Click to open">
         {open ? <X size={24} /> : <><Bot size={23} /><span>AI Help</span></>}
       </button>
     </>
