@@ -4220,3 +4220,82 @@ body,
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Public sign-in and landing screens use the same TimeMate violet system. */
+.tm-auth-page {
+  --tm-public-ink: #202945;
+  --tm-public-muted: #5d6a80;
+  --tm-public-green: #6545dc;
+  --tm-public-orange: #a855e8;
+  color-scheme: light !important;
+  color: #202945 !important;
+  background: #f5f6fb !important;
+  background-image:
+    radial-gradient(circle at 10% 18%,rgba(111,78,230,.13),transparent 30%),
+    radial-gradient(circle at 90% 76%,rgba(177,92,230,.10),transparent 32%) !important;
+}
+.tm-auth-page .tm-header {
+  background: rgba(255,255,255,.97) !important;
+  border-bottom-color: #e2e7f0 !important;
+  box-shadow: 0 5px 24px rgba(24,36,62,.06) !important;
+}
+.tm-auth-page .tm-brand { color: #202945 !important; }
+.tm-auth-page .tm-logo {
+  background: linear-gradient(135deg,#6545dc,#a855e8) !important;
+  box-shadow: 0 8px 20px rgba(101,69,220,.22) !important;
+}
+.tm-auth-page .tm-public-header-actions .tm-header-action-button {
+  background: linear-gradient(120deg,#6545dc,#9254e8) !important;
+  border-color: #6545dc !important;
+  color: #fff !important;
+  box-shadow: 0 8px 20px rgba(101,69,220,.16) !important;
+}
+.tm-auth-page .tm-auth-hero { color: #202945 !important; }
+.tm-auth-page .tm-auth-hero::before {
+  background:
+    linear-gradient(180deg,rgba(39,29,83,.04),rgba(39,29,83,.18)),
+    url("https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=85") center/cover !important;
+  box-shadow: 0 24px 55px rgba(40,35,80,.13) !important;
+}
+.tm-auth-page .tm-auth-hero .tm-eyebrow {
+  color: #5b43c5 !important;
+  border-color: #e2dcff !important;
+  background: rgba(255,255,255,.9) !important;
+}
+.tm-auth-page .tm-auth-hero h1,
+.tm-auth-page .tm-auth-hero h1 span { color: #202945 !important; }
+.tm-auth-page .tm-auth-hero h1 span { color: #6545dc !important; }
+.tm-auth-page .tm-auth-hero > p { color: #5d6a80 !important; }
+.tm-auth-page .tm-auth-features div {
+  color: #34415b !important;
+  border-color: #e2e7f0 !important;
+  background: rgba(255,255,255,.94) !important;
+  box-shadow: 0 7px 20px rgba(24,36,62,.045) !important;
+}
+.tm-auth-page .tm-auth-features svg { color: #6545dc !important; }
+.tm-auth-page .tm-auth-card {
+  background: #ffffff !important;
+  border-color: #e2e7f0 !important;
+  box-shadow: 0 24px 70px rgba(24,36,62,.12) !important;
+}
+.tm-auth-page .tm-auth-heading h2,
+.tm-auth-page .tm-auth-card .tm-form label { color: #202945 !important; }
+.tm-auth-page .tm-auth-heading p { color: #5d6a80 !important; }
+.tm-auth-page .tm-auth-card .tm-input {
+  background: #f8f9fd !important;
+  color: #202945 !important;
+  -webkit-text-fill-color: #202945 !important;
+  border-color: #d8deeb !important;
+}
+.tm-auth-page .tm-auth-card .tm-input:focus {
+  border-color: #6545dc !important;
+  box-shadow: 0 0 0 4px rgba(101,69,220,.13) !important;
+}
+.tm-auth-page .tm-auth-card .tm-btn-primary {
+  background: linear-gradient(120deg,#6545dc,#9254e8) !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 22px rgba(101,69,220,.2) !important;
+}
+.tm-auth-page .tm-auth-switch button { color: #6545dc !important; }
+.tm-auth-page .tm-auth-legal { color: #748096 !important; }
