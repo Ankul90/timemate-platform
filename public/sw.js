@@ -75,40 +75,28 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-
   if (url.origin !== self.location.origin) return;
 
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(async () => {
-        return (
-          await caches.match('/index.html')
-        ) || Response.error();
-      })
-    );
-
-    return;
-  }
-
-  event.respondWith(
-    caches.match(request).then((cached) => {
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    try {
+      // Always check the network first so deployed HTML, JS and CSS updates
+      // are not hidden behind an old cache entry on returning devices.
+      const response = await fetch(request);
+      if (response && response.ok) {
+        cache.put(request, response.clone()).catch(() => {});
+      }
+      return response;
+    } catch (error) {
+      const cached = await cache.match(request);
       if (cached) return cached;
-
-      return fetch(request).then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(request, copy);
-          });
-        }
-
-        return response;
-      });
-    })
-  );
+      if (request.mode === 'navigate') {
+        return (await cache.match('/index.html')) || Response.error();
+      }
+      return Response.error();
+    }
+  })());
 });
