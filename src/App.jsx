@@ -2,6 +2,7 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState
 } from 'react';
 
@@ -324,6 +325,8 @@ export default function App() {
   const [profilePhotoDraft, setProfilePhotoDraft] = useState(null);
   const [profilePhotoFilter, setProfilePhotoFilter] = useState('none');
   const [profilePhotoZoom, setProfilePhotoZoom] = useState(1);
+  const [profilePhotoOffset, setProfilePhotoOffset] = useState({ x: 0, y: 0 });
+  const photoDragRef = useRef(null);
   const [profilePhotoSaving, setProfilePhotoSaving] = useState(false);
 
   const [profileSongTitle, setProfileSongTitle] = useState('');
@@ -2439,6 +2442,7 @@ export default function App() {
     setProfilePhotoDraft({ file, previewUrl: URL.createObjectURL(file) });
     setProfilePhotoFilter('none');
     setProfilePhotoZoom(1);
+    setProfilePhotoOffset({ x: 0, y: 0 });
     event.target.value = '';
   }
 
@@ -2447,6 +2451,37 @@ export default function App() {
     setProfilePhotoDraft(null);
     setProfilePhotoFilter('none');
     setProfilePhotoZoom(1);
+    setProfilePhotoOffset({ x: 0, y: 0 });
+    photoDragRef.current = null;
+  }
+
+  function moveProfilePhoto(event) {
+    const drag = photoDragRef.current;
+    if (!drag) return;
+    const scale = 320 / (drag.width || 320);
+    const maxOffset = Math.max(0, 160 * (profilePhotoZoom - 1) + 110);
+    const x = Math.max(-maxOffset, Math.min(maxOffset, drag.offsetX + (event.clientX - drag.startX) * scale));
+    const y = Math.max(-maxOffset, Math.min(maxOffset, drag.offsetY + (event.clientY - drag.startY) * scale));
+    setProfilePhotoOffset({ x, y });
+  }
+
+  function startProfilePhotoDrag(event) {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    photoDragRef.current = {
+      startX: event.clientX, startY: event.clientY,
+      offsetX: profilePhotoOffset.x, offsetY: profilePhotoOffset.y,
+      width: rect.width
+    };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  }
+
+  function nudgeProfilePhoto(dx, dy) {
+    const maxOffset = Math.max(0, 160 * (profilePhotoZoom - 1) + 110);
+    setProfilePhotoOffset((current) => ({
+      x: Math.max(-maxOffset, Math.min(maxOffset, current.x + dx)),
+      y: Math.max(-maxOffset, Math.min(maxOffset, current.y + dy))
+    }));
   }
 
   async function saveEditedProfilePhoto() {
@@ -2476,7 +2511,7 @@ export default function App() {
       const scale = baseScale * profilePhotoZoom;
       const width = image.width * scale;
       const height = image.height * scale;
-      context.drawImage(image, (640 - width) / 2, (640 - height) / 2, width, height);
+      context.drawImage(image, (640 - width) / 2 + profilePhotoOffset.x * 2, (640 - height) / 2 + profilePhotoOffset.y * 2, width, height);
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
       if (!blob) throw new Error('Could not prepare the edited photo. Please try again.');
       const filePath = `${user.id}/${Date.now()}.jpg`;
@@ -4727,9 +4762,18 @@ export default function App() {
             {profilePhotoDraft && (
               <div className="tm-photo-editor" role="dialog" aria-modal="true" aria-label="Edit profile photo">
                 <div className="tm-photo-editor-heading"><div><h3>Edit Profile Photo</h3><p>Crop to a square, zoom in or out, and apply a filter.</p></div><button type="button" className="tm-text-btn" onClick={closeProfilePhotoEditor} disabled={profilePhotoSaving}><X size={20} /></button></div>
-                <div className="tm-photo-editor-preview"><img src={profilePhotoDraft.previewUrl} alt="Profile photo preview" style={{ filter: ({none:'none',warm:'sepia(0.22) saturate(1.2)',cool:'saturate(0.85) hue-rotate(12deg)',mono:'grayscale(1)',vintage:'sepia(0.45) contrast(1.08)',bright:'brightness(1.15) saturate(1.08)',soft:'brightness(1.06) contrast(0.9) saturate(0.9)'}[profilePhotoFilter]), transform: 'scale(' + profilePhotoZoom + ')' }} /></div>
+                <div className="tm-photo-editor-preview" onPointerDown={startProfilePhotoDrag} onPointerMove={moveProfilePhoto} onPointerUp={() => { photoDragRef.current = null; }} onPointerCancel={() => { photoDragRef.current = null; }} title="Drag photo up, down, left or right">
+                  <img src={profilePhotoDraft.previewUrl} alt="Profile photo preview" draggable="false" style={{ filter: ({none:'none',warm:'sepia(0.22) saturate(1.2)',cool:'saturate(0.85) hue-rotate(12deg)',mono:'grayscale(1)',vintage:'sepia(0.45) contrast(1.08)',bright:'brightness(1.15) saturate(1.08)',soft:'brightness(1.06) contrast(0.9) saturate(0.9)'}[profilePhotoFilter]), transform: 'translate(' + profilePhotoOffset.x + 'px, ' + profilePhotoOffset.y + 'px) scale(' + profilePhotoZoom + ')' }} />
+                </div>
+                <small className="tm-photo-editor-hint">Photo ko preview ke andar ungli se pakadkar upar, niche, daye ya baye move karein.</small>
+                <div className="tm-photo-position-controls" aria-label="Photo position controls">
+                  <button type="button" onClick={() => nudgeProfilePhoto(0,-12)} aria-label="Move photo up">↑</button>
+                  <div><button type="button" onClick={() => nudgeProfilePhoto(-12,0)} aria-label="Move photo left">←</button><button type="button" onClick={() => setProfilePhotoOffset({x:0,y:0})}>Center</button><button type="button" onClick={() => nudgeProfilePhoto(12,0)} aria-label="Move photo right">→</button></div>
+                  <button type="button" onClick={() => nudgeProfilePhoto(0,12)} aria-label="Move photo down">↓</button>
+                </div>
                 <label>Photo Size / Zoom: {Math.round(profilePhotoZoom * 100)}%</label>
                 <input className="tm-input" type="range" min="1" max="2.5" step="0.05" value={profilePhotoZoom} onChange={(e) => setProfilePhotoZoom(Number(e.target.value))} />
+                <div className="tm-photo-editor-actions"><button type="button" className="tm-btn tm-btn-secondary" onClick={() => { setProfilePhotoZoom(1); setProfilePhotoOffset({x:0,y:0}); setProfilePhotoFilter('none'); }}>Reset Photo</button></div>
                 <label>Photo Filters</label>
                 <div className="tm-photo-filter-grid">{[['none','Original'],['warm','Warm'],['cool','Cool'],['mono','Black & White'],['vintage','Vintage'],['bright','Bright'],['soft','Soft']].map(([value,label]) => <button key={value} type="button" className={'tm-photo-filter-btn' + (profilePhotoFilter === value ? ' is-active' : '')} onClick={() => setProfilePhotoFilter(value)}>{label}</button>)}</div>
                 <div className="tm-photo-editor-actions"><button type="button" className="tm-btn tm-btn-secondary" onClick={closeProfilePhotoEditor} disabled={profilePhotoSaving}>Cancel</button><button type="button" className="tm-btn tm-btn-primary" onClick={saveEditedProfilePhoto} disabled={profilePhotoSaving}>{profilePhotoSaving ? 'Saving...' : 'Save Profile Photo'}</button></div>
