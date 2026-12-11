@@ -1567,6 +1567,23 @@ export default function App() {
     }
 
     try {
+      // Ask the server to check the live slot before creating the request.
+      // The database trigger checks again under a per-companion lock, so
+      // simultaneous requests cannot reserve the same time range.
+      const { data: slotAvailable, error: availabilityError } = await supabase.rpc(
+        'timemate_is_booking_slot_available',
+        {
+          p_companion_id: companion.id,
+          p_start_time: start.toISOString(),
+          p_end_time: end.toISOString()
+        }
+      );
+
+      if (availabilityError) throw availabilityError;
+      if (slotAvailable !== true) {
+        throw new Error('This companion is unavailable for the selected time. Please choose another slot.');
+      }
+
       const { data: createdBooking, error: bookingError } = await supabase
         .from('bookings')
         .insert({
