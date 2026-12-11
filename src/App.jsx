@@ -2482,6 +2482,17 @@ export default function App() {
     event.currentTarget.setPointerCapture?.(event.pointerId);
   }
 
+  function changeProfilePhotoZoom(nextZoom) {
+    const baseScale = Math.max(320 / (profilePhotoDraft?.width || 320), 320 / (profilePhotoDraft?.height || 320));
+    const maxX = Math.max(0, ((profilePhotoDraft?.width || 320) * baseScale * nextZoom - 320) / 2);
+    const maxY = Math.max(0, ((profilePhotoDraft?.height || 320) * baseScale * nextZoom - 320) / 2);
+    setProfilePhotoZoom(nextZoom);
+    setProfilePhotoOffset((current) => ({
+      x: Math.max(-maxX, Math.min(maxX, current.x)),
+      y: Math.max(-maxY, Math.min(maxY, current.y))
+    }));
+  }
+
   function nudgeProfilePhoto(dx, dy) {
     const baseScale = Math.max(320 / (profilePhotoDraft?.width || 320), 320 / (profilePhotoDraft?.height || 320));
     const maxX = Math.max(0, ((profilePhotoDraft?.width || 320) * baseScale * profilePhotoZoom - 320) / 2);
@@ -4780,7 +4791,7 @@ export default function App() {
                   <button type="button" onClick={() => nudgeProfilePhoto(0,12)} aria-label="Move photo down">↓</button>
                 </div>
                 <label>Photo Size / Zoom: {Math.round(profilePhotoZoom * 100)}%</label>
-                <input className="tm-input" type="range" min="1" max="2.5" step="0.05" value={profilePhotoZoom} onChange={(e) => setProfilePhotoZoom(Number(e.target.value))} />
+                <input className="tm-input" type="range" min="1" max="2.5" step="0.05" value={profilePhotoZoom} onChange={(e) => changeProfilePhotoZoom(Number(e.target.value))} />
                 <div className="tm-photo-editor-actions"><button type="button" className="tm-btn tm-btn-secondary" onClick={() => { setProfilePhotoZoom(1); setProfilePhotoOffset({x:0,y:0}); setProfilePhotoFilter('none'); }}>Reset Photo</button></div>
                 <label>Photo Filters</label>
                 <div className="tm-photo-filter-grid">{[['none','Original'],['warm','Warm'],['cool','Cool'],['mono','Black & White'],['vintage','Vintage'],['bright','Bright'],['soft','Soft']].map(([value,label]) => <button key={value} type="button" className={'tm-photo-filter-btn' + (profilePhotoFilter === value ? ' is-active' : '')} onClick={() => setProfilePhotoFilter(value)}>{label}</button>)}</div>
