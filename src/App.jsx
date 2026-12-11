@@ -1413,7 +1413,7 @@ export default function App() {
   }
 
   /* ==========================================
-     SUBMIT COMPANION APPLICATION
+     CREATE OR UPDATE COMPANION PROFILE
   ========================================== */
 
   async function deleteMyApplication() {
@@ -1480,11 +1480,6 @@ export default function App() {
       return;
     }
 
-    if (!platformSettings.allow_companion_applications) {
-      setError('New companion applications are currently paused by TimeMate.');
-      return;
-    }
-
     setError('');
     setSuccess('');
 
@@ -1520,7 +1515,9 @@ export default function App() {
         hourly_rate: rate,
         activities: applicationForm.activities,
         profile_photo_path: companionPhotoPath || existing?.profile_photo_path || null,
-        status: existing?.status || 'pending',
+        status: existing?.status === 'suspended' || existing?.status === 'rejected'
+          ? existing.status
+          : 'approved',
         is_available: existing?.is_available ?? true
       };
 
@@ -4713,9 +4710,6 @@ export default function App() {
                 <button
                   className="tm-btn tm-btn-secondary"
                   onClick={toggleAvailability}
-                  disabled={
-                    companionProfile.status !== 'approved'
-                  }
                 >
                   {companionProfile.is_available
                     ? 'Set Unavailable'
