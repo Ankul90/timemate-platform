@@ -4773,7 +4773,7 @@ export default function App() {
               <div className="tm-profile-photo-details">
                 <h3>{displayName}</h3>
                 <p>{user.email}</p>
-                <span className="tm-profile-photo-tip">Tap your photo to view it. Editing is available inside.</span>
+                <span className="tm-profile-photo-tip">Tap your photo to view it. Edit option appears after opening.</span>
               </div>
             </div>
 
@@ -4799,7 +4799,7 @@ export default function App() {
                       : <Avatar name={displayName} size="large" />}
                   </div>
                   <button type="button" className="tm-btn tm-btn-primary tm-photo-viewer-edit" onClick={() => { setShowProfilePhotoViewer(false); profilePhotoInputRef.current?.click(); }}>
-                    <ImageIcon size={17} /> Edit Profile Photo
+                    <ImageIcon size={17} /> Edit photo
                   </button>
                 </div>
               </div>
