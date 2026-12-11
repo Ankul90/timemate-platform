@@ -2501,14 +2501,6 @@ export default function App() {
     }
   }
 
-  /* OLD_PROFILE_PHOTO_UPLOAD_REMOVED */
-
-  /* ==========================================
-      PROFILE PHOTO UPLOAD
-  ========================================== */
-
-  /* async function uploadProfilePhoto(event) {
-
   /* ==========================================
      ADMIN DASHBOARD DATA
   ========================================== */
