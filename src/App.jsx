@@ -3159,18 +3159,7 @@ export default function App() {
                 </>
               )}
 
-              {false && authMode === 'login' && authMethod === 'email' && (
-                <>
-                  <label>Email Address</label>
-                  <input className="tm-input" type="email" placeholder="you@example.com" value={authForm.email}
-                    onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} required />
-                  <label>Password</label>
-                  <input className="tm-input" type="password" placeholder="Your password" value={authForm.password}
-                    onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
-                </>
-              )}
-
-              {authMode === 'forgot' && (
+{authMode === 'forgot' && (
                 <>
                   <label>Verified Email Address</label>
                   <input
