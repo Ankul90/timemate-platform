@@ -1455,7 +1455,7 @@ export default function App() {
       const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
       const filePath = `${user.id}/${Date.now()}.${extension}`;
       const { error: uploadError } = await supabase.storage
-        .from('timemate-companion-photos')
+        .from('avatars')
         .upload(filePath, file, {
           cacheControl: '3600',
           upsert: true,
@@ -3868,7 +3868,7 @@ export default function App() {
 
                         <Avatar
                           name={name}
-                          image={companion.profile_photo_path ? supabase.storage.from('timemate-companion-photos').getPublicUrl(companion.profile_photo_path).data.publicUrl : companion.profiles?.avatar_url}
+                          image={companion.profile_photo_path ? supabase.storage.from('avatars').getPublicUrl(companion.profile_photo_path).data.publicUrl : companion.profiles?.avatar_url}
                           size="large"
                         />
 
@@ -4501,7 +4501,7 @@ export default function App() {
               <div className="tm-profile-photo-section">
                 {companionPhotoPath ? (
                   <img
-                    src={supabase.storage.from('timemate-companion-photos').getPublicUrl(companionPhotoPath).data.publicUrl}
+                    src={supabase.storage.from('avatars').getPublicUrl(companionPhotoPath).data.publicUrl}
                     alt="Companion profile preview"
                     className="tm-companion-photo-preview"
                   />
@@ -4648,7 +4648,7 @@ export default function App() {
                 {companionProfile.profile_photo_path && (
                   <div className="tm-companion-status-photo-wrap">
                     <img
-                      src={supabase.storage.from('timemate-companion-photos').getPublicUrl(companionProfile.profile_photo_path).data.publicUrl}
+                      src={supabase.storage.from('avatars').getPublicUrl(companionProfile.profile_photo_path).data.publicUrl}
                       alt="Your companion profile"
                       className="tm-companion-photo-preview"
                     />
