@@ -4350,6 +4350,9 @@ export default function App() {
                         {booking.status === 'confirmed' && !booking.companion_completed_at && isCustomer && (
                           <p className="tm-booking-detail">Waiting for the companion to mark this service complete.</p>
                         )}
+                        {booking.status === 'confirmed' && booking.companion_completed_at && !booking.customer_completed_at && isCompanion && (
+                          <p className="tm-booking-detail"><strong>Completion submitted · Waiting for customer confirmation</strong></p>
+                        )}
 
                         {booking.status === 'pending' &&
                           isCompanion && (
