@@ -309,14 +309,16 @@ export default function App() {
     password: '',
     dateOfBirth: '',
     city: '',
-    gender: ''
+    gender: '',
+    accountMode: 'customer'
   });
 
   const [profileForm, setProfileForm] = useState({
     fullName: '',
     city: '',
     dateOfBirth: '',
-    gender: ''
+    gender: '',
+    accountMode: 'customer'
   });
 
   const [profileSongTitle, setProfileSongTitle] = useState('');
@@ -642,7 +644,8 @@ export default function App() {
         fullName: profileData.full_name || '',
         city: profileData.city || '',
         dateOfBirth: profileData.date_of_birth || '',
-        gender: profileData.gender || ''
+        gender: profileData.gender || '',
+        accountMode: ['customer', 'companion', 'both'].includes(profileData.account_mode) ? profileData.account_mode : 'customer'
       });
     }
 
@@ -1055,7 +1058,8 @@ export default function App() {
               full_name: authForm.fullName.trim(),
               date_of_birth: authForm.dateOfBirth,
               city: authForm.city.trim(),
-              gender: authForm.gender
+              gender: authForm.gender,
+              account_mode: authForm.accountMode
             }
           }
         });
@@ -1091,7 +1095,8 @@ export default function App() {
                 full_name: authForm.fullName.trim(),
                 date_of_birth: authForm.dateOfBirth,
                 city: authForm.city.trim(),
-                gender: authForm.gender
+                gender: authForm.gender,
+                account_mode: authForm.accountMode
               }
             }
           : { shouldCreateUser: false };
@@ -1212,6 +1217,7 @@ export default function App() {
           city: profileForm.city.trim(),
           date_of_birth: profileForm.dateOfBirth || null,
           gender: profileForm.gender || null,
+          account_mode: profileForm.accountMode,
           updated_at: new Date().toISOString()
         })
         .eq('id', user.id);
@@ -3068,6 +3074,13 @@ export default function App() {
                     required
                   />
 
+                  <label>How would you like to use TimeMate?</label>
+                  <select className="tm-input" value={authForm.accountMode} onChange={(e) => setAuthForm({ ...authForm, accountMode: e.target.value })} required>
+                    <option value="customer">Customer — Find and book companions</option>
+                    <option value="companion">Companion — Offer your time and services</option>
+                    <option value="both">Both — Use both experiences</option>
+                  </select>
+
                   <label>Gender</label>
                   <select className="tm-input" value={authForm.gender} onChange={(e) => setAuthForm({ ...authForm, gender: e.target.value })} required>
                     <option value="">Select your gender</option>
@@ -4753,6 +4766,14 @@ export default function App() {
                   })
                 }
               />
+
+              <label>Account Mode</label>
+              <select className="tm-input" value={profileForm.accountMode} onChange={(e) => setProfileForm({ ...profileForm, accountMode: e.target.value })} required>
+                <option value="customer">Customer — Find and book companions</option>
+                <option value="companion">Companion — Offer your time and services</option>
+                <option value="both">Both — Use both experiences</option>
+              </select>
+              <small className="tm-form-hint">You can change this choice anytime. Companion features remain subject to verification and approval.</small>
 
               <label>Gender</label>
               <select className="tm-input" value={profileForm.gender} onChange={(e) => setProfileForm({ ...profileForm, gender: e.target.value })}>
