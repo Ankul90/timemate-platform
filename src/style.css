@@ -3639,3 +3639,25 @@ body,
   .tm-photo-viewer { padding:18px; border-radius:22px; }
   .tm-photo-viewer-image { width:min(68vw,270px); }
 }
+
+
+/* Private chat message actions */
+.tm-message { touch-action: pan-y; }
+.tm-message-action-backdrop {
+  position:fixed; inset:0; z-index:10050; display:flex; align-items:flex-end;
+  justify-content:center; padding:16px; background:rgba(5,10,22,.58);
+  backdrop-filter:blur(5px);
+}
+.tm-message-action-sheet {
+  width:min(100%,440px); display:grid; gap:9px; padding:18px;
+  border:1px solid var(--tm-border,#d8dee8); border-radius:22px 22px 18px 18px;
+  background:var(--tm-card,#fff); color:var(--tm-text,#182235);
+  box-shadow:0 18px 60px rgba(0,0,0,.28);
+}
+.tm-message-action-sheet strong { font-size:1rem; padding:2px 4px 8px; }
+.tm-message-action-sheet button {
+  width:100%; min-height:48px; padding:12px 14px; border:1px solid var(--tm-border,#d8dee8);
+  border-radius:13px; background:var(--tm-surface,#f5f7fa); color:inherit;
+  font:inherit; font-weight:700; text-align:left; cursor:pointer;
+}
+.tm-message-action-sheet button.tm-danger-action { color:#b42318; }
