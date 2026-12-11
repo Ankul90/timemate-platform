@@ -3518,3 +3518,18 @@ body,
     padding: 22px 17px !important;
   }
 }
+
+
+/* Profile photo crop, zoom and filter editor */
+.tm-photo-editor { margin: 18px 0 24px; padding: 18px; border: 1px solid var(--tm-border, #d8dee8); border-radius: 18px; background: var(--tm-card, #fff); display: grid; gap: 12px; }
+.tm-photo-editor-heading, .tm-photo-editor-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.tm-photo-editor-heading h3 { margin:0 0 4px; }
+.tm-photo-editor-heading p { margin:0; opacity:.72; font-size:.9rem; }
+.tm-photo-editor-preview { width:min(100%, 320px); aspect-ratio:1; margin:0 auto; overflow:hidden; border-radius:50%; background:#e5e7eb; display:grid; place-items:center; }
+.tm-photo-editor-preview img { width:100%; height:100%; object-fit:cover; }
+.tm-photo-filter-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:8px; }
+.tm-photo-filter-btn { border:1px solid var(--tm-border, #d8dee8); border-radius:10px; padding:10px 8px; background:transparent; color:inherit; font:inherit; cursor:pointer; }
+.tm-photo-filter-btn.is-active { border-color:var(--tm-accent, #0f766e); background:color-mix(in srgb, var(--tm-accent, #0f766e) 13%, transparent); font-weight:700; }
+.tm-photo-editor-actions { justify-content:flex-end; flex-wrap:wrap; }
+.tm-photo-editor input[type="range"] { width:100%; accent-color:var(--tm-accent, #0f766e); }
+@media(max-width:480px) { .tm-photo-editor { padding:13px; } .tm-photo-editor-actions > button { flex:1; } }
