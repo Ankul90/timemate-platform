@@ -55,6 +55,17 @@ import TimeMateAIAssistant from './TimeMateAIAssistant.jsx';
 const APP_NAME = 'TimeMate';
 const MINIMUM_AGE = 18;
 
+const GLOBAL_COUNTRIES = [{"code":"IN","name":"India","currency":"INR","timezone":"Asia/Kolkata"},{"code":"US","name":"United States","currency":"USD","timezone":"America/New_York"},{"code":"GB","name":"United Kingdom","currency":"GBP","timezone":"Europe/London"},{"code":"CA","name":"Canada","currency":"CAD","timezone":"America/Toronto"},{"code":"AU","name":"Australia","currency":"AUD","timezone":"Australia/Sydney"},{"code":"AE","name":"United Arab Emirates","currency":"AED","timezone":"Asia/Dubai"},{"code":"SG","name":"Singapore","currency":"SGD","timezone":"Asia/Singapore"},{"code":"NZ","name":"New Zealand","currency":"NZD","timezone":"Pacific/Auckland"},{"code":"DE","name":"Germany","currency":"EUR","timezone":"Europe/Berlin"},{"code":"FR","name":"France","currency":"EUR","timezone":"Europe/Paris"},{"code":"ES","name":"Spain","currency":"EUR","timezone":"Europe/Madrid"},{"code":"IT","name":"Italy","currency":"EUR","timezone":"Europe/Rome"},{"code":"NL","name":"Netherlands","currency":"EUR","timezone":"Europe/Amsterdam"},{"code":"IE","name":"Ireland","currency":"EUR","timezone":"Europe/Dublin"},{"code":"JP","name":"Japan","currency":"JPY","timezone":"Asia/Tokyo"},{"code":"KR","name":"South Korea","currency":"KRW","timezone":"Asia/Seoul"},{"code":"MY","name":"Malaysia","currency":"MYR","timezone":"Asia/Kuala_Lumpur"},{"code":"TH","name":"Thailand","currency":"THB","timezone":"Asia/Bangkok"},{"code":"PH","name":"Philippines","currency":"PHP","timezone":"Asia/Manila"},{"code":"ID","name":"Indonesia","currency":"IDR","timezone":"Asia/Jakarta"},{"code":"PK","name":"Pakistan","currency":"PKR","timezone":"Asia/Karachi"},{"code":"BD","name":"Bangladesh","currency":"BDT","timezone":"Asia/Dhaka"},{"code":"LK","name":"Sri Lanka","currency":"LKR","timezone":"Asia/Colombo"},{"code":"SA","name":"Saudi Arabia","currency":"SAR","timezone":"Asia/Riyadh"},{"code":"QA","name":"Qatar","currency":"QAR","timezone":"Asia/Qatar"},{"code":"KW","name":"Kuwait","currency":"KWD","timezone":"Asia/Kuwait"},{"code":"OM","name":"Oman","currency":"OMR","timezone":"Asia/Muscat"},{"code":"ZA","name":"South Africa","currency":"ZAR","timezone":"Africa/Johannesburg"},{"code":"BR","name":"Brazil","currency":"BRL","timezone":"America/Sao_Paulo"},{"code":"MX","name":"Mexico","currency":"MXN","timezone":"America/Mexico_City"},{"code":"CH","name":"Switzerland","currency":"CHF","timezone":"Europe/Zurich"},{"code":"SE","name":"Sweden","currency":"SEK","timezone":"Europe/Stockholm"},{"code":"NO","name":"Norway","currency":"NOK","timezone":"Europe/Oslo"},{"code":"DK","name":"Denmark","currency":"DKK","timezone":"Europe/Copenhagen"},{"code":"TR","name":"Türkiye","currency":"TRY","timezone":"Europe/Istanbul"}];
+const COUNTRY_BY_CODE = Object.fromEntries(GLOBAL_COUNTRIES.map((country) => [country.code, country]));
+function countryCurrency(code) { return COUNTRY_BY_CODE[code]?.currency || 'USD'; }
+function countryTimezone(code) { return COUNTRY_BY_CODE[code]?.timezone || 'UTC'; }
+function countryOptions(selectedCode, onChange, required = true) {
+  return <select className="tm-input" value={selectedCode || 'IN'} onChange={onChange} required={required}>
+    {GLOBAL_COUNTRIES.map((country) => <option key={country.code} value={country.code}>{country.name} ({country.code}) · {country.currency}</option>)}
+  </select>;
+}
+
+
 const ACTIVITIES = [
   'Coffee & Conversation',
   'City Exploration',
@@ -317,11 +328,13 @@ export default function App() {
 
   const [authForm, setAuthForm] = useState({
     fullName: '',
+    countryCode: 'IN',
     phone: '',
     email: '',
     password: '',
     dateOfBirth: '',
     city: '',
+    region: '',
     gender: '',
     accountMode: 'customer'
   });
@@ -329,6 +342,8 @@ export default function App() {
   const [profileForm, setProfileForm] = useState({
     fullName: '',
     city: '',
+    region: '',
+    countryCode: 'IN',
     dateOfBirth: '',
     gender: '',
     accountMode: 'customer'
@@ -553,8 +568,10 @@ export default function App() {
         item.city || item.profiles?.city || '';
 
       const bio = item.bio || '';
+      const country = COUNTRY_BY_CODE[item.country_code || item.profiles?.country_code]?.name || item.country_code || '';
+      const region = item.region || item.profiles?.region || '';
 
-      return `${name} ${city} ${bio}`
+      return `${name} ${city} ${region} ${country} ${bio}`
         .toLowerCase()
         .includes(search);
     });
@@ -652,6 +669,11 @@ export default function App() {
 
     let profileData = data || null;
     const signupGender = user?.user_metadata?.gender;
+    const signupCountry = user?.user_metadata?.country_code || 'IN';
+    if (profileData && (profileData.country_code !== signupCountry || !profileData.preferred_currency)) {
+      const { error: countrySyncError } = await supabase.from('profiles').update({ country_code: signupCountry, preferred_currency: countryCurrency(signupCountry), timezone: countryTimezone(signupCountry), preferred_language: user?.user_metadata?.preferred_language || 'en', updated_at: new Date().toISOString() }).eq('id', user.id);
+      if (!countrySyncError) profileData = { ...profileData, country_code: signupCountry, preferred_currency: countryCurrency(signupCountry), timezone: countryTimezone(signupCountry) };
+    }
     if (profileData && !profileData.gender && signupGender) {
       const { error: genderSyncError } = await supabase
         .from('profiles')
@@ -666,6 +688,8 @@ export default function App() {
       setProfileForm({
         fullName: profileData.full_name || '',
         city: profileData.city || '',
+        region: profileData.region || '',
+        countryCode: profileData.country_code || user?.user_metadata?.country_code || 'IN',
         dateOfBirth: profileData.date_of_birth || '',
         gender: profileData.gender || '',
         accountMode: ['customer', 'companion', 'both'].includes(profileData.account_mode) ? profileData.account_mode : 'customer'
@@ -724,7 +748,7 @@ export default function App() {
       const { data: profilesData, error: profilesError } =
         await supabase
           .from('profiles')
-          .select('id, full_name, city, avatar_url, gender')
+          .select('id, full_name, city, region, country_code, preferred_currency, avatar_url, gender')
           .in('id', userIds);
 
       if (profilesError) throw profilesError;
@@ -779,7 +803,7 @@ export default function App() {
     if (otherIds.length) {
       const { data: profileRows, error: profileError } = await supabase
         .from('profiles')
-        .select('id, full_name, city, avatar_url, gender')
+        .select('id, full_name, city, region, country_code, preferred_currency, avatar_url, gender')
         .in('id', otherIds);
       if (profileError) throw profileError;
       profileMap = new Map((profileRows || []).map((item) => [item.id, item]));
@@ -858,7 +882,7 @@ export default function App() {
     if (otherUserIds.length) {
       const { data: bookingProfiles, error: bookingProfilesError } = await supabase
         .from('profiles')
-        .select('id, full_name, city, avatar_url, gender')
+        .select('id, full_name, city, region, country_code, preferred_currency, avatar_url, gender')
         .in('id', otherUserIds);
       if (bookingProfilesError) throw bookingProfilesError;
       bookingProfileMap = new Map((bookingProfiles || []).map((item) => [item.id, item]));
@@ -1055,7 +1079,7 @@ export default function App() {
       return;
     }
 
-    if (authMode === 'signup' && (!authForm.fullName.trim() || !authForm.dateOfBirth || ageFromDate(authForm.dateOfBirth) < MINIMUM_AGE || !authForm.city.trim() || !authForm.gender)) {
+    if (authMode === 'signup' && (!authForm.fullName.trim() || !authForm.dateOfBirth || ageFromDate(authForm.dateOfBirth) < MINIMUM_AGE || !authForm.city.trim() || !authForm.countryCode || !authForm.gender)) {
       setError('Complete your name, date of birth (18+), city and gender.');
       return;
     }
@@ -1121,6 +1145,10 @@ export default function App() {
               full_name: authForm.fullName.trim(),
               date_of_birth: authForm.dateOfBirth,
               city: authForm.city.trim(),
+              country_code: authForm.countryCode,
+              preferred_currency: countryCurrency(authForm.countryCode),
+              timezone: countryTimezone(authForm.countryCode),
+              preferred_language: 'en',
               gender: authForm.gender,
               account_mode: authForm.accountMode
             }
@@ -1158,6 +1186,10 @@ export default function App() {
                 full_name: authForm.fullName.trim(),
                 date_of_birth: authForm.dateOfBirth,
                 city: authForm.city.trim(),
+                country_code: authForm.countryCode,
+                preferred_currency: countryCurrency(authForm.countryCode),
+                timezone: countryTimezone(authForm.countryCode),
+                preferred_language: 'en',
                 gender: authForm.gender,
                 account_mode: authForm.accountMode
               }
@@ -1278,6 +1310,10 @@ export default function App() {
         .update({
           full_name: profileForm.fullName.trim(),
           city: profileForm.city.trim(),
+          region: profileForm.region.trim() || null,
+          country_code: profileForm.countryCode,
+          preferred_currency: countryCurrency(profileForm.countryCode),
+          timezone: countryTimezone(profileForm.countryCode),
           date_of_birth: profileForm.dateOfBirth || null,
           gender: profileForm.gender || null,
           account_mode: profileForm.accountMode,
@@ -1340,9 +1376,9 @@ export default function App() {
         display_font_size: ['small', 'medium', 'large'].includes(platformSettings.display_font_size) ? platformSettings.display_font_size : 'medium',
         display_density: ['compact', 'comfortable'].includes(platformSettings.display_density) ? platformSettings.display_density : 'comfortable',
         display_home: ['explore', 'feed'].includes(platformSettings.display_home) ? platformSettings.display_home : 'explore',
-        enabled_countries: [...new Set((Array.isArray(platformSettings.enabled_countries) ? platformSettings.enabled_countries : ['IN']).filter(code => ['IN','US','GB','CA','AU','AE','SG'].includes(code)))],
-        default_country: ['IN','US','GB','CA','AU','AE','SG'].includes(platformSettings.default_country) ? platformSettings.default_country : 'IN',
-        default_currency: ({IN:'INR',US:'USD',GB:'GBP',CA:'CAD',AU:'AUD',AE:'AED',SG:'SGD'})[platformSettings.default_country] || 'INR',
+        enabled_countries: [...new Set((Array.isArray(platformSettings.enabled_countries) ? platformSettings.enabled_countries : ['IN']).filter(code => COUNTRY_BY_CODE[code]))],
+        default_country: COUNTRY_BY_CODE[platformSettings.default_country] ? platformSettings.default_country : 'IN',
+        default_currency: countryCurrency(platformSettings.default_country || 'IN'),
         activity_categories: Array.isArray(platformSettings.activity_categories) && platformSettings.activity_categories.length
           ? [...new Set(platformSettings.activity_categories.map((item) => String(item).trim()).filter(Boolean))].slice(0, 40)
           : ACTIVITIES
@@ -1568,6 +1604,9 @@ export default function App() {
         user_id: user.id,
         bio: applicationForm.bio.trim(),
         city: applicationForm.city.trim(),
+        country_code: profile?.country_code || profileForm.countryCode || 'IN',
+        currency_code: profile?.preferred_currency || countryCurrency(profile?.country_code || 'IN'),
+        timezone: profile?.timezone || countryTimezone(profile?.country_code || 'IN'),
         hourly_rate: rate,
         activities: applicationForm.activities,
         profile_photo_path: companionPhotoPath || existing?.profile_photo_path || null,
@@ -3444,6 +3483,9 @@ export default function App() {
                     required
                   />
 
+                  <label>Country</label>
+                  {countryOptions(authForm.countryCode, (e) => setAuthForm({ ...authForm, countryCode: e.target.value }))}
+
                   <label>City</label>
 
                   <input
@@ -5240,6 +5282,12 @@ export default function App() {
                 <option value="Other">Other</option>
                 <option value="Prefer not to say">Prefer not to say</option>
               </select>
+
+              <label>Country</label>
+              {countryOptions(profileForm.countryCode, (e) => setProfileForm({ ...profileForm, countryCode: e.target.value }))}
+
+              <label>State / Region</label>
+              <input className="tm-input" type="text" value={profileForm.region} onChange={(e) => setProfileForm({ ...profileForm, region: e.target.value })} placeholder="State / Province / Region" />
 
               <label>City</label>
 
