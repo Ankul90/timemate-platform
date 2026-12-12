@@ -4565,3 +4565,80 @@ body::before {
     background-color: #111a2c !important;
   }
 }
+
+
+/* GLOBAL READABILITY FIX: apply to every signed-in page, including companion application.
+   Text remains crisp; dark glass is applied to surfaces only. */
+#root :is(.tm-page,.tm-dashboard-page,.tm-auth-page) {
+  color: #f5f7ff !important;
+}
+#root :is(.tm-page,.tm-dashboard-page,.tm-auth-page) :is(
+  h1,h2,h3,h4,h5,h6,strong,label,legend,th,
+  .tm-brand,.tm-nav-link,.tm-profile-shortcut,.tm-section-heading,
+  .tm-form label,.tm-checkbox-option,.tm-detail-row strong
+) {
+  color: #f7f8ff !important;
+  opacity: 1 !important;
+}
+#root :is(.tm-page,.tm-dashboard-page,.tm-auth-page) :is(
+  p,small,.tm-muted,.tm-header-tag,.tm-location,.tm-companion-bio,
+  .tm-detail-row span,.tm-form small,.tm-auth-legal
+) {
+  color: #c5cede !important;
+  opacity: 1 !important;
+}
+#root :is(.tm-page,.tm-dashboard-page,.tm-auth-page) :is(
+  .tm-content-card,.tm-list-card,.tm-panel,.tm-owner-panel,.tm-owner-sidebar,
+  .tm-social-post,.tm-social-compose,.tm-companion-card,.tm-chat-window,
+  .tm-personal-settings-group,.tm-platform-settings-group,.tm-photo-editor,
+  .tm-owner-metric,.tm-application-status,.tm-profile-photo-section,
+  .tm-checkbox-option,.tm-empty-state,.tm-modal,.tm-notification-panel,
+  .tm-notification-item,.tm-auth-card
+) {
+  background: rgba(20,29,46,.96) !important;
+  color: #f7f8ff !important;
+  border-color: #3b4961 !important;
+}
+#root :is(.tm-page,.tm-dashboard-page,.tm-auth-page) :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),
+  textarea,select,.tm-input
+) {
+  background: #0d1728 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid #53627d !important;
+  caret-color: #ffffff !important;
+}
+#root :is(.tm-page,.tm-dashboard-page,.tm-auth-page) :is(input,textarea,select)::placeholder {
+  color: #aebbd0 !important;
+  -webkit-text-fill-color: #aebbd0 !important;
+  opacity: 1 !important;
+}
+#root :is(.tm-page,.tm-dashboard-page,.tm-auth-page) :is(input,textarea,select):focus {
+  border-color: #a78bfa !important;
+  outline: 2px solid rgba(167,139,250,.22) !important;
+  outline-offset: 1px;
+}
+#root :is(.tm-page,.tm-dashboard-page,.tm-auth-page) .tm-checkbox-option {
+  background: #111d30 !important;
+  color: #f2f5ff !important;
+  border: 1px solid #3b4961 !important;
+}
+#root :is(.tm-page,.tm-dashboard-page,.tm-auth-page) :is(.tm-upload-area,.tm-upload-box,.tm-photo-upload,.tm-file-upload) {
+  background: #111d30 !important;
+  color: #f2f5ff !important;
+  border-color: #53627d !important;
+}
+#root :is(.tm-page,.tm-dashboard-page,.tm-auth-page) :is(.tm-btn-secondary,.tm-header-action-button,.tm-icon-btn) {
+  background: #263650 !important;
+  color: #ffffff !important;
+  border-color: #53627d !important;
+}
+#root :is(.tm-page,.tm-dashboard-page,.tm-auth-page) :is(.tm-btn-primary,.tm-search-bar button) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+#root :is(.tm-page,.tm-dashboard-page,.tm-auth-page) input[type="checkbox"],
+#root :is(.tm-page,.tm-dashboard-page,.tm-auth-page) input[type="radio"] {
+  accent-color: #a78bfa;
+}
