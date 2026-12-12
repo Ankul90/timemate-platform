@@ -5965,15 +5965,7 @@ export default function App() {
                         <section className="tm-platform-settings-group">
                           <h3>Supported countries</h3>
                           <p>Enable at least one country. Currency codes are assigned from this supported list.</p>
-                          {[
-                            { code: 'IN', name: 'India', currency: 'INR', symbol: '₹' },
-                            { code: 'US', name: 'United States', currency: 'USD', symbol: '$' },
-                            { code: 'GB', name: 'United Kingdom', currency: 'GBP', symbol: '£' },
-                            { code: 'CA', name: 'Canada', currency: 'CAD', symbol: '$' },
-                            { code: 'AU', name: 'Australia', currency: 'AUD', symbol: '$' },
-                            { code: 'AE', name: 'United Arab Emirates', currency: 'AED', symbol: 'د.إ' },
-                            { code: 'SG', name: 'Singapore', currency: 'SGD', symbol: '$' }
-                          ].map((country) => {
+                          {GLOBAL_COUNTRIES.map((country) => {
                             const enabled = (platformSettings.enabled_countries || ['IN']).includes(country.code);
                             return (
                               <label key={country.code} className="tm-owner-list-row" style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
@@ -5993,7 +5985,7 @@ export default function App() {
                                     if (!next.includes(platformSettings.default_country)) {
                                       const nextDefault = next[0];
                                       updatePlatformSetting('default_country', nextDefault);
-                                      updatePlatformSetting('default_currency', ({ IN: 'INR', US: 'USD', GB: 'GBP', CA: 'CAD', AU: 'AUD', AE: 'AED', SG: 'SGD' })[nextDefault]);
+                                      updatePlatformSetting('default_currency', countryCurrency(nextDefault));
                                     }
                                   }}
                                 />
