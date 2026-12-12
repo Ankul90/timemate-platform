@@ -253,7 +253,7 @@ export default function App() {
   const [personalDisplay, setPersonalDisplay] = useState(() => {
     try {
       return {
-        theme: (() => { const savedTheme = localStorage.getItem('timemate-personal-theme'); const themeVersion = localStorage.getItem('timemate-theme-version'); if (themeVersion !== '2') { localStorage.setItem('timemate-theme-version', '2'); return 'dark'; } return ['dark', 'light'].includes(savedTheme) ? savedTheme : 'dark'; })(),
+        theme: (() => { const savedTheme = localStorage.getItem('timemate-personal-theme'); const themeVersion = localStorage.getItem('timemate-theme-version'); if (themeVersion !== '2') { localStorage.setItem('timemate-personal-theme', 'dark'); localStorage.setItem('timemate-theme-version', '2'); return 'dark'; } return ['dark', 'light'].includes(savedTheme) ? savedTheme : 'dark'; })(),
         accent: localStorage.getItem('timemate-personal-accent') || '#6d5dfc',
         fontSize: localStorage.getItem('timemate-personal-font-size') || 'medium',
         density: localStorage.getItem('timemate-personal-density') || 'comfortable'
