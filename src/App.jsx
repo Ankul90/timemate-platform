@@ -5098,6 +5098,7 @@ export default function App() {
                       onMouseUp={cancelMessageLongPress}
                       onMouseLeave={cancelMessageLongPress}
                     >
+                      {message.forwarded_from_message_id && <div className="tm-message-forwarded-label">↗ Forwarded</div>}
                       {message.reply_to_message_id && <div className="tm-message-reply-preview">↪ Replying to {messages.find((item) => item.id === message.reply_to_message_id)?.message_text || 'an earlier message'}</div>}
                       <p>{message.deleted_for_everyone ? 'This message was deleted.' : message.message_text}</p>
                       {!message.deleted_for_everyone && message.signed_media_url && (
