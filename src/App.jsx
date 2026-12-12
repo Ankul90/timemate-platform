@@ -273,6 +273,7 @@ export default function App() {
   const [myPayoutRequests, setMyPayoutRequests] = useState([]);
   const [walletLedger, setWalletLedger] = useState([]);
   const [walletBalancePaise, setWalletBalancePaise] = useState(0);
+  const [walletPendingPaise, setWalletPendingPaise] = useState(0);
   const [payingBookingId, setPayingBookingId] = useState(null);
   const [adminFinancials, setAdminFinancials] = useState([]);
   const [commissionBps, setCommissionBps] = useState(1500);
@@ -3057,7 +3058,8 @@ export default function App() {
       .eq('user_id', user.id).order('created_at', { ascending: false });
     if (walletError) { setError(getErrorMessage(walletError)); return; }
     setWalletLedger(data || []);
-    setWalletBalancePaise((data || []).reduce((sum, row) => sum + Number(row.amount_paise || 0), 0));
+    setWalletBalancePaise((data || []).filter((row) => ['booking_earning','payout_hold','payout_release'].includes(row.entry_type)).reduce((sum, row) => sum + Number(row.amount_paise || 0), 0));
+    setWalletPendingPaise((data || []).filter((row) => row.entry_type === 'booking_pending').reduce((sum, row) => sum + Number(row.amount_paise || 0), 0));
   }
 
   useEffect(() => {
@@ -5341,7 +5343,8 @@ export default function App() {
               <section className="tm-personal-settings-group tm-member-support">
                 <h2><Wallet size={19}/> Companion Wallet & Payouts</h2>
                 <p>Your available balance comes from verified customer payments, less payout holds. Payouts are reviewed by the Owner. Never enter bank passwords, OTPs or card details.</p>
-                <div className="tm-owner-metric"><span>Available wallet balance</span><strong>{formatCurrency(walletBalancePaise / 100)}</strong><small>{walletLedger.length} wallet ledger entries</small></div>
+                <div className="tm-owner-metric"><span>Available wallet balance</span><strong>{formatCurrency(walletBalancePaise / 100)}</strong><small>Ready for an eligible payout request</small></div>
+                <div className="tm-owner-metric"><span>Pending booking earnings</span><strong>{formatCurrency(walletPendingPaise / 100)}</strong><small>Released only after both sides confirm booking completion</small></div>
                 <form className="tm-member-support-form" onSubmit={submitPayoutRequest}>
                   <label>Requested amount (INR)</label>
                   <input className="tm-input" type="number" min="1" step="0.01" required value={payoutForm.amount} onChange={event => setPayoutForm(current => ({...current,amount:event.target.value}))} placeholder="Enter amount"/>
@@ -5774,7 +5777,7 @@ export default function App() {
                               <div className="tm-owner-metrics">
                                 <article className="tm-owner-metric"><span>Verified Razorpay payments</span><strong>{formatCurrency(paidGross)}</strong><small>{adminFinancials.length} paid booking transactions</small></article>
                                 <article className="tm-owner-metric"><span>TimeMate commission</span><strong>{formatCurrency(commissionTotal)}</strong><small>Snapshot rate saved per booking</small></article>
-                                <article className="tm-owner-metric"><span>Companion net earnings</span><strong>{formatCurrency(companionNetTotal)}</strong><small>Credited to companion wallet ledger</small></article>
+                                <article className="tm-owner-metric"><span>Companion net earnings</span><strong>{formatCurrency(companionNetTotal)}</strong><small>Net companion share after commission; available after completion</small></article>
                                 <article className="tm-owner-metric"><span>Current commission rate</span><strong>{(commissionBps / 100).toFixed(2)}%</strong><small>Applies to new payment orders</small></article>
                                 <article className="tm-owner-metric"><span>Total booking value</span><strong>{formatCurrency(totalBookingValue)}</strong><small>{adminBookings.length} booking records · all statuses</small></article>
                                 <article className="tm-owner-metric"><span>Completed booking value</span><strong>{formatCurrency(completedValue)}</strong><small>{adminBookings.filter(item => item.status === 'completed').length} completed bookings · not verified as paid</small></article>
@@ -5835,7 +5838,7 @@ export default function App() {
                               <div className="tm-owner-row-actions">
                                 <button type="button" disabled={request.status === 'paid'} onClick={() => updatePayoutRequest(request.id,{status:'approved',admin_note:note,payment_reference:reference})}>Approve</button>
                                 <button type="button" className="danger" disabled={request.status === 'paid'} onClick={() => updatePayoutRequest(request.id,{status:'rejected',admin_note:note,payment_reference:reference})}>Reject</button>
-                                <button type="button" disabled={request.status === 'paid' || !reference.trim()} onClick={() => updatePayoutRequest(request.id,{status:'paid',admin_note:note,payment_reference:reference})}>Mark Paid</button>
+                                <button type="button" disabled={!['approved','processing'].includes(request.status) || !reference.trim()} onClick={() => updatePayoutRequest(request.id,{status:'paid',admin_note:note,payment_reference:reference})}>Mark Paid</button>
                               </div>
                             </section>
                           );
