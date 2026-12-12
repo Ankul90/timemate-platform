@@ -597,6 +597,10 @@ export default function App() {
     const next = language === 'hi' ? 'hi' : 'en';
     setUiLanguage(next);
     try { localStorage.setItem('timemate-ui-language', next); } catch { /* storage may be unavailable */ }
+    if (user?.id) {
+      supabase.from('profiles').update({ preferred_language: next, updated_at: new Date().toISOString() }).eq('id', user.id)
+        .then(({ error }) => { if (error) console.warn('Language preference was not saved to profile:', error.message); });
+    }
   }
 
   const uiText = uiLanguage === 'hi'
@@ -780,6 +784,10 @@ export default function App() {
     }
 
     setProfile(profileData);
+    if (profileData?.preferred_language === 'hi' || profileData?.preferred_language === 'en') {
+      setUiLanguage(profileData.preferred_language);
+      try { localStorage.setItem('timemate-ui-language', profileData.preferred_language); } catch { /* ignore */ }
+    }
 
     if (profileData) {
       setProfileForm({
