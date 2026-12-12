@@ -28,6 +28,7 @@ import {
   MessageCircle,
   MoreHorizontal,
   Pencil,
+  Paperclip,
   Trash2,
   Trash,
   Search,
@@ -439,6 +440,8 @@ export default function App() {
   });
 
   const [messageText, setMessageText] = useState('');
+  const [messageFile, setMessageFile] = useState(null);
+  const [replyToMessage, setReplyToMessage] = useState(null);
   const [chatSearchText, setChatSearchText] = useState('');
   const [chatSearchResults, setChatSearchResults] = useState([]);
   const [chatSearchLoading, setChatSearchLoading] = useState(false);
@@ -2481,11 +2484,20 @@ export default function App() {
         ]);
         if (reactionError) throw reactionError;
         if (receiptError) throw receiptError;
-        setMessages(rows.map((item) => ({
-          ...item,
-          reactions: (reactions || []).filter((reaction) => reaction.message_id === item.id),
-          receipts: (receipts || []).filter((receipt) => receipt.message_id === item.id)
-        })));
+        const enriched = await Promise.all(rows.map(async (item) => {
+          let signedMediaUrl = null;
+          if (item.media_url) {
+            const { data: signed } = await supabase.storage.from('timemate-chat-media').createSignedUrl(item.media_url, 3600);
+            signedMediaUrl = signed?.signedUrl || null;
+          }
+          return {
+            ...item,
+            signed_media_url: signedMediaUrl,
+            reactions: (reactions || []).filter((reaction) => reaction.message_id === item.id),
+            receipts: (receipts || []).filter((receipt) => receipt.message_id === item.id)
+          };
+        }));
+        setMessages(enriched);
         if (user?.id) {
           const unread = rows.filter((item) => item.sender_id !== user.id && !(receipts || []).some((receipt) => receipt.message_id === item.id && receipt.user_id === user.id && receipt.read_at));
           if (unread.length) {
@@ -2579,33 +2591,41 @@ export default function App() {
 
   async function sendMessage(event) {
     event.preventDefault();
-
     if (!user?.id || !selectedConversation?.id) return;
-
     const content = messageText.trim();
-
-    if (!content) return;
-
-    if (content.length > 3000) {
-      setError('Message is too long. Maximum 3000 characters.');
-      return;
-    }
-
+    const file = messageFile;
+    if (!content && !file) return;
+    if (content.length > 3000) { setError('Message is too long. Maximum 3000 characters.'); return; }
+    if (file && file.size > 25 * 1024 * 1024) { setError('Chat attachments must be 25 MB or smaller.'); return; }
     setError('');
-
     try {
-      const { error: sendError } = await supabase
-        .from('messages')
-        .insert({
-          conversation_id: selectedConversation.id,
-          sender_id: user.id,
-          message_text: content
-        });
-
+      let mediaPath = null;
+      let messageType = 'text';
+      if (file) {
+        const allowed = ['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','audio/webm','audio/ogg','audio/mpeg','application/pdf','text/plain'];
+        if (!allowed.includes(file.type)) throw new Error('This file type is not supported in chat.');
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-100) || 'attachment';
+        mediaPath = user.id + '/' + selectedConversation.id + '/' + Date.now() + '-' + safeName;
+        const { error: uploadError } = await supabase.storage.from('timemate-chat-media').upload(mediaPath, file, { upsert: false, contentType: file.type });
+        if (uploadError) throw uploadError;
+        messageType = file.type.startsWith('image/') ? 'image' : file.type.startsWith('video/') ? 'video' : file.type.startsWith('audio/') ? 'voice' : 'file';
+      }
+      const fallbackText = file ? (messageType === 'image' ? '[Image]' : messageType === 'video' ? '[Video]' : messageType === 'voice' ? '[Voice message]' : '[File]') + ' ' + file.name : content;
+      const { error: sendError } = await supabase.from('messages').insert({
+        conversation_id: selectedConversation.id,
+        sender_id: user.id,
+        message_text: content || fallbackText,
+        message_type: messageType,
+        media_url: mediaPath,
+        media_name: file?.name || null,
+        media_mime_type: file?.type || null,
+        reply_to_message_id: replyToMessage?.id || null
+      });
       if (sendError) throw sendError;
-
       setMessageText('');
-
+      setMessageFile(null);
+      setReplyToMessage(null);
+      await updateTypingStatus(false);
       await loadMessages(selectedConversation.id);
     } catch (err) {
       setError(getErrorMessage(err));
@@ -5033,7 +5053,14 @@ export default function App() {
                       onMouseUp={cancelMessageLongPress}
                       onMouseLeave={cancelMessageLongPress}
                     >
+                      {message.reply_to_message_id && <div className="tm-message-reply-preview">↪ Replying to {messages.find((item) => item.id === message.reply_to_message_id)?.message_text || 'an earlier message'}</div>}
                       <p>{message.deleted_for_everyone ? 'This message was deleted.' : message.message_text}</p>
+                      {!message.deleted_for_everyone && message.signed_media_url && (
+                        message.message_type === 'image' ? <a href={message.signed_media_url} target="_blank" rel="noreferrer"><img className="tm-chat-attachment-image" src={message.signed_media_url} alt={message.media_name || 'Chat image'} loading="lazy"/></a>
+                        : message.message_type === 'video' ? <video className="tm-chat-attachment-video" src={message.signed_media_url} controls playsInline preload="metadata"/>
+                        : message.message_type === 'voice' ? <audio className="tm-chat-attachment-audio" src={message.signed_media_url} controls preload="none"/>
+                        : <a className="tm-chat-attachment-file" href={message.signed_media_url} target="_blank" rel="noreferrer"><Paperclip size={15}/>{message.media_name || 'Download attachment'}</a>
+                      )}
                       {!message.deleted_for_everyone && <div className="tm-message-reactions">
                         {['👍','❤️','😂','😮','👏'].map((reaction) => {
                           const count = (message.reactions || []).filter((item) => item.reaction === reaction).length;
@@ -5045,6 +5072,7 @@ export default function App() {
                         {formatDateTime(message.created_at)}
                         {message.edited_at && !message.deleted_for_everyone ? ' · Edited' : ''}
                         {!message.deleted_for_everyone && message.sender_id === user.id && ' · Edited anytime'}
+                        {message.sender_id === user.id && (message.receipts || []).some((receipt) => receipt.user_id !== user.id && receipt.read_at) ? ' · Read' : message.sender_id === user.id && (message.receipts || []).some((receipt) => receipt.user_id !== user.id && receipt.delivered_at) ? ' · Delivered' : ''}
                       </small>
                     </div>
                   ))}
@@ -5073,6 +5101,11 @@ export default function App() {
                               <ChevronRight size={18}/>
                             </button>
                           )}
+                          <button type="button" className="tm-message-action-option" onClick={() => { setReplyToMessage(messageActionTarget); setMessageActionTarget(null); }}>
+                            <span className="tm-message-action-icon"><MessageCircle size={19}/></span>
+                            <span className="tm-message-action-copy"><strong>Reply</strong><small>Reply to this message</small></span>
+                            <ChevronRight size={18}/>
+                          </button>
                           <button type="button" className="tm-message-action-option" onClick={() => handleMessageAction('delete_me', messageActionTarget)}>
                             <span className="tm-message-action-icon tm-hide-icon"><Trash2 size={19}/></span>
                             <span className="tm-message-action-copy"><strong>Delete for me</strong><small>Remove it only from your chat</small></span>
@@ -5101,10 +5134,16 @@ export default function App() {
                 </div>
 
                 {chatTyping && <div className="tm-chat-typing-indicator">{selectedConversation.other_profile?.full_name || 'Member'} is typing…</div>}
+                {replyToMessage && <div className="tm-chat-replying"><span>Replying to: {(replyToMessage.message_text || '').slice(0,100)}</span><button type="button" onClick={() => setReplyToMessage(null)}>Cancel</button></div>}
+                {messageFile && <div className="tm-chat-file-pending"><span>{messageFile.name}</span><button type="button" onClick={() => setMessageFile(null)}>Remove</button></div>}
                 <form
                   className="tm-chat-input"
                   onSubmit={sendMessage}
                 >
+                  <label className="tm-chat-attach-button" title="Attach image, video, audio or document">
+                    <Paperclip size={19}/>
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,audio/webm,audio/ogg,audio/mpeg,application/pdf,text/plain" hidden onChange={(event) => setMessageFile(event.target.files?.[0] || null)}/>
+                  </label>
                   <input
                     className="tm-input"
                     type="text"
