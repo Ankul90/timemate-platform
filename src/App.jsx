@@ -279,6 +279,9 @@ export default function App() {
   const [notifications, setNotifications] = useState([]);
   const [conversations, setConversations] = useState([]);
   const [messages, setMessages] = useState([]);
+  const [chatTyping, setChatTyping] = useState(false);
+  const [chatPreferences, setChatPreferences] = useState({ is_pinned: false, is_archived: false, is_muted: false });
+  const typingTimerRef = useRef(null);
   const [messageActionTarget, setMessageActionTarget] = useState(null);
   const messageLongPressTimer = useRef(null);
 
@@ -2458,15 +2461,110 @@ export default function App() {
 
       if (messageError) throw messageError;
 
-      setMessages(data || []);
+      const rows = data || [];
+      if (rows.length) {
+        const ids = rows.map((item) => item.id);
+        const [{ data: reactions, error: reactionError }, { data: receipts, error: receiptError }] = await Promise.all([
+          supabase.from('message_reactions').select('message_id,user_id,reaction').in('message_id', ids),
+          supabase.from('message_receipts').select('message_id,user_id,delivered_at,read_at').in('message_id', ids)
+        ]);
+        if (reactionError) throw reactionError;
+        if (receiptError) throw receiptError;
+        setMessages(rows.map((item) => ({
+          ...item,
+          reactions: (reactions || []).filter((reaction) => reaction.message_id === item.id),
+          receipts: (receipts || []).filter((receipt) => receipt.message_id === item.id)
+        })));
+        if (user?.id) {
+          const unread = rows.filter((item) => item.sender_id !== user.id && !(receipts || []).some((receipt) => receipt.message_id === item.id && receipt.user_id === user.id && receipt.read_at));
+          if (unread.length) {
+            const now = new Date().toISOString();
+            await supabase.from('message_receipts').upsert(unread.map((item) => ({ message_id: item.id, user_id: user.id, delivered_at: now, read_at: now })), { onConflict: 'message_id,user_id' });
+          }
+        }
+      } else {
+        setMessages([]);
+      }
     } catch (err) {
       setError(getErrorMessage(err));
     }
-  }, []);
+  }, [user?.id]);
 
   /* ==========================================
      SEND MESSAGE
   ========================================== */
+
+
+  async function toggleMessageReaction(message, reaction) {
+    if (!user?.id || !message?.id) return;
+    const mine = (message.reactions || []).find((item) => item.user_id === user.id);
+    try {
+      if (mine?.reaction === reaction) {
+        const { error } = await supabase.from('message_reactions').delete().eq('message_id', message.id).eq('user_id', user.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from('message_reactions').upsert({ message_id: message.id, user_id: user.id, reaction }, { onConflict: 'message_id,user_id' });
+        if (error) throw error;
+      }
+      await loadMessages(selectedConversation?.id);
+    } catch (err) { setError(getErrorMessage(err)); }
+  }
+
+  async function updateTypingStatus(isTyping) {
+    if (!user?.id || !selectedConversation?.id) return;
+    try {
+      const { error } = await supabase.from('chat_typing_status').upsert({
+        conversation_id: selectedConversation.id,
+        user_id: user.id,
+        is_typing: Boolean(isTyping),
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'conversation_id,user_id' });
+      if (error) throw error;
+    } catch (err) { console.warn('Typing status could not be updated:', err.message); }
+  }
+
+  async function updateChatPreference(key, value) {
+    if (!user?.id || !selectedConversation?.id || !['is_pinned','is_archived','is_muted'].includes(key)) return;
+    const next = { ...chatPreferences, [key]: Boolean(value) };
+    setChatPreferences(next);
+    try {
+      const { error } = await supabase.from('chat_user_preferences').upsert({
+        user_id: user.id, conversation_id: selectedConversation.id, ...next, updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id,conversation_id' });
+      if (error) throw error;
+      setSuccess(value ? 'Chat preference updated.' : 'Chat preference removed.');
+      if (key === 'is_archived' && value) {
+        setSelectedConversation(null);
+        setMessages([]);
+      }
+    } catch (err) { setChatPreferences(chatPreferences); setError(getErrorMessage(err)); }
+  }
+
+  async function blockChatPartner() {
+    const targetId = selectedConversation?.other_profile?.id;
+    if (!user?.id || !targetId || !window.confirm('Block this member? They will no longer be able to send messages in this chat.')) return;
+    try {
+      const { error } = await supabase.from('chat_user_blocks').insert({ blocker_id: user.id, blocked_id: targetId });
+      if (error) throw error;
+      setSelectedConversation(null); setMessages([]);
+      setSuccess('Member blocked.');
+    } catch (err) { setError(getErrorMessage(err)); }
+  }
+
+  async function reportChatPartner() {
+    const targetId = selectedConversation?.other_profile?.id;
+    if (!user?.id || !targetId || !selectedConversation?.id) return;
+    const reason = window.prompt('Why are you reporting this member?');
+    if (!reason?.trim()) return;
+    try {
+      const { error } = await supabase.from('chat_reports').insert({
+        reporter_id: user.id, reported_user_id: targetId, conversation_id: selectedConversation.id,
+        reason: reason.trim().slice(0, 300), details: '', status: 'open'
+      });
+      if (error) throw error;
+      setSuccess('Report submitted to the safety team.');
+    } catch (err) { setError(getErrorMessage(err)); }
+  }
 
   async function sendMessage(event) {
     event.preventDefault();
@@ -2558,6 +2656,28 @@ export default function App() {
     if (messageLongPressTimer.current) clearTimeout(messageLongPressTimer.current);
     messageLongPressTimer.current = null;
   }
+
+
+  useEffect(() => {
+    if (!selectedConversation?.id || !user?.id) {
+      setChatTyping(false);
+      setChatPreferences({ is_pinned: false, is_archived: false, is_muted: false });
+      return undefined;
+    }
+    let cancelled = false;
+    async function loadChatPreferences() {
+      const { data, error } = await supabase.from('chat_user_preferences').select('is_pinned,is_archived,is_muted')
+        .eq('user_id', user.id).eq('conversation_id', selectedConversation.id).maybeSingle();
+      if (!cancelled && !error) setChatPreferences(data || { is_pinned: false, is_archived: false, is_muted: false });
+    }
+    loadChatPreferences();
+    const channel = supabase.channel('tm-typing-' + selectedConversation.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_typing_status', filter: 'conversation_id=eq.' + selectedConversation.id }, (payload) => {
+        const row = payload.new;
+        if (row?.user_id !== user.id) setChatTyping(Boolean(row?.is_typing) && Date.now() - new Date(row.updated_at).getTime() < 8000);
+      }).subscribe();
+    return () => { cancelled = true; supabase.removeChannel(channel); };
+  }, [selectedConversation?.id, user?.id]);
 
   /* ==========================================
      REALTIME MESSAGE SUBSCRIPTION
@@ -4872,7 +4992,13 @@ export default function App() {
                     <h3>{selectedConversation.other_profile?.full_name || 'TimeMate member'}</h3>
                     <p><span className="tm-chat-online-dot" />{selectedConversation.other_profile?.city || 'TimeMate member'}</p>
                   </div>
-                  <span className="tm-chat-private-label">Private chat</span>
+                  <span className="tm-chat-private-label">Private chat</span>                  <div className="tm-chat-tools">
+                    <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => updateChatPreference('is_pinned', !chatPreferences.is_pinned)}>{chatPreferences.is_pinned ? 'Unpin' : 'Pin'}</button>
+                    <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => updateChatPreference('is_muted', !chatPreferences.is_muted)}>{chatPreferences.is_muted ? 'Unmute' : 'Mute'}</button>
+                    <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => updateChatPreference('is_archived', true)}>Archive</button>
+                    <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={reportChatPartner}>Report</button>
+                    <button type="button" className="tm-btn tm-btn-danger tm-btn-small" onClick={blockChatPartner}>Block</button>
+                  </div>
                 </div>
 
                 <div className="tm-chat-messages">
@@ -4897,6 +5023,13 @@ export default function App() {
                       onMouseLeave={cancelMessageLongPress}
                     >
                       <p>{message.deleted_for_everyone ? 'This message was deleted.' : message.message_text}</p>
+                      {!message.deleted_for_everyone && <div className="tm-message-reactions">
+                        {['👍','❤️','😂','😮','👏'].map((reaction) => {
+                          const count = (message.reactions || []).filter((item) => item.reaction === reaction).length;
+                          const mine = (message.reactions || []).some((item) => item.user_id === user.id && item.reaction === reaction);
+                          return <button type="button" key={reaction} className={mine ? 'tm-reaction is-active' : 'tm-reaction'} onClick={() => toggleMessageReaction(message, reaction)}>{reaction}{count > 0 ? ' ' + count : ''}</button>;
+                        })}
+                      </div>}
                       <small>
                         {formatDateTime(message.created_at)}
                         {message.edited_at && !message.deleted_for_everyone ? ' · Edited' : ''}
@@ -4956,6 +5089,7 @@ export default function App() {
                   )}
                 </div>
 
+                {chatTyping && <div className="tm-chat-typing-indicator">{selectedConversation.other_profile?.full_name || 'Member'} is typing…</div>}
                 <form
                   className="tm-chat-input"
                   onSubmit={sendMessage}
@@ -4965,9 +5099,12 @@ export default function App() {
                     type="text"
                     placeholder="Write a message..."
                     value={messageText}
-                    onChange={(e) =>
-                      setMessageText(e.target.value)
-                    }
+                    onChange={(e) => {
+                      setMessageText(e.target.value);
+                      updateTypingStatus(Boolean(e.target.value.trim()));
+                      if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+                      typingTimerRef.current = setTimeout(() => updateTypingStatus(false), 1800);
+                    }}
                   />
 
                   <button
