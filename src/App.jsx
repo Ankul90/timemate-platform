@@ -406,6 +406,7 @@ export default function App() {
     city: '',
     region: '',
     countryCode: 'IN',
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata',
     dateOfBirth: '',
     gender: '',
     accountMode: 'customer'
@@ -787,6 +788,7 @@ export default function App() {
         city: profileData.city || '',
         region: profileData.region || '',
         countryCode: profileData.country_code || user?.user_metadata?.country_code || 'IN',
+        timezone: profileData.timezone || countryTimezone(profileData.country_code || user?.user_metadata?.country_code || 'IN') || Intl.DateTimeFormat().resolvedOptions().timeZone,
         dateOfBirth: profileData.date_of_birth || '',
         gender: profileData.gender || '',
         accountMode: ['customer', 'companion', 'both'].includes(profileData.account_mode) ? profileData.account_mode : 'customer'
@@ -1410,7 +1412,7 @@ export default function App() {
           region: profileForm.region.trim() || null,
           country_code: profileForm.countryCode,
           preferred_currency: countryCurrency(profileForm.countryCode),
-          timezone: countryTimezone(profileForm.countryCode),
+          timezone: profileForm.timezone || countryTimezone(profileForm.countryCode),
           date_of_birth: profileForm.dateOfBirth || null,
           gender: profileForm.gender || null,
           account_mode: profileForm.accountMode,
@@ -5559,6 +5561,11 @@ export default function App() {
 
               <label>Country</label>
               {countryOptions(profileForm.countryCode, (e) => setProfileForm({ ...profileForm, countryCode: e.target.value }))}
+              <label>Time Zone</label>
+              <select className="tm-input" value={profileForm.timezone || ''} onChange={(e) => setProfileForm({ ...profileForm, timezone: e.target.value })}>
+                {(COUNTRY_BY_CODE[profileForm.countryCode]?.timezones || []).map((zone) => <option key={zone} value={zone}>{zone}</option>)}
+              </select>
+              <small className="tm-muted">Select the time zone for your city. This is used to display booking times correctly.</small>
 
               <label>State / Region</label>
               <input className="tm-input" type="text" value={profileForm.region} onChange={(e) => setProfileForm({ ...profileForm, region: e.target.value })} placeholder="State / Province / Region" />
