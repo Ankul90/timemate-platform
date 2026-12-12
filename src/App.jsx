@@ -311,6 +311,8 @@ export default function App() {
   const [success, setSuccess] = useState('');
 
   const [searchText, setSearchText] = useState('');
+  const [selectedCountryFilter, setSelectedCountryFilter] = useState('all');
+  const [selectedActivityFilter, setSelectedActivityFilter] = useState('all');
 
   const [selectedCompanion, setSelectedCompanion] = useState(null);
   const [selectedConversation, setSelectedConversation] = useState(null);
@@ -555,27 +557,40 @@ export default function App() {
     };
   }, [user?.id]);
 
+  const companionCountryOptions = useMemo(() => {
+    const codes = [...new Set(companions.map((item) =>
+      item.country_code || item.profiles?.country_code || 'IN'
+    ))];
+    return codes.map((code) => ({
+      code,
+      name: COUNTRY_BY_CODE[code]?.name || code
+    })).sort((a, b) => a.name.localeCompare(b.name));
+  }, [companions]);
+
+  const companionActivityOptions = useMemo(() => {
+    return [...new Set(companions.flatMap((item) => Array.isArray(item.activities) ? item.activities : []))]
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b));
+  }, [companions]);
+
   const filteredCompanions = useMemo(() => {
     const search = searchText.trim().toLowerCase();
 
-    if (!search) return companions;
-
     return companions.filter((item) => {
-      const name =
-        item.profiles?.full_name || item.full_name || '';
-
-      const city =
-        item.city || item.profiles?.city || '';
-
+      const name = item.profiles?.full_name || item.full_name || '';
+      const city = item.city || item.profiles?.city || '';
       const bio = item.bio || '';
-      const country = COUNTRY_BY_CODE[item.country_code || item.profiles?.country_code]?.name || item.country_code || '';
+      const countryCode = item.country_code || item.profiles?.country_code || 'IN';
+      const country = COUNTRY_BY_CODE[countryCode]?.name || countryCode;
       const region = item.region || item.profiles?.region || '';
-
-      return `${name} ${city} ${region} ${country} ${bio}`
-        .toLowerCase()
-        .includes(search);
+      const activities = Array.isArray(item.activities) ? item.activities : [];
+      const matchesSearch = !search || `${name} ${city} ${region} ${country} ${bio} ${activities.join(' ')}`
+        .toLowerCase().includes(search);
+      const matchesCountry = selectedCountryFilter === 'all' || countryCode === selectedCountryFilter;
+      const matchesActivity = selectedActivityFilter === 'all' || activities.includes(selectedActivityFilter);
+      return matchesSearch && matchesCountry && matchesActivity;
     });
-  }, [companions, searchText]);
+  }, [companions, searchText, selectedCountryFilter, selectedActivityFilter]);
 
   /* ==========================================
      AUTHENTICATION SESSION
@@ -4150,6 +4165,23 @@ export default function App() {
               <button onClick={loadCompanions}>
                 Search
               </button>
+            </div>
+
+            <div className="tm-explore-filters" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:10,marginTop:12}}>
+              <label className="tm-filter-field">
+                <span>Filter by country</span>
+                <select className="tm-input" value={selectedCountryFilter} onChange={(event) => setSelectedCountryFilter(event.target.value)}>
+                  <option value="all">All countries</option>
+                  {companionCountryOptions.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}
+                </select>
+              </label>
+              <label className="tm-filter-field">
+                <span>Filter by activity</span>
+                <select className="tm-input" value={selectedActivityFilter} onChange={(event) => setSelectedActivityFilter(event.target.value)}>
+                  <option value="all">All activities</option>
+                  {companionActivityOptions.map((activity) => <option key={activity} value={activity}>{activity}</option>)}
+                </select>
+              </label>
             </div>
 
             <div className="tm-section-heading">
