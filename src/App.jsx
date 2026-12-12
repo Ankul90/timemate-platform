@@ -3068,6 +3068,7 @@ export default function App() {
       loadMySafetyReports();
       if (companionProfile?.id) { loadMyPayoutRequests(); loadWalletData(); }
     }
+    if (activeTab === 'bookings' && companionProfile?.id) loadWalletData();
   }, [activeTab, user?.id, companionProfile?.id]);
 
   async function submitSupportTicket(event) {
@@ -3158,7 +3159,7 @@ export default function App() {
     try {
       const { error: requestError } = await supabase.rpc('timemate_request_wallet_payout', {
         p_amount_paise: Math.round(amount * 100),
-        p_destination_type: destination.includes('@') ? 'upi' : 'bank',
+        p_destination_type: 'upi',
         p_destination_token: destination
       });
       if (requestError) throw requestError;
@@ -5348,8 +5349,8 @@ export default function App() {
                 <form className="tm-member-support-form" onSubmit={submitPayoutRequest}>
                   <label>Requested amount (INR)</label>
                   <input className="tm-input" type="number" min="1" step="0.01" required value={payoutForm.amount} onChange={event => setPayoutForm(current => ({...current,amount:event.target.value}))} placeholder="Enter amount"/>
-                  <label>UPI ID or bank payout destination</label>
-                  <input className="tm-input" maxLength="120" required value={payoutForm.payoutDestination} onChange={event => setPayoutForm(current => ({...current,payoutDestination:event.target.value}))} placeholder="UPI ID or bank reference"/>
+                  <label>UPI ID (bank payouts will be enabled with RazorpayX)</label>
+                  <input className="tm-input" maxLength="120" required value={payoutForm.payoutDestination} onChange={event => setPayoutForm(current => ({...current,payoutDestination:event.target.value}))} placeholder="name@upi"/>
                   <button className="tm-btn tm-btn-primary" type="submit" disabled={payoutSubmitting}>{payoutSubmitting ? 'Submitting…' : 'Submit Payout Request'}</button>
                 </form>
                 <h3 className="tm-member-support-history-title">Wallet Activity</h3>
@@ -5800,12 +5801,12 @@ export default function App() {
                                 </section>
                                 <section className="tm-platform-settings-group">
                                   <h3>Payment & commission status</h3>
-                                  <p className="tm-display-settings-note">TimeMate currently has no verified payment transaction or settlement records connected to this dashboard. Therefore:</p>
-                                  <div className="tm-owner-list-row"><strong>Collected payments</strong><span>Not available</span></div>
-                                  <div className="tm-owner-list-row"><strong>Refunds</strong><span>Not available</span></div>
-                                  <div className="tm-owner-list-row"><strong>TimeMate commission</strong><span>Not calculated</span></div>
-                                  <div className="tm-owner-list-row"><strong>Net platform revenue</strong><span>Not calculated</span></div>
-                                  <p className="tm-display-settings-note">Completed booking value means the booking was marked completed; it does not confirm that the customer paid. Do not use these figures as accounting or payout totals.</p>
+                                  <p className="tm-display-settings-note">These totals come from server-verified Razorpay payment records. Refunds are not yet automated; review refund requests separately before making manual gateway refunds.</p>
+                                  <div className="tm-owner-list-row"><strong>Collected payments</strong><span>{formatCurrency(paidGross)}</span></div>
+                                  <div className="tm-owner-list-row"><strong>Recorded refunds</strong><span>Not integrated yet</span></div>
+                                  <div className="tm-owner-list-row"><strong>TimeMate commission</strong><span>{formatCurrency(commissionTotal)}</span></div>
+                                  <div className="tm-owner-list-row"><strong>Companion net earnings</strong><span>{formatCurrency(companionNetTotal)}</span></div>
+                                  <p className="tm-display-settings-note">A customer payment is captured after booking confirmation. Companion funds remain pending until both parties confirm completion; only then are they available for payout.</p>
                                 </section>
                               </div>
                               <section className="tm-platform-settings-group">
