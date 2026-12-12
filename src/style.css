@@ -5023,3 +5023,5 @@ body::before {
 .tm-chat-attachment-image,.tm-chat-attachment-video{display:block;max-width:min(280px,70vw);max-height:280px;border-radius:12px;margin:7px 0;object-fit:contain}
 .tm-chat-attachment-audio{display:block;max-width:min(280px,70vw);margin:7px 0}
 .tm-chat-attachment-file{display:inline-flex;align-items:center;gap:8px;margin:7px 0;padding:8px 11px;border:1px solid var(--border);border-radius:10px;color:var(--text);text-decoration:none;overflow-wrap:anywhere}
+
+.tm-message-forwarded-label{font-size:.72rem;color:var(--muted);font-style:italic;margin:0 0 4px}
