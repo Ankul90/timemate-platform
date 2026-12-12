@@ -5778,9 +5778,10 @@ export default function App() {
                           const completedValue = adminBookings.filter(item => item.status === 'completed').reduce((sum, item) => sum + amountOf(item), 0);
                           const pendingValue = adminBookings.filter(item => item.status === 'pending').reduce((sum, item) => sum + amountOf(item), 0);
                           const confirmedValue = adminBookings.filter(item => item.status === 'confirmed').reduce((sum, item) => sum + amountOf(item), 0);
-                          const paidGross = adminFinancials.reduce((sum, item) => sum + Number(item.gross_paise || 0), 0) / 100;
-                          const commissionTotal = adminFinancials.reduce((sum, item) => sum + Number(item.commission_paise || 0), 0) / 100;
-                          const companionNetTotal = adminFinancials.reduce((sum, item) => sum + Number(item.companion_net_paise || 0), 0) / 100;
+                          const settledFinancials = adminFinancials.filter(item => item.payment_status === 'paid');
+                          const paidGross = settledFinancials.reduce((sum, item) => sum + Number(item.gross_paise || 0), 0) / 100;
+                          const commissionTotal = settledFinancials.reduce((sum, item) => sum + Number(item.commission_paise || 0), 0) / 100;
+                          const companionNetTotal = settledFinancials.reduce((sum, item) => sum + Number(item.companion_net_paise || 0), 0) / 100;
                           return (
                             <>
                               <div className="tm-owner-metrics">
