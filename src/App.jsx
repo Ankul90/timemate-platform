@@ -4603,7 +4603,7 @@ export default function App() {
               <div className="tm-chat-window">
                 <div className="tm-chat-header">
                   <button
-                    className="tm-icon-btn"
+                    className="tm-icon-btn tm-chat-back-mobile"
                     onClick={() => {
                       setSelectedConversation(null);
                       setMessages([]);
