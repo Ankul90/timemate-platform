@@ -3054,7 +3054,7 @@ export default function App() {
     if (!user?.id) return;
     const { data, error: walletError } = await supabase.from('timemate_wallet_ledger')
       .select('id,entry_type,amount_paise,currency,reference,created_at')
-      .eq('user_id', user.id).order('created_at', { ascending: false }).limit(100);
+      .eq('user_id', user.id).order('created_at', { ascending: false });
     if (walletError) { setError(getErrorMessage(walletError)); return; }
     setWalletLedger(data || []);
     setWalletBalancePaise((data || []).reduce((sum, row) => sum + Number(row.amount_paise || 0), 0));
