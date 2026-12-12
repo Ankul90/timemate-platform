@@ -507,6 +507,14 @@ export default function App() {
       setError('Please log in before enabling notifications.');
       return;
     }
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'denied') {
+      setError('TimeMate notifications are blocked in your browser. Open the site settings from the address bar, change Notifications to Allow, reload TimeMate, then tap Enable push again.');
+      return;
+    }
+    if (typeof window !== 'undefined' && !window.isSecureContext) {
+      setError('Push notifications require a secure HTTPS connection. Open the official HTTPS TimeMate website and try again.');
+      return;
+    }
     setPushBusy(true);
     setError('');
     try {
@@ -521,7 +529,10 @@ export default function App() {
       setSuccess('Push notifications are enabled on this device.');
     } catch (pushError) {
       console.error('Push notification setup failed:', pushError);
-      setError(pushError?.message || 'Could not enable push notifications. Check browser permission and Firebase settings.');
+      const message = pushError?.message || 'Could not enable push notifications. Check browser permission and Firebase settings.';
+      setError(message.includes('Notification permission was not granted')
+        ? 'Notification permission was not granted. If you selected Block, open the site settings beside the address bar, set Notifications to Allow, reload TimeMate, and try again.'
+        : message);
     } finally {
       setPushBusy(false);
     }
