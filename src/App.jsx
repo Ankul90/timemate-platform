@@ -4041,7 +4041,7 @@ export default function App() {
                           className="tm-favorite-btn"
                           title="Add to favorites"
                           onClick={() =>
-                            toggleFavorite(companion.user_id)
+                            toggleFavorite(companion.id)
                           }
                         >
                           <Heart size={18} />
