@@ -4853,3 +4853,26 @@ body::before {
 #root .tm-auth-page .tm-auth-card .tm-alert-error {background:#fff0f0!important;color:#a52d3a!important;border:1px solid #f2c8cd!important;}
 #root .tm-auth-page .tm-auth-card .tm-alert-success {background:#eaf8f0!important;color:#176b43!important;border:1px solid #bce6ce!important;}
 @media(max-width:520px){#root .tm-auth-page .tm-auth-card{padding:26px 20px!important;border-radius:23px!important;}#root .tm-auth-page .tm-auth-card .tm-auth-heading{margin-bottom:21px!important;}#root .tm-auth-page .tm-auth-card .tm-form .tm-input{min-height:52px!important;}}
+
+
+/* TimeMate chat discovery — prominent member search and people results */
+#root .tm-chat-page .tm-chat-searchbar{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;max-width:100%!important;margin:0 0 18px!important;padding:10px 12px 10px 17px!important;box-sizing:border-box!important;border:1px solid rgba(157,170,196,.3)!important;border-radius:18px!important;background:linear-gradient(135deg,#fff,#f1f4fa)!important;box-shadow:0 12px 32px rgba(0,0,0,.14)!important;color:#35425a!important;}
+#root .tm-chat-page .tm-chat-searchbar>svg{flex:0 0 auto!important;color:#7053ce!important;}
+#root .tm-chat-page .tm-chat-searchbar input{flex:1 1 auto!important;min-width:0!important;height:48px!important;padding:0 8px!important;border:0!important;outline:0!important;background:transparent!important;color:#17243a!important;font-size:15px!important;font-weight:700!important;box-shadow:none!important;}
+#root .tm-chat-page .tm-chat-searchbar input::placeholder{color:#7b879b!important;opacity:1!important;font-weight:600!important;}
+#root .tm-chat-page .tm-chat-searchbar .tm-btn{min-height:44px!important;padding:0 20px!important;border-radius:12px!important;font-weight:850!important;}
+#root .tm-chat-page .tm-chat-search-clear{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;border:0!important;border-radius:9px!important;background:#e9edf5!important;color:#4c5870!important;cursor:pointer!important;}
+#root .tm-chat-page .tm-chat-search-results{display:flex!important;flex-direction:column!important;gap:0!important;margin:0 0 20px!important;padding:14px!important;border:1px solid rgba(158,171,197,.25)!important;border-radius:18px!important;background:linear-gradient(145deg,#fff,#f2f5fa)!important;box-shadow:0 14px 35px rgba(0,0,0,.13)!important;}
+#root .tm-chat-page .tm-chat-search-results-title{display:flex!important;justify-content:space-between!important;align-items:center!important;padding:2px 4px 12px!important;color:#1d2940!important;border-bottom:1px solid #e0e6f0!important;}
+#root .tm-chat-page .tm-chat-search-results-title strong{font-size:15px!important;font-weight:900!important;}
+#root .tm-chat-page .tm-chat-search-results-title span{font-size:12px!important;font-weight:700!important;color:#6b7890!important;}
+#root .tm-chat-page .tm-chat-search-person{display:flex!important;align-items:center!important;gap:12px!important;padding:12px 5px!important;border-bottom:1px solid #e7ebf2!important;}
+#root .tm-chat-page .tm-chat-search-person:last-child{border-bottom:0!important;}
+#root .tm-chat-page .tm-chat-search-person .tm-avatar{flex:0 0 46px!important;width:46px!important;height:46px!important;}
+#root .tm-chat-page .tm-chat-search-person-info{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;gap:4px!important;min-width:0!important;}
+#root .tm-chat-page .tm-chat-search-person-info strong{color:#1b2940!important;font-size:14px!important;font-weight:900!important;}
+#root .tm-chat-page .tm-chat-search-person-info span{color:#68758b!important;font-size:12px!important;font-weight:650!important;}
+#root .tm-chat-page .tm-chat-search-person .tm-btn{flex:0 0 auto!important;min-height:38px!important;padding:0 15px!important;border-radius:11px!important;font-weight:850!important;}
+#root .tm-chat-page .tm-chat-request-state{padding:8px 12px!important;border-radius:10px!important;background:#f0ecff!important;color:#6147b7!important;font-size:12px!important;font-weight:850!important;}
+#root .tm-chat-page .tm-chat-search-empty{padding:15px 5px!important;margin:0!important;color:#68758b!important;font-weight:650!important;}
+@media(max-width:600px){#root .tm-chat-page .tm-chat-searchbar{gap:7px!important;padding:8px 9px 8px 12px!important;border-radius:14px!important;}#root .tm-chat-page .tm-chat-searchbar input{font-size:13px!important;}#root .tm-chat-page .tm-chat-searchbar .tm-btn{padding:0 12px!important;font-size:12px!important;}#root .tm-chat-page .tm-chat-search-person{gap:9px!important;}#root .tm-chat-page .tm-chat-search-person-info strong{font-size:13px!important;}}
