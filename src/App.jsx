@@ -4586,10 +4586,18 @@ export default function App() {
                     <ChevronLeft size={20} />
                   </button>
 
-                  <div>
-                    <h3>{selectedConversation.other_profile?.full_name || 'TimeMate member'}</h3>
-                    <p>{selectedConversation.other_profile?.city || 'Private TimeMate chat'}</p>
+                  <div className="tm-chat-person-avatar" aria-hidden="true">
+                    {selectedConversation.other_profile?.avatar_url ? (
+                      <img src={selectedConversation.other_profile.avatar_url} alt="" />
+                    ) : (
+                      <span>{getInitials(selectedConversation.other_profile?.full_name || 'TimeMate member')}</span>
+                    )}
                   </div>
+                  <div className="tm-chat-person-details">
+                    <h3>{selectedConversation.other_profile?.full_name || 'TimeMate member'}</h3>
+                    <p><span className="tm-chat-online-dot" />{selectedConversation.other_profile?.city || 'TimeMate member'}</p>
+                  </div>
+                  <span className="tm-chat-private-label">Private chat</span>
                 </div>
 
                 <div className="tm-chat-messages">
