@@ -43,6 +43,7 @@ import {
 } from 'lucide-react';
 
 import { supabase } from './lib/supabase';
+import GLOBAL_COUNTRIES_DATA from './data/countries.json';
 import { enableTimeMatePush } from './lib/firebase-messaging';
 import './style.css';
 import './owner-dashboard.css';
@@ -54,8 +55,6 @@ import TimeMateAIAssistant from './TimeMateAIAssistant.jsx';
 
 const APP_NAME = 'TimeMate';
 const MINIMUM_AGE = 18;
-
-import GLOBAL_COUNTRIES_DATA from './data/countries.json';
 
 const GLOBAL_COUNTRIES = GLOBAL_COUNTRIES_DATA.map((country) => ({
   ...country,
