@@ -2571,6 +2571,41 @@ export default function App() {
     } catch (err) { setChatPreferences(chatPreferences); setError(getErrorMessage(err)); }
   }
 
+  async function forwardChatMessage(message) {
+    if (!user?.id || !message?.id) return;
+    const targets = connections.filter((item) => item.other_user_id && item.other_user_id !== user.id);
+    if (!targets.length) { setError('Connect with a member before forwarding a message.'); return; }
+    const choice = window.prompt('Forward this text message to which connected member? Enter a number:\n' + targets.map((item, index) => (index + 1) + '. ' + (item.other_profile?.full_name || 'TimeMate member')).join('\n'));
+    if (choice === null) return;
+    const target = targets[Number(choice) - 1];
+    if (!target) { setError('Please enter a valid member number.'); return; }
+    try {
+      const [participantA, participantB] = [user.id, target.other_user_id].sort();
+      const { data: existing, error: lookupError } = await supabase.from('conversations').select('*')
+        .eq('participant_a', participantA).eq('participant_b', participantB).is('booking_id', null).maybeSingle();
+      if (lookupError) throw lookupError;
+      let conversation = existing;
+      if (!conversation) {
+        const { data, error } = await supabase.from('conversations').insert({
+          participant_a: participantA, participant_b: participantB, booking_id: null, customer_id: null, companion_id: null
+        }).select().single();
+        if (error) throw error;
+        conversation = data;
+      }
+      const { error: forwardError } = await supabase.from('messages').insert({
+        conversation_id: conversation.id, sender_id: user.id,
+        message_text: message.message_text || '[Forwarded message]',
+        message_type: 'text', forwarded_from_message_id: message.id
+      });
+      if (forwardError) throw forwardError;
+      setSelectedConversation({ ...conversation, other_profile: target.other_profile || null });
+      setActiveTab('chat');
+      setMessageActionTarget(null);
+      await loadMessages(conversation.id);
+      setSuccess('Message forwarded to ' + (target.other_profile?.full_name || 'your connection') + '.');
+    } catch (err) { setError(getErrorMessage(err)); }
+  }
+
   async function blockChatPartner() {
     const targetId = selectedConversation?.other_profile?.id;
     if (!user?.id || !targetId || !window.confirm('Block this member? They will no longer be able to send messages in this chat.')) return;
@@ -5109,6 +5144,11 @@ export default function App() {
                               <ChevronRight size={18}/>
                             </button>
                           )}
+                          <button type="button" className="tm-message-action-option" onClick={() => forwardChatMessage(messageActionTarget)}>
+                            <span className="tm-message-action-icon"><Send size={19}/></span>
+                            <span className="tm-message-action-copy"><strong>Forward</strong><small>Send this text to a connection</small></span>
+                            <ChevronRight size={18}/>
+                          </button>
                           <button type="button" className="tm-message-action-option" onClick={() => { setReplyToMessage(messageActionTarget); setMessageActionTarget(null); }}>
                             <span className="tm-message-action-icon"><MessageCircle size={19}/></span>
                             <span className="tm-message-action-copy"><strong>Reply</strong><small>Reply to this message</small></span>
