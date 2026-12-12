@@ -1891,6 +1891,10 @@ export default function App() {
       setError('This booking is not ready for completion confirmation.');
       return;
     }
+    if (!booking.financial || booking.financial.payment_status !== 'paid') {
+      setError('The customer must complete the confirmed-booking payment before you can submit completion.');
+      return;
+    }
     if (!window.confirm('Mark this booking as completed? The customer must confirm it before it is finally completed.')) return;
     setError('');
     setSuccess('');
@@ -1917,6 +1921,10 @@ export default function App() {
     const booking = bookings.find((item) => item.id === bookingId);
     if (!booking || booking.customer_id !== user.id || booking.status !== 'confirmed' || !booking.companion_completed_at || booking.customer_completed_at) {
       setError('This booking is not waiting for your completion confirmation.');
+      return;
+    }
+    if (!booking.financial || booking.financial.payment_status !== 'paid') {
+      setError('Complete the booking payment before confirming service completion.');
       return;
     }
     if (!window.confirm('Confirm that this booking/service has been completed?')) return;
@@ -3154,7 +3162,7 @@ export default function App() {
     const amount = Number(payoutForm.amount);
     const destination = payoutForm.payoutDestination.trim();
     if (!Number.isFinite(amount) || amount <= 0) { setError('Enter a valid payout amount greater than zero.'); return; }
-    if (!destination || destination.length < 4) { setError('Enter your UPI ID or bank payout reference. Never enter passwords, OTPs or card details.'); return; }
+    if (!/^[A-Za-z0-9._-]{2,}@[A-Za-z0-9.-]{2,}$/.test(destination)) { setError('Enter a valid UPI ID, for example name@upi. Bank payouts will be enabled after RazorpayX setup.'); return; }
     setError(''); setSuccess(''); setPayoutSubmitting(true);
     try {
       const { error: requestError } = await supabase.rpc('timemate_request_wallet_payout', {
