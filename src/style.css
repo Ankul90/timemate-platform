@@ -4986,3 +4986,24 @@ body::before {
 #root .tm-admin-user-detail-modal .tm-admin-user-id {
   font-size: 11px !important;
 }
+
+
+/* Booking calendar and language selector */
+.tm-language-switch{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:7px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font-weight:700}
+.tm-language-switch select{border:0;background:transparent;color:inherit;font-weight:700;outline:none;max-width:112px}
+.tm-calendar-panel{margin:0 0 22px;padding:20px;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
+.tm-calendar-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.tm-calendar-heading h2{margin:4px 0;font-size:1.25rem;color:var(--text)}
+.tm-calendar-heading p{margin:0;color:var(--muted);font-size:.88rem}
+.tm-calendar-controls{display:flex;align-items:center;gap:10px}
+.tm-calendar-controls strong{min-width:140px;text-align:center}
+.tm-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.tm-calendar-weekday{text-align:center;padding:8px 2px;color:var(--muted);font-size:.78rem;font-weight:800}
+.tm-calendar-day{min-height:70px;padding:9px;border:1px solid var(--border);border-radius:10px;background:var(--background);display:flex;flex-direction:column;gap:6px}
+.tm-calendar-day>span{font-weight:800}
+.tm-calendar-day.has-booking{border-color:var(--tm-display-accent,#6d5dfc);background:color-mix(in srgb,var(--tm-display-accent,#6d5dfc) 10%,var(--surface))}
+.tm-calendar-day small{font-size:.68rem;font-weight:700;color:var(--tm-display-accent,#6d5dfc)}
+.tm-calendar-day.is-empty{border-color:transparent;background:transparent}
+.tm-calendar-legend{display:flex;align-items:center;gap:8px;margin:12px 0 0;color:var(--muted);font-size:.78rem}
+.tm-calendar-legend i{width:9px;height:9px;border-radius:50%;background:var(--tm-display-accent,#6d5dfc)}
+@media(max-width:680px){.tm-calendar-panel{padding:13px}.tm-calendar-heading{align-items:flex-start;flex-direction:column}.tm-calendar-controls{width:100%;justify-content:space-between}.tm-calendar-day{min-height:58px;padding:6px 4px}.tm-calendar-day small{font-size:.6rem}.tm-language-switch{margin-left:0}.tm-language-switch select{max-width:86px}}
