@@ -271,6 +271,12 @@ export default function App() {
   const [adminSafetyReports, setAdminSafetyReports] = useState([]);
   const [adminPayoutRequests, setAdminPayoutRequests] = useState([]);
   const [myPayoutRequests, setMyPayoutRequests] = useState([]);
+  const [walletLedger, setWalletLedger] = useState([]);
+  const [walletBalancePaise, setWalletBalancePaise] = useState(0);
+  const [payingBookingId, setPayingBookingId] = useState(null);
+  const [adminFinancials, setAdminFinancials] = useState([]);
+  const [commissionBps, setCommissionBps] = useState(1500);
+  const [commissionDraft, setCommissionDraft] = useState('15');
   const [payoutForm, setPayoutForm] = useState({ amount: '', payoutDestination: '' });
   const [payoutSubmitting, setPayoutSubmitting] = useState(false);
   const [payoutDrafts, setPayoutDrafts] = useState({});
@@ -857,12 +863,18 @@ export default function App() {
       bookingProfileMap = new Map((bookingProfiles || []).map((item) => [item.id, item]));
     }
 
+    const { data: financialRows, error: financialError } = bookingRows.length
+      ? await supabase.from('timemate_booking_financials').select('booking_id,gross_paise,commission_paise,companion_net_paise,currency,payment_status,paid_at').in('booking_id', bookingRows.map((item) => item.id))
+      : { data: [], error: null };
+    if (financialError) throw financialError;
+    const financialMap = new Map((financialRows || []).map((item) => [item.booking_id, item]));
     setBookings(bookingRows.map((item) => {
       const otherUserId = item.customer_id === user.id
         ? companionUserMap.get(item.companion_id)
         : item.customer_id;
       return {
         ...item,
+        financial: financialMap.get(item.id) || null,
         other_user_id: otherUserId || null,
         other_profile: bookingProfileMap.get(otherUserId) || null
       };
@@ -1756,6 +1768,42 @@ export default function App() {
     } catch (err) {
       setError(getErrorMessage(err));
     }
+  }
+
+  async function payForBooking(booking) {
+    if (!user?.id || !booking || booking.customer_id !== user.id || booking.status !== 'confirmed' || booking.financial) return;
+    setError(''); setSuccess(''); setPayingBookingId(booking.id);
+    try {
+      const { data: order, error: orderError } = await supabase.functions.invoke('timemate-create-payment-order', { body: { booking_id: booking.id } });
+      if (orderError) throw orderError;
+      if (order?.error) throw new Error(order.error);
+      if (!window.Razorpay) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          script.onload = resolve; script.onerror = () => reject(new Error('Razorpay Checkout could not be loaded. Check your internet connection.'));
+          document.body.appendChild(script);
+        });
+      }
+      const checkout = new window.Razorpay({
+        key: order.key_id, amount: order.amount, currency: order.currency,
+        name: order.name, description: order.description, order_id: order.order_id,
+        prefill: order.prefill || {}, theme: { color: '#6d5dfc' },
+        handler: async (response) => {
+          try {
+            const { data: verified, error: verifyError } = await supabase.functions.invoke('timemate-verify-payment', { body: response });
+            if (verifyError) throw verifyError;
+            if (!verified?.ok) throw new Error(verified?.error || 'Payment verification is still pending. Refresh after a moment.');
+            await loadBookings();
+            setSuccess('Payment verified successfully. Your receipt and booking payment record are now available.');
+          } catch (verifyError) { setError(getErrorMessage(verifyError)); }
+          finally { setPayingBookingId(null); }
+        },
+        modal: { ondismiss: () => setPayingBookingId(null) }
+      });
+      checkout.on('payment.failed', (response) => { setError(response.error?.description || 'Payment failed. You can retry after checking your booking.'); setPayingBookingId(null); });
+      checkout.open();
+    } catch (err) { setError(getErrorMessage(err)); setPayingBookingId(null); }
   }
 
   /* ==========================================
@@ -2777,7 +2825,9 @@ export default function App() {
         verificationsResult,
         supportTicketsResult,
         safetyReportsResult,
-        payoutsResult
+        payoutsResult,
+        financialsResult,
+        commissionResult
       ] = await Promise.all([
         supabase
           .from('profiles')
@@ -2810,9 +2860,11 @@ export default function App() {
           .order('created_at', { ascending: false }),
 
         supabase
-          .from('timemate_companion_payouts')
+          .from('timemate_wallet_payout_requests')
           .select('*')
-          .order('created_at', { ascending: false })
+          .order('created_at', { ascending: false }),
+        supabase.from('timemate_booking_financials').select('*').order('paid_at', { ascending: false }),
+        supabase.from('timemate_commission_settings').select('commission_bps').eq('id', 1).single()
       ]);
 
       if (usersResult.error) throw usersResult.error;
@@ -2822,6 +2874,8 @@ export default function App() {
       if (supportTicketsResult.error) throw supportTicketsResult.error;
       if (safetyReportsResult.error) throw safetyReportsResult.error;
       if (payoutsResult.error) throw payoutsResult.error;
+      if (financialsResult.error) throw financialsResult.error;
+      if (commissionResult.error) throw commissionResult.error;
 
       setAdminUsers(usersResult.data || []);
       setAdminApplications(applicationsResult.data || []);
@@ -2829,7 +2883,10 @@ export default function App() {
       setAdminVerifications(verificationsResult.data || []);
       setAdminSupportTickets(supportTicketsResult.data || []);
       setAdminSafetyReports(safetyReportsResult.data || []);
-      setAdminPayoutRequests(payoutsResult.data || []);
+      setAdminPayoutRequests((payoutsResult.data || []).map((item) => ({ ...item, user_id: item.companion_user_id, amount: Number(item.amount_paise) / 100, payout_destination: item.destination_type.toUpperCase() + ' · ' + item.destination_token, admin_note: item.owner_note, payment_reference: item.transfer_reference })));
+      setAdminFinancials(financialsResult.data || []);
+      setCommissionBps(Number(commissionResult.data?.commission_bps ?? 1500));
+      setCommissionDraft(String((Number(commissionResult.data?.commission_bps ?? 1500) / 100)));
     } catch (err) {
       setError(
         'Admin data could not be loaded. Check Admin database permissions. ' +
@@ -2985,19 +3042,29 @@ export default function App() {
   async function loadMyPayoutRequests() {
     if (!user?.id) return;
     const { data, error: payoutError } = await supabase
-      .from('timemate_companion_payouts')
-      .select('id,amount,payout_destination,status,admin_note,payment_reference,created_at,processed_at')
-      .eq('user_id', user.id)
+      .from('timemate_wallet_payout_requests')
+      .select('id,amount_paise,destination_type,destination_token,status,owner_note,transfer_reference,created_at,processed_at')
+      .eq('companion_user_id', user.id)
       .order('created_at', { ascending: false });
     if (payoutError) { setError(getErrorMessage(payoutError)); return; }
-    setMyPayoutRequests(data || []);
+    setMyPayoutRequests((data || []).map((item) => ({ ...item, amount: Number(item.amount_paise) / 100, payout_destination: item.destination_type.toUpperCase() + ' · ' + item.destination_token, admin_note: item.owner_note, payment_reference: item.transfer_reference })));
+  }
+
+  async function loadWalletData() {
+    if (!user?.id) return;
+    const { data, error: walletError } = await supabase.from('timemate_wallet_ledger')
+      .select('id,entry_type,amount_paise,currency,reference,created_at')
+      .eq('user_id', user.id).order('created_at', { ascending: false }).limit(100);
+    if (walletError) { setError(getErrorMessage(walletError)); return; }
+    setWalletLedger(data || []);
+    setWalletBalancePaise((data || []).reduce((sum, row) => sum + Number(row.amount_paise || 0), 0));
   }
 
   useEffect(() => {
     if (activeTab === 'settings' && user?.id) {
       loadMySupportTickets();
       loadMySafetyReports();
-      if (companionProfile?.id) loadMyPayoutRequests();
+      if (companionProfile?.id) { loadMyPayoutRequests(); loadWalletData(); }
     }
   }, [activeTab, user?.id, companionProfile?.id]);
 
@@ -3080,24 +3147,22 @@ export default function App() {
 
   async function submitPayoutRequest(event) {
     event.preventDefault();
-    if (!user?.id || !companionProfile?.id) {
-      setError('An active companion profile is required to request a payout.');
-      return;
-    }
+    if (!user?.id || !companionProfile?.id) { setError('An active companion profile is required to request a payout.'); return; }
     const amount = Number(payoutForm.amount);
-    if (!Number.isFinite(amount) || amount <= 0) {
-      setError('Enter a valid payout amount greater than zero.');
-      return;
-    }
+    const destination = payoutForm.payoutDestination.trim();
+    if (!Number.isFinite(amount) || amount <= 0) { setError('Enter a valid payout amount greater than zero.'); return; }
+    if (!destination || destination.length < 4) { setError('Enter your UPI ID or bank payout reference. Never enter passwords, OTPs or card details.'); return; }
     setError(''); setSuccess(''); setPayoutSubmitting(true);
     try {
-      const { error: insertError } = await supabase
-        .from('timemate_companion_payouts')
-        .insert({ companion_id: companionProfile.id, user_id: user.id, amount, payout_destination: payoutForm.payoutDestination.trim() || null });
-      if (insertError) throw insertError;
+      const { error: requestError } = await supabase.rpc('timemate_request_wallet_payout', {
+        p_amount_paise: Math.round(amount * 100),
+        p_destination_type: destination.includes('@') ? 'upi' : 'bank',
+        p_destination_token: destination
+      });
+      if (requestError) throw requestError;
       setPayoutForm({ amount: '', payoutDestination: '' });
-      await loadMyPayoutRequests();
-      setSuccess('Payout request submitted. The Owner will review it.');
+      await Promise.all([loadMyPayoutRequests(), loadWalletData()]);
+      setSuccess('Payout request submitted against your available wallet balance. The Owner will review it.');
     } catch (err) { setError(getErrorMessage(err)); }
     finally { setPayoutSubmitting(false); }
   }
@@ -3105,20 +3170,19 @@ export default function App() {
   async function updatePayoutRequest(requestId, updates) {
     if (!isAdmin) { setError('Only an authorized Owner can manage payouts.'); return; }
     const paymentReference = String(updates.payment_reference || '').trim();
-    if (updates.status === 'paid' && !paymentReference) {
-      setError('Enter the external payment reference before marking this request as paid.');
-      return;
-    }
+    if (updates.status === 'paid' && !paymentReference) { setError('Enter the external payment reference before marking this request as paid.'); return; }
+    const action = updates.status === 'approved' ? 'approve' : updates.status === 'rejected' ? 'reject' : updates.status === 'paid' ? 'paid' : null;
+    if (!action) { setError('Unsupported payout action.'); return; }
     setError(''); setSuccess('');
     try {
-      const { error: updateError } = await supabase.from('timemate_companion_payouts').update({
-        status: updates.status,
-        admin_note: String(updates.admin_note || '').trim() || null,
-        payment_reference: paymentReference || null
-      }).eq('id', requestId);
+      const { error: updateError } = await supabase.rpc('timemate_owner_process_wallet_payout', {
+        p_request_id: requestId, p_action: action,
+        p_transfer_reference: paymentReference || null,
+        p_owner_note: String(updates.admin_note || '').trim() || null
+      });
       if (updateError) throw updateError;
       await loadAdminData();
-      setSuccess('Payout request updated. Mark it paid only after the external transfer is complete.');
+      setSuccess(action === 'paid' ? 'Payout marked paid. The reserved wallet funds were not deducted twice.' : 'Payout request updated.');
     } catch (err) { setError(getErrorMessage(err)); }
   }
 
@@ -4429,6 +4493,14 @@ export default function App() {
                           </button>
                         )}
 
+                        {booking.status === 'confirmed' && isCustomer && !booking.financial && (
+                          <button type="button" className="tm-btn tm-btn-primary tm-btn-small" disabled={payingBookingId === booking.id} onClick={() => payForBooking(booking)}>
+                            <Wallet size={15}/>{payingBookingId === booking.id ? 'Preparing payment…' : 'Pay now'}
+                          </button>
+                        )}
+                        {booking.financial && (
+                          <p className="tm-booking-detail"><strong>Payment received:</strong> {formatCurrency(Number(booking.financial.gross_paise) / 100)} · <StatusBadge status={booking.financial.payment_status}/></p>
+                        )}
                         {booking.status === 'confirmed' && (
                           <button
                             className="tm-btn tm-btn-primary tm-btn-small"
@@ -5267,15 +5339,18 @@ export default function App() {
 
             {companionProfile?.id && (
               <section className="tm-personal-settings-group tm-member-support">
-                <h2><Wallet size={19}/> Companion Payout Requests</h2>
-                <p>Submit a manual payout request for Owner review. This does not calculate available earnings or guarantee payment. Never enter bank passwords, OTPs or card details.</p>
+                <h2><Wallet size={19}/> Companion Wallet & Payouts</h2>
+                <p>Your available balance comes from verified customer payments, less payout holds. Payouts are reviewed by the Owner. Never enter bank passwords, OTPs or card details.</p>
+                <div className="tm-owner-metric"><span>Available wallet balance</span><strong>{formatCurrency(walletBalancePaise / 100)}</strong><small>{walletLedger.length} wallet ledger entries</small></div>
                 <form className="tm-member-support-form" onSubmit={submitPayoutRequest}>
                   <label>Requested amount (INR)</label>
                   <input className="tm-input" type="number" min="1" step="0.01" required value={payoutForm.amount} onChange={event => setPayoutForm(current => ({...current,amount:event.target.value}))} placeholder="Enter amount"/>
-                  <label>UPI ID or masked payout destination (optional)</label>
-                  <input className="tm-input" maxLength="120" value={payoutForm.payoutDestination} onChange={event => setPayoutForm(current => ({...current,payoutDestination:event.target.value}))} placeholder="Example: name@upi or bank ending 1234"/>
+                  <label>UPI ID or bank payout destination</label>
+                  <input className="tm-input" maxLength="120" required value={payoutForm.payoutDestination} onChange={event => setPayoutForm(current => ({...current,payoutDestination:event.target.value}))} placeholder="UPI ID or bank reference"/>
                   <button className="tm-btn tm-btn-primary" type="submit" disabled={payoutSubmitting}>{payoutSubmitting ? 'Submitting…' : 'Submit Payout Request'}</button>
                 </form>
+                <h3 className="tm-member-support-history-title">Wallet Activity</h3>
+                {walletLedger.length === 0 ? <p className="tm-owner-empty">Verified booking earnings will appear here after customer payment.</p> : walletLedger.slice(0,8).map(entry => <article className="tm-member-ticket" key={entry.id}><div><strong>{entry.entry_type.replaceAll('_',' ')}</strong><StatusBadge status={entry.entry_type}/></div><small>{formatDate(entry.created_at)} · {entry.reference || 'TimeMate wallet'}</small><p>{entry.amount_paise >= 0 ? '+' : ''}{formatCurrency(Number(entry.amount_paise) / 100)}</p></article>)}
                 <h3 className="tm-member-support-history-title">My Payout Requests</h3>
                 {myPayoutRequests.length === 0 ? <p className="tm-owner-empty">No payout requests submitted yet.</p> : myPayoutRequests.map(request => (
                   <article className="tm-member-ticket" key={request.id}>
@@ -5682,8 +5757,8 @@ export default function App() {
                     {ownerSection === 'finance' && (
                       <article className="tm-owner-panel">
                         <div className="tm-owner-panel-heading">
-                          <div><h2>Revenue & Finance</h2><p>Booking-value overview from the live bookings table. These figures are not proof of money received.</p></div>
-                          <span className="tm-owner-count">Payment integration pending</span>
+                          <div><h2>Revenue & Finance</h2><p>Verified Razorpay payments, platform commission and companion earnings.</p></div>
+                          <span className="tm-owner-count">{adminFinancials.length} paid bookings</span>
                         </div>
                         {(() => {
                           const amountOf = item => Math.max(0, Number(item.total_amount) || 0);
@@ -5691,14 +5766,26 @@ export default function App() {
                           const completedValue = adminBookings.filter(item => item.status === 'completed').reduce((sum, item) => sum + amountOf(item), 0);
                           const pendingValue = adminBookings.filter(item => item.status === 'pending').reduce((sum, item) => sum + amountOf(item), 0);
                           const confirmedValue = adminBookings.filter(item => item.status === 'confirmed').reduce((sum, item) => sum + amountOf(item), 0);
+                          const paidGross = adminFinancials.reduce((sum, item) => sum + Number(item.gross_paise || 0), 0) / 100;
+                          const commissionTotal = adminFinancials.reduce((sum, item) => sum + Number(item.commission_paise || 0), 0) / 100;
+                          const companionNetTotal = adminFinancials.reduce((sum, item) => sum + Number(item.companion_net_paise || 0), 0) / 100;
                           return (
                             <>
                               <div className="tm-owner-metrics">
+                                <article className="tm-owner-metric"><span>Verified Razorpay payments</span><strong>{formatCurrency(paidGross)}</strong><small>{adminFinancials.length} paid booking transactions</small></article>
+                                <article className="tm-owner-metric"><span>TimeMate commission</span><strong>{formatCurrency(commissionTotal)}</strong><small>Snapshot rate saved per booking</small></article>
+                                <article className="tm-owner-metric"><span>Companion net earnings</span><strong>{formatCurrency(companionNetTotal)}</strong><small>Credited to companion wallet ledger</small></article>
+                                <article className="tm-owner-metric"><span>Current commission rate</span><strong>{(commissionBps / 100).toFixed(2)}%</strong><small>Applies to new payment orders</small></article>
                                 <article className="tm-owner-metric"><span>Total booking value</span><strong>{formatCurrency(totalBookingValue)}</strong><small>{adminBookings.length} booking records · all statuses</small></article>
                                 <article className="tm-owner-metric"><span>Completed booking value</span><strong>{formatCurrency(completedValue)}</strong><small>{adminBookings.filter(item => item.status === 'completed').length} completed bookings · not verified as paid</small></article>
                                 <article className="tm-owner-metric"><span>Pending booking value</span><strong>{formatCurrency(pendingValue)}</strong><small>{adminBookings.filter(item => item.status === 'pending').length} awaiting response</small></article>
                                 <article className="tm-owner-metric"><span>Confirmed booking value</span><strong>{formatCurrency(confirmedValue)}</strong><small>{adminBookings.filter(item => item.status === 'confirmed').length} confirmed bookings</small></article>
                               </div>
+                              <section className="tm-platform-settings-group">
+                                <h3>Commission settings</h3>
+                                <p>Change the rate for future payment orders only. Existing bookings keep their saved commission snapshot.</p>
+                                <div className="tm-owner-row-actions"><input className="tm-input" style={{maxWidth:150}} type="number" min="0" max="50" step="0.5" value={commissionDraft} onChange={event => setCommissionDraft(event.target.value)}/><button type="button" onClick={async () => { const rate=Number(commissionDraft); if(!isAdmin || !Number.isFinite(rate) || rate<0 || rate>50){setError('Commission must be between 0% and 50%.');return;} const {error:saveError}=await supabase.from('timemate_commission_settings').update({commission_bps:Math.round(rate*100),updated_by:user.id,updated_at:new Date().toISOString()}).eq('id',1); if(saveError){setError(getErrorMessage(saveError));return;} setCommissionBps(Math.round(rate*100));setSuccess('Commission rate saved for new payment orders.'); }}>Save commission</button></div>
+                              </section>
                               <div className="tm-owner-grid-two">
                                 <section className="tm-platform-settings-group">
                                   <h3>Booking status summary</h3>
@@ -5730,9 +5817,9 @@ export default function App() {
 
                     {ownerSection === 'payouts' && (
                       <article className="tm-owner-panel">
-                        <div className="tm-owner-panel-heading"><div><h2>Companion Payouts</h2><p>Review manual requests. Verify eligibility and complete any external transfer yourself before marking a request paid.</p></div><span className="tm-owner-count">{adminPayoutRequests.filter(item => item.status === 'pending').length} pending</span></div>
+                        <div className="tm-owner-panel-heading"><div><h2>Companion Wallet Payouts</h2><p>Review requests backed by reserved wallet funds. Complete supported transfer and save its reference.</p></div><span className="tm-owner-count">{adminPayoutRequests.filter(item => item.status === 'pending').length} pending</span></div>
                         <div className="tm-owner-row-actions" style={{marginBottom:14}}><button type="button" onClick={loadAdminData} disabled={dataLoading}>Refresh payout requests</button></div>
-                        <p className="tm-display-settings-note">Requested amounts are entered by companions and are not verified earnings or calculated available balances. This dashboard does not send money or verify transfers automatically.</p>
+                        <p className="tm-display-settings-note">Only verified wallet balances can be requested. Owner must complete the external transfer through an approved payout provider and record the transaction reference. Automated RazorpayX payouts require separate activation and credentials.</p>
                         {adminPayoutRequests.length === 0 ? <p className="tm-owner-empty">No payout requests have been submitted.</p> : adminPayoutRequests.map(request => {
                           const member = adminUsers.find(item => item.id === request.user_id);
                           const draft = payoutDrafts[request.id] || {};
