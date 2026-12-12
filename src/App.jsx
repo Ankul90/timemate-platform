@@ -4577,63 +4577,28 @@ export default function App() {
               </div>
             )}
 
-            {!selectedConversation ? (
-              <div className="tm-list">
-                {connections.map((connection) => (
-                  <article className="tm-list-card" key={`connection-${connection.id}`}>
-                    <div className="tm-list-card-main">
-                      <div className="tm-list-icon"><MessageCircle size={22} /></div>
-                      <div>
-                        <h3>{connection.other_profile?.full_name || 'Connected member'}</h3>
-                        <p>Connection chat · {connection.other_profile?.city || 'City not provided'}</p>
-                      </div>
-                    </div>
-                    <button className="tm-btn tm-btn-primary tm-btn-small" onClick={() => openConversation(connection)}>Open Chat</button>
-                  </article>
-                ))}
-                {bookings
-                  .filter(
-                    (booking) => booking.status === 'confirmed'
-                  )
-                  .map((booking) => (
-                    <article
-                      className="tm-list-card"
-                      key={booking.id}
-                    >
-                      <div className="tm-list-card-main">
-                        <div className="tm-list-icon">
-                          <MessageCircle size={22} />
-                        </div>
-
-                        <div>
-                          <h3>{booking.other_profile?.full_name || 'Booking member'}</h3>
-                          <p>
-                            Confirmed booking · {booking.other_profile?.city || 'City not provided'} · {formatDateTime(booking.start_time)}
-                          </p>
-                        </div>
-                      </div>
-
-                      <button
-                        className="tm-btn tm-btn-primary tm-btn-small"
-                        onClick={() =>
-                          openConversation(booking)
-                        }
-                      >
-                        Open Chat
-                      </button>
-                    </article>
+            <div className="tm-chat-workspace">
+              <aside className={`tm-chat-sidebar ${selectedConversation ? 'tm-chat-sidebar-mobile-hidden' : ''}`}>
+                <div className="tm-chat-sidebar-heading"><div><strong>Chats</strong><span>{connections.length + bookings.filter((item) => item.status === 'confirmed').length} conversations</span></div><MessageCircle size={20}/></div>
+                <div className="tm-chat-sidebar-list">
+                  {connections.map((connection) => (
+                    <button type="button" className={`tm-chat-list-item ${selectedConversation?.other_profile?.id === connection.other_user_id ? 'is-active' : ''}`} key={`connection-${connection.id}`} onClick={() => openConversation(connection)}>
+                      <Avatar name={connection.other_profile?.full_name} image={connection.other_profile?.avatar_url} size="large"/>
+                      <span className="tm-chat-list-copy"><strong>{connection.other_profile?.full_name || 'Connected member'}</strong><small>{connection.other_profile?.city || 'Connection chat'}</small></span><ChevronRight size={16}/>
+                    </button>
                   ))}
-
-                {connections.length === 0 && bookings.filter(
-                  (booking) => booking.status === 'confirmed'
-                ).length === 0 && (
-                  <EmptyState
-                    icon={MessageCircle}
-                    title="No conversations available"
-                    description="Accept a connection request to start a private chat, or confirm a booking."
-                  />
-                )}
-              </div>
+                  {bookings.filter((item) => item.status === 'confirmed').map((booking) => (
+                    <button type="button" className="tm-chat-list-item" key={`booking-${booking.id}`} onClick={() => openConversation(booking)}>
+                      <Avatar name={booking.other_profile?.full_name} image={booking.other_profile?.avatar_url} size="large"/>
+                      <span className="tm-chat-list-copy"><strong>{booking.other_profile?.full_name || 'Booking member'}</strong><small>Confirmed booking · {booking.other_profile?.city || 'TimeMate'}</small></span><ChevronRight size={16}/>
+                    </button>
+                  ))}
+                  {connections.length === 0 && bookings.filter((item) => item.status === 'confirmed').length === 0 && <div className="tm-chat-sidebar-empty"><MessageCircle size={26}/><strong>No chats yet</strong><span>Search a member above and send a connection request. Chat starts after acceptance.</span></div>}
+                </div>
+              </aside>
+              <main className={`tm-chat-main ${selectedConversation ? 'tm-chat-main-mobile-active' : ''}`}>
+            {!selectedConversation ? (
+              <div className="tm-chat-welcome"><div className="tm-chat-welcome-icon"><MessageCircle size={34}/></div><h2>Your conversations</h2><p>Select a chat from the left, or search for a TimeMate member above to connect.</p></div>
             ) : (
               <div className="tm-chat-window">
                 <div className="tm-chat-header">
@@ -4766,6 +4731,8 @@ export default function App() {
                 </form>
               </div>
             )}
+              </main>
+            </div>
           </section>
         )}
 
