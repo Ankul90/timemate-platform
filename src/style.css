@@ -4299,3 +4299,176 @@ body,
 }
 .tm-auth-page .tm-auth-switch button { color: #6545dc !important; }
 .tm-auth-page .tm-auth-legal { color: #748096 !important; }
+
+
+/* TIME MATE DARK HIGH-CONTRAST OVERRIDE — all app areas */
+.tm-dashboard-page,
+.tm-auth-page {
+  color-scheme: dark !important;
+  --tm-ui-bg: #080d19;
+  --tm-ui-surface: #111a2c;
+  --tm-ui-card: #17243a;
+  --tm-ui-text: #f7f8ff;
+  --tm-ui-muted: #c1cbe0;
+  --tm-ui-border: #34435d;
+  background: #080d19 !important;
+  color: #f7f8ff !important;
+}
+.tm-dashboard-page .tm-header,
+.tm-dashboard-page .tm-mobile-dock,
+.tm-auth-page .tm-header {
+  background: rgba(10,17,31,.98) !important;
+  color: #f7f8ff !important;
+  border-color: #34435d !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.3) !important;
+}
+.tm-dashboard-page :is(
+  .tm-content-card,.tm-list-card,.tm-panel,.tm-owner-panel,.tm-owner-sidebar,
+  .tm-social-post,.tm-social-compose,.tm-companion-card,.tm-chat-window,
+  .tm-personal-settings-group,.tm-platform-settings-group,.tm-photo-editor,
+  .tm-owner-metric,.tm-owner-sidebar
+) {
+  background: #17243a !important;
+  color: #f7f8ff !important;
+  border-color: #34435d !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.2) !important;
+}
+.tm-dashboard-page :is(h1,h2,h3,h4,h5,h6,strong,label,.tm-brand,.tm-nav-link,.tm-owner-eyebrow,.tm-owner-side-label,.tm-section-heading,.tm-section-heading h2) {
+  color: #f7f8ff !important;
+  opacity: 1 !important;
+}
+.tm-dashboard-page :is(p,small,.tm-muted,.tm-header-tag,.tm-owner-topbar p,.tm-owner-welcome p,.tm-section-heading p,.tm-owner-empty) {
+  color: #c1cbe0 !important;
+  opacity: 1 !important;
+}
+.tm-dashboard-page .tm-welcome-section {
+  background: linear-gradient(115deg,#151d36 0%,#211b43 58%,#30204b 100%) !important;
+  border: 1px solid #51427d !important;
+  color: #f7f8ff !important;
+  box-shadow: 0 18px 45px rgba(0,0,0,.22) !important;
+}
+.tm-dashboard-page .tm-welcome-section :is(h1,h1 span) {
+  color: #ffffff !important;
+  opacity: 1 !important;
+  text-shadow: 0 2px 12px rgba(0,0,0,.25);
+}
+.tm-dashboard-page .tm-welcome-section .tm-eyebrow {
+  color: #c9baff !important;
+  opacity: 1 !important;
+}
+.tm-dashboard-page .tm-welcome-section p {
+  color: #e0e5f4 !important;
+  opacity: 1 !important;
+}
+.tm-dashboard-page .tm-search-bar,
+.tm-dashboard-page .tm-search-bar input,
+.tm-dashboard-page .tm-search-bar input[type="search"] {
+  background: #111b2e !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: #40516f !important;
+}
+.tm-dashboard-page .tm-search-bar input::placeholder,
+.tm-dashboard-page .tm-search-bar input[type="search"]::placeholder {
+  color: #aebbd2 !important;
+  -webkit-text-fill-color: #aebbd2 !important;
+  opacity: 1 !important;
+}
+.tm-dashboard-page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),textarea,select,.tm-input) {
+  background: #111b2e !important;
+  color: #f7f8ff !important;
+  -webkit-text-fill-color: #f7f8ff !important;
+  border-color: #40516f !important;
+}
+.tm-dashboard-page :is(input,textarea,select)::placeholder {
+  color: #aebbd2 !important;
+  -webkit-text-fill-color: #aebbd2 !important;
+  opacity: 1 !important;
+}
+.tm-dashboard-page :is(input,textarea,select):focus {
+  border-color: #9b7bff !important;
+  box-shadow: 0 0 0 3px rgba(132,97,255,.2) !important;
+  outline: none;
+}
+.tm-dashboard-page .tm-search-bar button,
+.tm-dashboard-page .tm-btn-primary,
+.tm-dashboard-page .tm-owner-dashboard .tm-btn-primary {
+  background: linear-gradient(120deg,#6737ef,#9854f5) !important;
+  color: #ffffff !important;
+  border-color: #8655f2 !important;
+}
+.tm-dashboard-page .tm-btn-secondary,
+.tm-dashboard-page .tm-header-action-button {
+  background: #202e49 !important;
+  color: #f7f8ff !important;
+  border-color: #40516f !important;
+}
+.tm-dashboard-page .tm-owner-side-link { color: #dbe4f5 !important; }
+.tm-dashboard-page .tm-owner-side-link.active {
+  color: #ffffff !important;
+  background: rgba(132,97,255,.25) !important;
+}
+.tm-dashboard-page .tm-mobile-dock button { color: #c1cbe0 !important; }
+.tm-dashboard-page .tm-mobile-dock button.active { color: #b99cff !important; }
+.tm-dashboard-page .tm-owner-table-wrap th,
+.tm-dashboard-page .tm-owner-table-wrap td {
+  color: #e8edfa !important;
+  border-color: #34435d !important;
+}
+.tm-dashboard-page :is(.tm-owner-sidebar,.tm-owner-panel,.tm-owner-metric) {
+  background: #17243a !important;
+  color: #f7f8ff !important;
+}
+
+/* Public landing/login: keep all text readable on dark surfaces. */
+.tm-auth-page {
+  background:
+    radial-gradient(circle at 12% 12%,rgba(106,62,231,.18),transparent 32%),
+    radial-gradient(circle at 88% 78%,rgba(168,85,247,.12),transparent 30%),
+    #080d19 !important;
+}
+.tm-auth-page .tm-auth-hero {
+  background: linear-gradient(120deg,#111b34,#20183e) !important;
+  border: 1px solid #4b3b79 !important;
+  color: #ffffff !important;
+}
+.tm-auth-page .tm-auth-hero::before {
+  opacity: .35 !important;
+  filter: brightness(.55) saturate(.85);
+}
+.tm-auth-page .tm-auth-hero :is(h1,h1 span,.tm-eyebrow) { color: #ffffff !important; opacity: 1 !important; }
+.tm-auth-page .tm-auth-hero > p,
+.tm-auth-page .tm-auth-features div { color: #e0e7f5 !important; }
+.tm-auth-page .tm-auth-features div {
+  background: #17243a !important;
+  border-color: #34435d !important;
+}
+.tm-auth-page .tm-auth-card {
+  background: #17243a !important;
+  color: #f7f8ff !important;
+  border-color: #34435d !important;
+}
+.tm-auth-page .tm-auth-card :is(h1,h2,h3,label,strong) { color: #f7f8ff !important; }
+.tm-auth-page .tm-auth-card p,
+.tm-auth-page .tm-auth-legal { color: #c1cbe0 !important; }
+.tm-auth-page .tm-auth-card .tm-input {
+  background: #0f192b !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border-color: #40516f !important;
+}
+.tm-auth-page .tm-auth-card .tm-input::placeholder {
+  color: #aebbd2 !important;
+  -webkit-text-fill-color: #aebbd2 !important;
+  opacity: 1 !important;
+}
+.tm-auth-page .tm-auth-card .tm-btn-primary {
+  background: linear-gradient(120deg,#6737ef,#9854f5) !important;
+  color: #ffffff !important;
+}
+.tm-auth-page .tm-header .tm-brand,
+.tm-auth-page .tm-header .tm-header-action-button { color: #ffffff !important; }
+@media(max-width:760px) {
+  .tm-dashboard-page .tm-welcome-section { padding: 24px 20px !important; }
+  .tm-dashboard-page .tm-welcome-section h1 { font-size: clamp(27px,7vw,38px) !important; line-height: 1.15 !important; }
+}
