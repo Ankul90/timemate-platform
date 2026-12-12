@@ -18,8 +18,8 @@
     }
   },
   "orientation": "portrait",
-  "background_color": "#f3f5fb",
-  "theme_color": "#f5f6fb",
+  "background_color": "#080d19",
+  "theme_color": "#080d19",
   "icons": [
     {
       "src": "/icons/icon-192.svg",
