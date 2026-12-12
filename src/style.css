@@ -4642,3 +4642,25 @@ body::before {
 #root :is(.tm-page,.tm-dashboard-page,.tm-auth-page) input[type="radio"] {
   accent-color: #a78bfa;
 }
+
+
+/* HEADER BORDER HIGHLIGHT — clear premium accent on the top navigation */
+#root :is(.tm-header,.tm-dashboard-header) {
+  border-bottom: 2px solid #9b7bff !important;
+  box-shadow: 0 2px 0 rgba(155,123,255,.28), 0 8px 26px rgba(110,78,220,.18) !important;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+#root :is(.tm-header,.tm-dashboard-header)::after {
+  content: "";
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, #8b5cf6 18%, #c4b5fd 50%, #8b5cf6 82%, transparent);
+  pointer-events: none;
+  box-shadow: 0 0 12px rgba(167,139,250,.65);
+}
