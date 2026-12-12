@@ -127,10 +127,15 @@ function formatDate(value) {
 function formatDateTime(value) {
   if (!value) return 'Not scheduled';
 
-  return new Date(value).toLocaleString('en-IN', {
-    dateStyle: 'medium',
-    timeStyle: 'short'
-  });
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZoneName: 'short'
+    }).format(new Date(value));
+  } catch {
+    return new Date(value).toLocaleString();
+  }
 }
 
 function formatCurrency(value, currency = 'INR') {
