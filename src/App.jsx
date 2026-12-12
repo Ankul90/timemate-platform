@@ -133,10 +133,10 @@ function formatDateTime(value) {
   });
 }
 
-function formatCurrency(value) {
-  return new Intl.NumberFormat('en-IN', {
+function formatCurrency(value, currency = 'INR') {
+  return new Intl.NumberFormat(undefined, {
     style: 'currency',
-    currency: 'INR',
+    currency: /^[A-Z]{3}$/.test(currency || '') ? currency : 'INR',
     maximumFractionDigits: 0
   }).format(Number(value || 0));
 }
@@ -1709,6 +1709,12 @@ export default function App() {
   async function createBooking(companion) {
     if (!user?.id || !companion?.id || !companion?.user_id) {
       setError('Please sign in to make a booking.');
+      return;
+    }
+    const customerCountry = profile?.country_code || 'IN';
+    const companionCountry = companion.country_code || companion.profiles?.country_code || 'IN';
+    if (customerCountry !== 'IN' || companionCountry !== 'IN') {
+      setError('International bookings and payments are not activated yet. Your global profile is saved, but booking will open after payment-provider approval for the relevant countries.');
       return;
     }
 
@@ -3512,7 +3518,7 @@ export default function App() {
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel"
-                    placeholder="+91 9876543210"
+                    placeholder="+1 555 123 4567"
                     value={authForm.phone}
                     onChange={(e) => {
                       setAuthForm({ ...authForm, phone: e.target.value });
@@ -3522,7 +3528,7 @@ export default function App() {
                     required
                     disabled={otpSent}
                   />
-                  <small className="tm-form-hint">Include country code. Example: +91 for India.</small>
+                  <small className="tm-form-hint">Include your international dialing code, e.g. +91, +1, +44.</small>
                   {otpSent && (
                     <>
                       <label>6-Digit OTP</label>
@@ -4212,9 +4218,7 @@ export default function App() {
 
                         <p className="tm-location">
                           <MapPin size={15} />
-                          {companion.city ||
-                            companion.profiles?.city ||
-                            'Location not provided'}
+                          {[companion.city || companion.profiles?.city, COUNTRY_BY_CODE[companion.country_code || companion.profiles?.country_code]?.name || companion.country_code].filter(Boolean).join(', ') || 'Location not provided'}
                         </p>
 
                         <p className="tm-companion-bio">
@@ -4235,7 +4239,7 @@ export default function App() {
                         <div className="tm-companion-bottom">
                           <div>
                             <strong>
-                              {formatCurrency(companion.hourly_rate)}
+                              {formatCurrency(companion.hourly_rate, companion.currency_code || 'INR')}
                             </strong>
                             <small> / hour</small>
                           </div>
@@ -4945,7 +4949,7 @@ export default function App() {
                 required
               />
 
-              <label>Hourly Rate (INR)</label>
+              <label>Hourly Rate ({countryCurrency(profile?.country_code || profileForm.countryCode)})</label>
 
               <input
                 className="tm-input"
