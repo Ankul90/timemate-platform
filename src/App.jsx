@@ -4182,6 +4182,20 @@ export default function App() {
                   {companionActivityOptions.map((activity) => <option key={activity} value={activity}>{activity}</option>)}
                 </select>
               </label>
+              <div style={{display:'flex',alignItems:'end'}}>
+                <button
+                  type="button"
+                  className="tm-btn tm-btn-secondary tm-btn-small"
+                  onClick={() => {
+                    setSearchText('');
+                    setSelectedCountryFilter('all');
+                    setSelectedActivityFilter('all');
+                  }}
+                  disabled={!searchText && selectedCountryFilter === 'all' && selectedActivityFilter === 'all'}
+                >
+                  Clear filters
+                </button>
+              </div>
             </div>
 
             <div className="tm-section-heading">
