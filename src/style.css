@@ -5015,3 +5015,11 @@ body::before {
 .tm-reaction.is-active{border-color:var(--tm-display-accent,#6d5dfc);background:color-mix(in srgb,var(--tm-display-accent,#6d5dfc) 14%,var(--surface))}
 .tm-chat-typing-indicator{padding:5px 12px;color:var(--muted);font-size:.8rem;font-style:italic}
 @media(max-width:680px){.tm-chat-tools{justify-content:flex-start;width:100%;margin:8px 0 0}.tm-chat-tools .tm-btn{font-size:.68rem;padding:6px 8px}}
+
+.tm-chat-attach-button{display:grid;place-items:center;min-width:42px;height:42px;border:1px solid var(--border);border-radius:12px;color:var(--text);cursor:pointer;background:var(--surface)}
+.tm-chat-replying,.tm-chat-file-pending{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin:0 0 7px;border-radius:10px;background:var(--background);color:var(--text);font-size:.82rem}
+.tm-chat-replying button,.tm-chat-file-pending button{border:0;background:transparent;color:var(--tm-display-accent,#6d5dfc);font-weight:800}
+.tm-message-reply-preview{padding:5px 8px;margin-bottom:6px;border-left:3px solid var(--tm-display-accent,#6d5dfc);background:rgba(120,120,150,.08);font-size:.75rem;opacity:.8}
+.tm-chat-attachment-image,.tm-chat-attachment-video{display:block;max-width:min(280px,70vw);max-height:280px;border-radius:12px;margin:7px 0;object-fit:contain}
+.tm-chat-attachment-audio{display:block;max-width:min(280px,70vw);margin:7px 0}
+.tm-chat-attachment-file{display:inline-flex;align-items:center;gap:8px;margin:7px 0;padding:8px 11px;border:1px solid var(--border);border-radius:10px;color:var(--text);text-decoration:none;overflow-wrap:anywhere}
