@@ -607,6 +607,8 @@ export default function App() {
     ? { explore: 'खोजें', feed: 'होम फ़ीड', connections: 'कनेक्शन', bookings: 'मेरी बुकिंग', chat: 'संदेश', apply: 'कम्पैनियन बनें', application: 'मेरा आवेदन', profile: 'मेरी प्रोफ़ाइल', settings: 'सेटिंग्स', refresh: 'रीफ़्रेश', calendar: 'बुकिंग कैलेंडर', schedule: 'समय-सारणी', localTime: 'बुकिंग आपके डिवाइस के स्थानीय समय के अनुसार दिखाई जाती हैं।', enablePush: 'पुश चालू करें', pushEnabled: 'पुश चालू है' }
     : { explore: 'Explore', feed: 'Home Feed', connections: 'Connections', bookings: 'My Bookings', chat: 'Messages', apply: 'Become a Companion', application: 'My Application', profile: 'My Profile', settings: 'Settings', refresh: 'Refresh', calendar: 'Booking Calendar', schedule: 'SCHEDULE', localTime: "Bookings are shown in your device's local timezone.", enablePush: 'Enable push', pushEnabled: 'Push enabled' };
 
+  const t = (english, hindi) => uiLanguage === 'hi' ? hindi : english;
+
   const unreadNotifications = useMemo(
     () => notifications.filter((item) => !item.is_read).length,
     [notifications]
@@ -4921,7 +4923,7 @@ export default function App() {
             <div className="tm-section-heading">
               <div>
                 <span className="tm-eyebrow">YOUR COMMUNITY</span>
-                <h2>Connections</h2>
+                <h2>{t('Connections','कनेक्शन')}</h2>
                 <p>Manage connection requests and people you have connected with.</p>
               </div>
               <button className="tm-btn tm-btn-secondary tm-btn-small" onClick={loadConnectionsData}>
@@ -4930,7 +4932,7 @@ export default function App() {
             </div>
 
             <div className="tm-panel">
-              <h3>Incoming requests</h3>
+              <h3>{t('Incoming requests','आने वाले अनुरोध')}</h3>
               {connectionRequests.filter((item) => item.receiver_id === user?.id && item.status === 'pending').length === 0 ? (
                 <p className="tm-muted">You have no new connection requests.</p>
               ) : connectionRequests.filter((item) => item.receiver_id === user?.id && item.status === 'pending').map((item) => (
@@ -4949,7 +4951,7 @@ export default function App() {
             </div>
 
             <div className="tm-panel">
-              <h3>My connections ({connections.length})</h3>
+              <h3>{t('My connections','मेरे कनेक्शन')} ({connections.length})</h3>
               {connections.length === 0 ? (
                 <p className="tm-muted">Accepted connections will appear here.</p>
               ) : connections.map((item) => (
@@ -4968,7 +4970,7 @@ export default function App() {
             </div>
 
             <div className="tm-panel">
-              <h3>Sent requests</h3>
+              <h3>{t('Sent requests','भेजे गए अनुरोध')}</h3>
               {connectionRequests.filter((item) => item.sender_id === user?.id && item.status === 'pending').length === 0 ? (
                 <p className="tm-muted">No pending sent requests.</p>
               ) : connectionRequests.filter((item) => item.sender_id === user?.id && item.status === 'pending').map((item) => (
@@ -5232,7 +5234,7 @@ export default function App() {
           <section className="tm-content-card">
             <div className="tm-section-heading">
               <div>
-                <h1>Become a Companion</h1>
+                <h1>{t('Become a Companion','कम्पैनियन बनें')}</h1>
                 <p>
                   Apply to join the TimeMate companion community.
                 </p>
@@ -5368,7 +5370,7 @@ export default function App() {
 
         {activeTab === 'application' && (
           <section className="tm-content-card">
-            <h1>My Companion Application</h1>
+            <h1>{t('My Companion Application','मेरा कम्पैनियन आवेदन')}</h1>
 
             {!companionProfile ? (
               <EmptyState
@@ -5497,7 +5499,7 @@ export default function App() {
           <section className="tm-content-card">
             <div className="tm-section-heading">
               <div>
-                <h1>My Profile</h1>
+                <h1>{t('My Profile','मेरी प्रोफ़ाइल')}</h1>
                 <p>Manage your personal information.</p>
               </div>
             </div>
@@ -5690,7 +5692,7 @@ export default function App() {
             <form className="tm-form tm-profile-song-form" onSubmit={saveProfileSong}>
               <div className="tm-section-heading">
                 <div>
-                  <h2>Profile Song</h2>
+                  <h2>{t('Profile Song','प्रोफ़ाइल गीत')}</h2>
                   <p>Add a song link that represents you. It will be saved with your social profile.</p>
                 </div>
               </div>
@@ -5788,7 +5790,7 @@ export default function App() {
             )}
 
             <section className="tm-personal-settings-group tm-member-support">
-              <h2>Support Center</h2>
+              <h2>{t('Support Center','सहायता केंद्र')}</h2>
               <p>Send a request to the TimeMate team and track replies from the Owner.</p>
               <form className="tm-member-support-form" onSubmit={submitSupportTicket}>
                 <label>Subject</label>
@@ -5813,7 +5815,7 @@ export default function App() {
             </section>
 
             <section className="tm-personal-settings-group tm-member-support">
-              <h2>Safety & Report a Concern</h2>
+              <h2>{t('Safety & Report a Concern','सुरक्षा और शिकायत')}</h2>
               <p>Report unsafe behaviour or a concern about a companion. Share factual details; urgent danger should be reported to local emergency services.</p>
               <form className="tm-member-support-form" onSubmit={submitSafetyReport}>
                 <label>Companion to report</label>
@@ -5843,7 +5845,7 @@ export default function App() {
             </section>
 
             <section className="tm-personal-settings-group">
-              <h2>Display Settings</h2>
+              <h2>{t('Display Settings','डिस्प्ले सेटिंग्स')}</h2>
               <label>Website Theme</label>
               <select className="tm-input" value={personalDisplay.theme} onChange={(event) => updatePersonalDisplay('theme', event.target.value)}>
                 <option value="system">Use device setting</option>
@@ -5937,7 +5939,7 @@ export default function App() {
                     {ownerSection === 'overview' && (
                       <>
                         <div className="tm-owner-welcome">
-                          <div><span>BUSINESS OVERVIEW</span><h2>Welcome back, Founder</h2><p>Here is the current live activity available from your connected database.</p></div>
+                          <div><span>BUSINESS OVERVIEW</span><h2>{t('Welcome back, Founder','वापसी पर स्वागत है, ओनर')}</h2><p>Here is the current live activity available from your connected database.</p></div>
                           <div className="tm-owner-live"><i/> Live database summary</div>
                         </div>
                         <div className="tm-owner-metrics">
@@ -5954,11 +5956,11 @@ export default function App() {
                         </div>
                         <div className="tm-owner-grid-two">
                           <article className="tm-owner-panel">
-                            <div className="tm-owner-panel-heading"><div><h3>Companion applications</h3><p>Review new applications and account status.</p></div><button onClick={() => setOwnerSection('companions')}>View all →</button></div>
+                            <div className="tm-owner-panel-heading"><div><h3>{t('Companion applications','कम्पैनियन आवेदन')}</h3><p>Review new applications and account status.</p></div><button onClick={() => setOwnerSection('companions')}>View all →</button></div>
                             {adminApplications.length === 0 ? <p className="tm-owner-empty">No companion applications found.</p> : adminApplications.slice(0,5).map(item => <div className="tm-owner-list-row" key={item.id}><div><strong>{adminUsers.find(u => u.id === item.user_id)?.full_name || 'TimeMate member'}</strong><small>{item.city || 'City not set'} · {formatCurrency(item.hourly_rate)}/hour</small></div><StatusBadge status={item.status}/></div>)}
                           </article>
                           <article className="tm-owner-panel">
-                            <div className="tm-owner-panel-heading"><div><h3>Recent bookings</h3><p>Latest booking activity from the database.</p></div><button onClick={() => setOwnerSection('bookings')}>View all →</button></div>
+                            <div className="tm-owner-panel-heading"><div><h3>{t('Recent bookings','हाल की बुकिंग')}</h3><p>Latest booking activity from the database.</p></div><button onClick={() => setOwnerSection('bookings')}>View all →</button></div>
                             {adminBookings.length === 0 ? <p className="tm-owner-empty">No booking records found.</p> : adminBookings.slice(0,5).map(item => <div className="tm-owner-list-row" key={item.id}><div><strong>{formatCurrency(item.total_amount)}</strong><small>{formatDate(item.created_at)}</small></div><StatusBadge status={item.status}/></div>)}
                           </article>
                         </div>
@@ -6278,7 +6280,7 @@ export default function App() {
                           <button type="button" onClick={loadAdminData}>Refresh safety data</button>
                         </div>
                         <section className="tm-platform-settings-group">
-                          <h3>Identity verification queue</h3>
+                          <h3>{t('Identity verification queue','पहचान सत्यापन सूची')}</h3>
                           {adminVerifications.length === 0 ? <p className="tm-owner-empty">No identity verification submissions found.</p> : adminVerifications.map(item => {
                             const companion = adminApplications.find(app => app.id === item.companion_id);
                             const member = adminUsers.find(person => person.id === item.user_id);
@@ -6327,7 +6329,7 @@ export default function App() {
                           <span className="tm-owner-count">{(platformSettings.enabled_countries || ['IN']).length} enabled</span>
                         </div>
                         <section className="tm-platform-settings-group">
-                          <h3>Supported countries</h3>
+                          <h3>{t('Supported countries','समर्थित देश')}</h3>
                           <p>Enable at least one country. Currency codes are assigned from this supported list.</p>
                           {GLOBAL_COUNTRIES.map((country) => {
                             const enabled = (platformSettings.enabled_countries || ['IN']).includes(country.code);
@@ -6363,7 +6365,7 @@ export default function App() {
                           })}
                         </section>
                         <section className="tm-platform-settings-group">
-                          <h3>Default country &amp; currency</h3>
+                          <h3>{t('Default country & currency','डिफ़ॉल्ट देश और मुद्रा')}</h3>
                           <label>Default country for new visitors</label>
                           <select
                             className="tm-input"
