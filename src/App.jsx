@@ -358,6 +358,10 @@ export default function App() {
   });
 
   const [messageText, setMessageText] = useState('');
+  const [chatSearchText, setChatSearchText] = useState('');
+  const [chatSearchResults, setChatSearchResults] = useState([]);
+  const [chatSearchLoading, setChatSearchLoading] = useState(false);
+  const [chatSearchDone, setChatSearchDone] = useState(false);
   const [socialPosts, setSocialPosts] = useState([]);
   const [socialPostDraft, setSocialPostDraft] = useState('');
   const [socialPostMediaFile, setSocialPostMediaFile] = useState(null);
@@ -2027,6 +2031,39 @@ export default function App() {
     /* ==========================================
      OPEN PRIVATE CONVERSATION
   ========================================== */
+
+  async function searchChatUsers(event) {
+    event?.preventDefault();
+    const query = chatSearchText.trim();
+    if (query.length < 2) {
+      setChatSearchResults([]);
+      setChatSearchDone(false);
+      setError('Search with at least 2 characters.');
+      return;
+    }
+    setChatSearchLoading(true);
+    setChatSearchDone(false);
+    setError('');
+    try {
+      const { data, error: searchError } = await supabase.rpc('timemate_search_chat_users', { p_query: query, p_limit: 20 });
+      if (searchError) throw searchError;
+      const rows = data || [];
+      setChatSearchResults(rows.map((person) => {
+        const connection = connections.find((item) => item.other_user_id === person.id);
+        const request = connectionRequests.find((item) =>
+          (item.sender_id === user.id && item.receiver_id === person.id) ||
+          (item.receiver_id === user.id && item.sender_id === person.id)
+        );
+        return { ...person, connection_status: connection || request?.status === 'accepted' ? 'connected' : request?.status === 'pending' ? (request.sender_id === user.id ? 'sent' : 'received') : 'none', request_id: request?.id || null };
+      }));
+      setChatSearchDone(true);
+    } catch (err) {
+      setError(getErrorMessage(err));
+      setChatSearchResults([]);
+    } finally {
+      setChatSearchLoading(false);
+    }
+  }
 
   async function sendConnectionRequest(targetUserId) {
     if (!user?.id || !targetUserId || targetUserId === user.id) return;
@@ -4515,6 +4552,30 @@ export default function App() {
                 </p>
               </div>
             </div>
+
+            <form className="tm-chat-searchbar" onSubmit={searchChatUsers}>
+              <Search size={20}/>
+              <input type="search" value={chatSearchText} minLength={2} placeholder="Search people by name or city..." aria-label="Search TimeMate users"
+                onChange={(event) => { setChatSearchText(event.target.value); setChatSearchDone(false); }}/>
+              {chatSearchText && <button type="button" className="tm-chat-search-clear" onClick={() => { setChatSearchText(''); setChatSearchResults([]); setChatSearchDone(false); }} aria-label="Clear search"><X size={17}/></button>}
+              <button type="submit" className="tm-btn tm-btn-primary" disabled={chatSearchLoading || chatSearchText.trim().length < 2}>{chatSearchLoading ? 'Searching…' : 'Search'}</button>
+            </form>
+            {(chatSearchDone || chatSearchLoading) && (
+              <div className="tm-chat-search-results">
+                <div className="tm-chat-search-results-title"><strong>People</strong><span>{chatSearchLoading ? 'Searching members…' : chatSearchResults.length + ' found'}</span></div>
+                {!chatSearchLoading && chatSearchResults.length === 0 && <p className="tm-chat-search-empty">No active members found. Try another name or city.</p>}
+                {chatSearchResults.map((person) => (
+                  <div className="tm-chat-search-person" key={person.id}>
+                    <Avatar name={person.full_name} image={person.avatar_url} size="large"/>
+                    <div className="tm-chat-search-person-info"><strong>{person.full_name || 'TimeMate member'}</strong><span>{person.city || 'City not added'}</span></div>
+                    {person.connection_status === 'connected' ? <button type="button" className="tm-btn tm-btn-primary tm-btn-small" onClick={() => openConversation({ other_user_id: person.id })}>Message</button>
+                      : person.connection_status === 'sent' ? <span className="tm-chat-request-state">Request sent</span>
+                      : person.connection_status === 'received' ? <button type="button" className="tm-btn tm-btn-primary tm-btn-small" onClick={() => respondToConnectionRequest(person.request_id, 'accepted')}>Accept</button>
+                      : <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => sendConnectionRequest(person.id)}>Connect</button>}
+                  </div>
+                ))}
+              </div>
+            )}
 
             {!selectedConversation ? (
               <div className="tm-list">
