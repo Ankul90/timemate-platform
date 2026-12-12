@@ -219,6 +219,44 @@ function LoadingScreen() {
   );
 }
 
+
+function BookingCalendarPanel({ bookings = [] }) {
+  const [month, setMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const year = month.getFullYear();
+  const monthIndex = month.getMonth();
+  const firstWeekday = new Date(year, monthIndex, 1).getDay();
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  const counts = new Map();
+  bookings.forEach((booking) => {
+    if (!booking.start_time) return;
+    const date = new Date(booking.start_time);
+    if (date.getFullYear() !== year || date.getMonth() !== monthIndex) return;
+    const day = date.getDate();
+    counts.set(day, (counts.get(day) || 0) + 1);
+  });
+  const cells = [...Array(firstWeekday).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
+  return (
+    <section className="tm-calendar-panel" aria-label="Booking calendar">
+      <div className="tm-calendar-heading">
+        <div><span className="tm-eyebrow">SCHEDULE</span><h2>Booking Calendar</h2><p>Bookings are shown in your device's local timezone.</p></div>
+        <div className="tm-calendar-controls">
+          <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => setMonth(new Date(year, monthIndex - 1, 1))} aria-label="Previous month"><ChevronLeft size={16}/></button>
+          <strong>{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</strong>
+          <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => setMonth(new Date(year, monthIndex + 1, 1))} aria-label="Next month"><ChevronRight size={16}/></button>
+        </div>
+      </div>
+      <div className="tm-calendar-grid">
+        {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((day) => <span className="tm-calendar-weekday" key={day}>{day}</span>)}
+        {cells.map((day, index) => day ? <div className={counts.has(day) ? 'tm-calendar-day has-booking' : 'tm-calendar-day'} key={day}><span>{day}</span>{counts.has(day) && <small>{counts.get(day)} booking{counts.get(day) === 1 ? '' : 's'}</small>}</div> : <div className="tm-calendar-day is-empty" key={'blank-' + index}/>)}
+      </div>
+      <p className="tm-calendar-legend"><i/> Scheduled booking on this date</p>
+    </section>
+  );
+}
+
 /* ==========================================
    MAIN APPLICATION
 ========================================== */
@@ -306,6 +344,7 @@ export default function App() {
   const [supportForm, setSupportForm] = useState({ subject: '', category: 'general', message: '' });
   const [supportSubmitting, setSupportSubmitting] = useState(false);
 
+  const [uiLanguage, setUiLanguage] = useState(() => { try { return localStorage.getItem('timemate-ui-language') === 'hi' ? 'hi' : 'en'; } catch { return 'en'; } });
   const [activeTab, setActiveTab] = useState('explore');
   const [ownerSection, setOwnerSection] = useState('overview');
 
@@ -537,6 +576,16 @@ export default function App() {
       setPushBusy(false);
     }
   }, [user?.id]);
+
+  function setAppLanguage(language) {
+    const next = language === 'hi' ? 'hi' : 'en';
+    setUiLanguage(next);
+    try { localStorage.setItem('timemate-ui-language', next); } catch { /* storage may be unavailable */ }
+  }
+
+  const uiText = uiLanguage === 'hi'
+    ? { explore: 'खोजें', feed: 'होम फ़ीड', connections: 'कनेक्शन', bookings: 'मेरी बुकिंग', chat: 'संदेश', apply: 'कम्पैनियन बनें', application: 'मेरा आवेदन', profile: 'मेरी प्रोफ़ाइल', settings: 'सेटिंग्स', refresh: 'रीफ़्रेश', calendar: 'बुकिंग कैलेंडर', schedule: 'समय-सारणी', localTime: 'बुकिंग आपके डिवाइस के स्थानीय समय के अनुसार दिखाई जाती हैं।', enablePush: 'पुश चालू करें', pushEnabled: 'पुश चालू है' }
+    : { explore: 'Explore', feed: 'Home Feed', connections: 'Connections', bookings: 'My Bookings', chat: 'Messages', apply: 'Become a Companion', application: 'My Application', profile: 'My Profile', settings: 'Settings', refresh: 'Refresh', calendar: 'Booking Calendar', schedule: 'SCHEDULE', localTime: "Bookings are shown in your device's local timezone.", enablePush: 'Enable push', pushEnabled: 'Push enabled' };
 
   const unreadNotifications = useMemo(
     () => notifications.filter((item) => !item.is_read).length,
@@ -3728,15 +3777,15 @@ export default function App() {
   ========================================== */
 
   const navigation = [
-    { id: 'feed', label: 'Home Feed', icon: Home },
-    { id: 'explore', label: 'Explore', icon: Compass },
-    { id: 'connections', label: 'Connections', icon: Users },
-    { id: 'bookings', label: 'My Bookings', icon: CalendarDays },
-    { id: 'chat', label: 'Messages', icon: MessageCircle },
-    ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: 'Become a Companion', icon: UserPlus }] : []),
-    { id: 'application', label: 'My Application', icon: ShieldCheck },
-    { id: 'profile', label: 'My Profile', icon: User },
-    { id: 'settings', label: 'Settings', icon: Settings }
+    { id: 'feed', label: uiText.feed, icon: Home },
+    { id: 'explore', label: uiText.explore, icon: Compass },
+    { id: 'connections', label: uiText.connections, icon: Users },
+    { id: 'bookings', label: uiText.bookings, icon: CalendarDays },
+    { id: 'chat', label: uiText.chat, icon: MessageCircle },
+    ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: uiText.apply, icon: UserPlus }] : []),
+    { id: 'application', label: uiText.application, icon: ShieldCheck },
+    { id: 'profile', label: uiText.profile, icon: User },
+    { id: 'settings', label: uiText.settings, icon: Settings }
   ];
 
   if (isAdmin) {
@@ -3784,6 +3833,13 @@ export default function App() {
           <div className="tm-logo">T</div>
           <span>{platformSettings.site_name || 'TimeMate'}</span>
         </div>
+        <label className="tm-language-switch" aria-label="App language">
+          <span>🌐</span>
+          <select value={uiLanguage} onChange={(event) => setAppLanguage(event.target.value)}>
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+          </select>
+        </label>
 
         <nav className="tm-desktop-nav">
           {navigation.map((item) => {
@@ -3817,7 +3873,7 @@ export default function App() {
             disabled={pushBusy || pushEnabled}
           >
             <Bell size={17} />
-            <span>{pushBusy ? 'Enabling…' : pushEnabled ? 'Push enabled' : 'Enable push'}</span>
+            <span>{pushBusy ? (uiLanguage === 'hi' ? 'चालू हो रहा है…' : 'Enabling…') : pushEnabled ? uiText.pushEnabled : uiText.enablePush}</span>
           </button>
 
           <button
@@ -4494,17 +4550,18 @@ export default function App() {
 
         {activeTab === 'bookings' && (
           <section>
+            <BookingCalendarPanel bookings={bookings} />
             <div className="tm-section-heading">
               <div>
-                <h1>My Bookings</h1>
-                <p>Manage your companion appointments.</p>
+                <h1>{uiText.bookings}</h1>
+                <p>{uiLanguage === 'hi' ? 'अपने कम्पैनियन अपॉइंटमेंट प्रबंधित करें।' : 'Manage your companion appointments.'}</p>
               </div>
 
               <button
                 className="tm-btn tm-btn-secondary"
                 onClick={loadBookings}
               >
-                Refresh
+                {uiText.refresh}
               </button>
             </div>
 
