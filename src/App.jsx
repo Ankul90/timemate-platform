@@ -69,15 +69,12 @@ function countryTimezone(code) {
   const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   if (country.timezones?.includes(deviceTimezone)) return deviceTimezone;
   return country.timezones?.length === 1 ? country.timezones[0] : null;
-} = Object.fromEntries(GLOBAL_COUNTRIES.map((country) => [country.code, country]));
-function countryCurrency(code) { return COUNTRY_BY_CODE[code]?.currency || null; }
-function countryTimezone(code) { return COUNTRY_BY_CODE[code]?.timezone || null; }
+}
 function countryOptions(selectedCode, onChange, required = true) {
   return <select className="tm-input" value={selectedCode || 'IN'} onChange={onChange} required={required}>
     {GLOBAL_COUNTRIES.map((country) => <option key={country.code} value={country.code}>{country.name} ({country.code}) · {country.currency}</option>)}
   </select>;
 }
-
 
 const ACTIVITIES = [
   'Coffee & Conversation',
