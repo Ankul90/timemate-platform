@@ -4754,3 +4754,27 @@ body::before {
   #root .tm-auth-page .tm-auth-hero h1 { font-size: clamp(30px,8vw,42px); }
   #root .tm-auth-page .tm-auth-card { padding: 22px; }
 }
+
+
+/* CHAT REDESIGN — visible partner identity, balanced light/dark surfaces */
+#root .tm-chat-window {height:min(720px,78vh)!important;min-height:480px;background:#f3f5fa!important;border:1px solid rgba(174,187,210,.65)!important;border-radius:22px!important;box-shadow:0 18px 48px rgba(9,18,35,.16)!important;}
+#root .tm-chat-header {min-height:82px;padding:14px 20px!important;gap:14px!important;background:linear-gradient(115deg,#fff 0%,#edf1f8 100%)!important;border-bottom:1px solid #dce3ef!important;}
+#root .tm-chat-header .tm-icon-btn {flex:0 0 42px;width:42px;height:42px;border-radius:13px!important;background:#263650!important;color:#fff!important;}
+#root .tm-chat-person-avatar {flex:0 0 50px;width:50px;height:50px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:linear-gradient(135deg,#7357dc,#a58af0);border:2px solid #fff;box-shadow:0 0 0 2px rgba(119,91,213,.22);color:#fff;font-size:15px;font-weight:800;}
+#root .tm-chat-person-avatar img {width:100%;height:100%;object-fit:cover;display:block;}
+#root .tm-chat-person-details {min-width:0;}
+#root .tm-chat-person-details h3 {color:#202b3d!important;font-size:15px!important;font-weight:800;margin:0 0 5px!important;}
+#root .tm-chat-person-details p {color:#65738a!important;font-size:12px!important;margin:0!important;display:flex;align-items:center;gap:7px;}
+#root .tm-chat-online-dot {width:7px;height:7px;border-radius:50%;background:#22a06b;display:inline-block;}
+#root .tm-chat-private-label {margin-left:auto;color:#6c5ac2;background:#eeeaff;border:1px solid #ded6ff;border-radius:999px;padding:7px 11px;font-size:11px;font-weight:700;white-space:nowrap;}
+#root .tm-chat-messages {padding:24px clamp(14px,3vw,30px)!important;gap:15px!important;background:linear-gradient(180deg,#f4f6fb 0%,#e9eef7 100%)!important;}
+#root .tm-message {max-width:min(76%,620px);padding:12px 16px!important;border-radius:17px!important;box-shadow:0 5px 16px rgba(31,47,75,.07);}
+#root .tm-message p {font-size:14px!important;line-height:1.55;color:inherit!important;}
+#root .tm-message small {font-size:10px!important;opacity:.78;}
+#root .tm-message-own {background:linear-gradient(135deg,#6854d8,#8871ed)!important;color:#fff!important;border:0!important;border-bottom-right-radius:5px!important;}
+#root .tm-message-other {background:#fff!important;color:#26344a!important;border:1px solid #dfe5ef!important;border-bottom-left-radius:5px!important;}
+#root .tm-chat-input {padding:13px 16px!important;background:#fff!important;border-top:1px solid #dce3ef!important;}
+#root .tm-chat-input .tm-input {min-height:50px;background:#f4f6fa!important;color:#1f2b3d!important;border:1px solid #d5deeb!important;border-radius:15px!important;}
+#root .tm-chat-input .tm-input::placeholder {color:#7b8799!important;}
+#root .tm-chat-input .tm-btn {width:50px;min-width:50px;height:50px;border-radius:15px!important;}
+@media(max-width:640px){#root .tm-chat-window{height:calc(100dvh - 190px)!important;min-height:420px;border-radius:16px!important;}#root .tm-chat-header{padding:11px 12px!important;gap:10px!important;min-height:72px;}#root .tm-chat-person-avatar{width:43px;height:43px;flex-basis:43px;}#root .tm-chat-private-label{font-size:0;padding:8px;}#root .tm-message{max-width:88%;}#root .tm-chat-messages{padding:16px 12px!important;}}
