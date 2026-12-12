@@ -307,6 +307,46 @@ img {
   margin: 20px 0 0;
 }
 
+/* COMPANION DISCOVERY FILTERS */
+.tm-explore-filters {
+  align-items: end;
+}
+
+.tm-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.tm-filter-field .tm-input {
+  min-width: 0;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.tm-filter-field .tm-input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .tm-explore-filters {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .tm-explore-filters > div {
+    align-items: stretch !important;
+  }
+
+  .tm-explore-filters .tm-btn {
+    width: 100%;
+  }
+}
+
 /* FORMS */
 
 .tm-form {
