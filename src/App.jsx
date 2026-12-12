@@ -55,8 +55,21 @@ import TimeMateAIAssistant from './TimeMateAIAssistant.jsx';
 const APP_NAME = 'TimeMate';
 const MINIMUM_AGE = 18;
 
-const GLOBAL_COUNTRIES = [{"code":"IN","name":"India","currency":"INR","timezone":"Asia/Kolkata"},{"code":"US","name":"United States","currency":"USD","timezone":"America/New_York"},{"code":"GB","name":"United Kingdom","currency":"GBP","timezone":"Europe/London"},{"code":"CA","name":"Canada","currency":"CAD","timezone":"America/Toronto"},{"code":"AU","name":"Australia","currency":"AUD","timezone":"Australia/Sydney"},{"code":"AE","name":"United Arab Emirates","currency":"AED","timezone":"Asia/Dubai"},{"code":"SG","name":"Singapore","currency":"SGD","timezone":"Asia/Singapore"},{"code":"NZ","name":"New Zealand","currency":"NZD","timezone":"Pacific/Auckland"},{"code":"DE","name":"Germany","currency":"EUR","timezone":"Europe/Berlin"},{"code":"FR","name":"France","currency":"EUR","timezone":"Europe/Paris"},{"code":"ES","name":"Spain","currency":"EUR","timezone":"Europe/Madrid"},{"code":"IT","name":"Italy","currency":"EUR","timezone":"Europe/Rome"},{"code":"NL","name":"Netherlands","currency":"EUR","timezone":"Europe/Amsterdam"},{"code":"IE","name":"Ireland","currency":"EUR","timezone":"Europe/Dublin"},{"code":"JP","name":"Japan","currency":"JPY","timezone":"Asia/Tokyo"},{"code":"KR","name":"South Korea","currency":"KRW","timezone":"Asia/Seoul"},{"code":"MY","name":"Malaysia","currency":"MYR","timezone":"Asia/Kuala_Lumpur"},{"code":"TH","name":"Thailand","currency":"THB","timezone":"Asia/Bangkok"},{"code":"PH","name":"Philippines","currency":"PHP","timezone":"Asia/Manila"},{"code":"ID","name":"Indonesia","currency":"IDR","timezone":"Asia/Jakarta"},{"code":"PK","name":"Pakistan","currency":"PKR","timezone":"Asia/Karachi"},{"code":"BD","name":"Bangladesh","currency":"BDT","timezone":"Asia/Dhaka"},{"code":"LK","name":"Sri Lanka","currency":"LKR","timezone":"Asia/Colombo"},{"code":"SA","name":"Saudi Arabia","currency":"SAR","timezone":"Asia/Riyadh"},{"code":"QA","name":"Qatar","currency":"QAR","timezone":"Asia/Qatar"},{"code":"KW","name":"Kuwait","currency":"KWD","timezone":"Asia/Kuwait"},{"code":"OM","name":"Oman","currency":"OMR","timezone":"Asia/Muscat"},{"code":"ZA","name":"South Africa","currency":"ZAR","timezone":"Africa/Johannesburg"},{"code":"BR","name":"Brazil","currency":"BRL","timezone":"America/Sao_Paulo"},{"code":"MX","name":"Mexico","currency":"MXN","timezone":"America/Mexico_City"},{"code":"CH","name":"Switzerland","currency":"CHF","timezone":"Europe/Zurich"},{"code":"SE","name":"Sweden","currency":"SEK","timezone":"Europe/Stockholm"},{"code":"NO","name":"Norway","currency":"NOK","timezone":"Europe/Oslo"},{"code":"DK","name":"Denmark","currency":"DKK","timezone":"Europe/Copenhagen"},{"code":"TR","name":"Türkiye","currency":"TRY","timezone":"Europe/Istanbul"}];
+import GLOBAL_COUNTRIES_DATA from './data/countries.json';
+
+const GLOBAL_COUNTRIES = GLOBAL_COUNTRIES_DATA.map((country) => ({
+  ...country,
+  timezone: country.timezones?.length === 1 ? country.timezones[0] : null
+}));
 const COUNTRY_BY_CODE = Object.fromEntries(GLOBAL_COUNTRIES.map((country) => [country.code, country]));
+function countryCurrency(code) { return COUNTRY_BY_CODE[code]?.currency || null; }
+function countryTimezone(code) {
+  const country = COUNTRY_BY_CODE[code];
+  if (!country) return null;
+  const deviceTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if (country.timezones?.includes(deviceTimezone)) return deviceTimezone;
+  return country.timezones?.length === 1 ? country.timezones[0] : null;
+} = Object.fromEntries(GLOBAL_COUNTRIES.map((country) => [country.code, country]));
 function countryCurrency(code) { return COUNTRY_BY_CODE[code]?.currency || null; }
 function countryTimezone(code) { return COUNTRY_BY_CODE[code]?.timezone || null; }
 function countryOptions(selectedCode, onChange, required = true) {
@@ -755,8 +768,8 @@ export default function App() {
     const signupCountry = user?.user_metadata?.country_code || 'IN';
     if (profileData && COUNTRY_BY_CODE[signupCountry] && (profileData.country_code !== signupCountry || !profileData.preferred_currency || !profileData.timezone)) {
       const country = COUNTRY_BY_CODE[signupCountry];
-      const { error: countrySyncError } = await supabase.from('profiles').update({ country_code: signupCountry, preferred_currency: country.currency, timezone: country.timezone, preferred_language: user?.user_metadata?.preferred_language || 'en', updated_at: new Date().toISOString() }).eq('id', user.id);
-      if (!countrySyncError) profileData = { ...profileData, country_code: signupCountry, preferred_currency: country.currency, timezone: country.timezone };
+      const { error: countrySyncError } = await supabase.from('profiles').update({ country_code: signupCountry, preferred_currency: country.currency, ...(countryTimezone(signupCountry) ? { timezone: countryTimezone(signupCountry) } : {}), preferred_language: user?.user_metadata?.preferred_language || 'en', updated_at: new Date().toISOString() }).eq('id', user.id);
+      if (!countrySyncError) profileData = { ...profileData, country_code: signupCountry, preferred_currency: country.currency, timezone: countryTimezone(signupCountry) || profileData.timezone };
     }
     if (profileData && !profileData.gender && signupGender) {
       const { error: genderSyncError } = await supabase
