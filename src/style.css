@@ -4664,3 +4664,93 @@ body::before {
   pointer-events: none;
   box-shadow: 0 0 12px rgba(167,139,250,.65);
 }
+
+
+/* LOGIN PAGE REFINEMENT — balanced charcoal background and light readable form */
+#root .tm-auth-page {
+  background:
+    radial-gradient(ellipse at 14% 18%, rgba(123,96,210,.20), transparent 38%),
+    radial-gradient(ellipse at 88% 82%, rgba(91,112,155,.16), transparent 36%),
+    linear-gradient(135deg,#090e18 0%,#151d2c 54%,#0c1220 100%) !important;
+}
+#root .tm-auth-page .tm-auth-layout {
+  width: min(1160px, 92%);
+  min-height: calc(100vh - 86px);
+  padding: clamp(28px,5vw,64px) 0;
+  gap: clamp(28px,5vw,72px);
+}
+#root .tm-auth-page .tm-auth-hero {
+  color: #f7f8fc !important;
+  background: linear-gradient(145deg,rgba(35,46,66,.76),rgba(19,27,42,.58)) !important;
+  border: 1px solid rgba(190,202,224,.20) !important;
+  border-radius: 26px;
+  padding: clamp(24px,4vw,42px);
+  box-shadow: 0 22px 60px rgba(0,0,0,.22) !important;
+}
+#root .tm-auth-page .tm-auth-hero h1,
+#root .tm-auth-page .tm-auth-hero h1 span { color: #ffffff !important; }
+#root .tm-auth-page .tm-auth-hero > p,
+#root .tm-auth-page .tm-auth-features div { color: #d7deeb !important; }
+#root .tm-auth-page .tm-auth-features div {
+  background: rgba(255,255,255,.07) !important;
+  border: 1px solid rgba(210,220,240,.13) !important;
+  border-radius: 13px;
+  padding: 12px 14px;
+}
+#root .tm-auth-page .tm-auth-card {
+  background: linear-gradient(160deg,#f8f9fc 0%,#e9edf5 100%) !important;
+  color: #202a3b !important;
+  border: 1px solid rgba(255,255,255,.88) !important;
+  border-radius: 24px;
+  box-shadow: 0 26px 72px rgba(0,0,0,.34) !important;
+  padding: clamp(22px,3vw,32px);
+}
+#root .tm-auth-page .tm-auth-card :is(h1,h2,h3,h4,label,strong) {
+  color: #202a3b !important;
+}
+#root .tm-auth-page .tm-auth-card :is(p,.tm-muted,.tm-auth-switch,.tm-auth-legal) {
+  color: #58657a !important;
+}
+#root .tm-auth-page .tm-auth-card .tm-input {
+  background: #ffffff !important;
+  color: #1e293b !important;
+  -webkit-text-fill-color: #1e293b !important;
+  border: 1px solid #cbd4e2 !important;
+  border-radius: 12px;
+  min-height: 48px;
+}
+#root .tm-auth-page .tm-auth-card .tm-input::placeholder {
+  color: #7b8799 !important;
+  -webkit-text-fill-color: #7b8799 !important;
+}
+#root .tm-auth-page .tm-auth-card .tm-input:focus {
+  border-color: #8064dc !important;
+  outline: 3px solid rgba(128,100,220,.14) !important;
+  box-shadow: none !important;
+}
+#root .tm-auth-page .tm-auth-card .tm-auth-switch button,
+#root .tm-auth-page .tm-auth-card a { color: #6545c7 !important; }
+#root .tm-auth-page .tm-auth-card .tm-btn-primary {
+  background: linear-gradient(120deg,#6545c7,#8967df) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  min-height: 48px;
+  border-radius: 12px;
+  box-shadow: 0 9px 20px rgba(101,69,199,.22) !important;
+}
+#root .tm-auth-page .tm-header {
+  background: rgba(8,13,24,.88) !important;
+  border-bottom: 1px solid rgba(167,139,250,.48) !important;
+}
+@media(max-width:760px) {
+  #root .tm-auth-page .tm-auth-layout {
+    width: min(100% - 28px,520px);
+    min-height: auto;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 26px 0 40px;
+  }
+  #root .tm-auth-page .tm-auth-hero { padding: 22px; }
+  #root .tm-auth-page .tm-auth-hero h1 { font-size: clamp(30px,8vw,42px); }
+  #root .tm-auth-page .tm-auth-card { padding: 22px; }
+}
