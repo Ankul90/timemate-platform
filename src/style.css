@@ -4819,3 +4819,37 @@ body::before {
 #root .tm-chat-window > .tm-chat-messages .tm-message small {font-weight:600!important;}
 #root .tm-chat-window > .tm-chat-input {display:flex!important;flex:0 0 auto!important;align-items:center!important;min-height:76px!important;box-sizing:border-box!important;background:#fff!important;border-top:1px solid #d9e1ed!important;}
 @media(max-width:640px){#root .tm-chat-window{height:calc(100dvh - 190px)!important;min-height:420px!important;}#root .tm-chat-window > .tm-chat-header{flex-basis:72px!important;height:72px!important;min-height:72px!important;max-height:72px!important;padding:9px 12px!important;gap:10px!important;}#root .tm-chat-window > .tm-chat-header > .tm-chat-person-avatar{flex-basis:46px!important;width:46px!important;min-width:46px!important;max-width:46px!important;height:46px!important;min-height:46px!important;max-height:46px!important;}#root .tm-chat-window > .tm-chat-header > .tm-chat-person-details h3{font-size:14px!important;}#root .tm-chat-window > .tm-chat-header > .tm-chat-private-label{font-size:0!important;padding:7px!important;}}
+
+
+/* LOGIN CARD ONLY — polished mobile OTP and email authentication panel */
+#root .tm-auth-page .tm-auth-card {
+  position:relative!important;isolation:isolate!important;overflow:hidden!important;
+  width:100%!important;max-width:480px!important;box-sizing:border-box!important;
+  padding:clamp(28px,3.4vw,42px)!important;
+  background:linear-gradient(155deg,#ffffff 0%,#f5f6fc 58%,#edf0f8 100%)!important;
+  border:1px solid rgba(255,255,255,.96)!important;border-radius:28px!important;
+  box-shadow:0 28px 80px rgba(0,0,0,.38),0 0 0 1px rgba(161,143,232,.13)!important;
+}
+#root .tm-auth-page .tm-auth-card::before {content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#6545cf,#a17af0,#e4a9d1)!important;}
+#root .tm-auth-page .tm-auth-card .tm-auth-heading {display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;gap:10px!important;margin:0 0 26px!important;}
+#root .tm-auth-page .tm-auth-card .tm-auth-heading .tm-logo-large {width:58px!important;height:58px!important;display:grid!important;place-items:center!important;border-radius:18px!important;font-size:27px!important;font-weight:900!important;color:#fff!important;background:linear-gradient(135deg,#6545cf,#9a68e9)!important;box-shadow:0 10px 24px rgba(101,69,207,.27)!important;margin-bottom:3px!important;}
+#root .tm-auth-page .tm-auth-card .tm-auth-heading h2 {margin:2px 0 0!important;color:#182338!important;font-size:clamp(25px,2.4vw,30px)!important;line-height:1.18!important;font-weight:900!important;letter-spacing:-.65px!important;}
+#root .tm-auth-page .tm-auth-card .tm-auth-heading p {max-width:330px!important;margin:0!important;color:#66738a!important;font-size:13px!important;line-height:1.6!important;font-weight:550!important;}
+#root .tm-auth-page .tm-auth-card .tm-form {display:flex!important;flex-direction:column!important;gap:9px!important;width:100%!important;}
+#root .tm-auth-page .tm-auth-card .tm-form label {display:block!important;margin:7px 0 0!important;color:#26334a!important;font-size:12px!important;font-weight:850!important;letter-spacing:.15px!important;}
+#root .tm-auth-page .tm-auth-card .tm-form .tm-input {width:100%!important;min-height:54px!important;box-sizing:border-box!important;padding:0 16px!important;background:#fff!important;color:#17243a!important;-webkit-text-fill-color:#17243a!important;border:1.5px solid #d5dceb!important;border-radius:14px!important;font-size:15px!important;font-weight:650!important;box-shadow:0 3px 10px rgba(31,48,78,.035)!important;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease!important;}
+#root .tm-auth-page .tm-auth-card .tm-form .tm-input::placeholder {color:#8b96a9!important;-webkit-text-fill-color:#8b96a9!important;font-weight:500!important;}
+#root .tm-auth-page .tm-auth-card .tm-form .tm-input:focus {outline:none!important;border-color:#8061dc!important;box-shadow:0 0 0 4px rgba(128,97,220,.14)!important;background:#fff!important;}
+#root .tm-auth-page .tm-auth-card .tm-form .tm-input:disabled {background:#edf0f6!important;color:#67748a!important;-webkit-text-fill-color:#67748a!important;}
+#root .tm-auth-page .tm-auth-card .tm-form .tm-form-hint {display:block!important;margin:-2px 2px 5px!important;color:#69768c!important;font-size:11px!important;font-weight:600!important;line-height:1.5!important;}
+#root .tm-auth-page .tm-auth-card .tm-form .tm-btn-primary {display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;width:100%!important;min-height:54px!important;margin-top:12px!important;border:0!important;border-radius:14px!important;background:linear-gradient(105deg,#6242c9 0%,#8056dc 55%,#9668e8 100%)!important;color:#fff!important;font-size:15px!important;font-weight:900!important;letter-spacing:.2px!important;box-shadow:0 11px 24px rgba(100,67,202,.28)!important;transition:transform .18s ease,box-shadow .18s ease!important;}
+#root .tm-auth-page .tm-auth-card .tm-form .tm-btn-primary:hover {transform:translateY(-1px)!important;box-shadow:0 14px 28px rgba(100,67,202,.34)!important;}
+#root .tm-auth-page .tm-auth-card .tm-form .tm-btn-primary:disabled {opacity:.7!important;transform:none!important;}
+#root .tm-auth-page .tm-auth-card .tm-auth-switch {display:flex!important;align-items:center!important;justify-content:center!important;flex-wrap:wrap!important;gap:6px!important;margin:17px 0 0!important;color:#65728a!important;font-size:12px!important;font-weight:600!important;text-align:center!important;}
+#root .tm-auth-page .tm-auth-card .tm-auth-switch button {padding:5px 9px!important;border:1px solid #ded5ff!important;border-radius:8px!important;background:#f0ecff!important;color:#6245c3!important;font-size:12px!important;font-weight:850!important;cursor:pointer!important;}
+#root .tm-auth-page .tm-auth-card .tm-auth-switch button:hover {background:#e7e0ff!important;border-color:#bcaaf6!important;}
+#root .tm-auth-page .tm-auth-card .tm-auth-legal {margin:22px 0 0!important;padding-top:15px!important;border-top:1px solid #e0e5ef!important;color:#788398!important;font-size:10px!important;line-height:1.65!important;font-weight:550!important;text-align:center!important;}
+#root .tm-auth-page .tm-auth-card .tm-alert {padding:12px 14px!important;margin:0 0 14px!important;border-radius:12px!important;font-size:12px!important;font-weight:700!important;line-height:1.5!important;}
+#root .tm-auth-page .tm-auth-card .tm-alert-error {background:#fff0f0!important;color:#a52d3a!important;border:1px solid #f2c8cd!important;}
+#root .tm-auth-page .tm-auth-card .tm-alert-success {background:#eaf8f0!important;color:#176b43!important;border:1px solid #bce6ce!important;}
+@media(max-width:520px){#root .tm-auth-page .tm-auth-card{padding:26px 20px!important;border-radius:23px!important;}#root .tm-auth-page .tm-auth-card .tm-auth-heading{margin-bottom:21px!important;}#root .tm-auth-page .tm-auth-card .tm-form .tm-input{min-height:52px!important;}}
