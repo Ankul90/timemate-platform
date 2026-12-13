@@ -6948,3 +6948,34 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
   .tm-header-current-user {max-width:122px !important;}
   .tm-header-current-user-copy strong {max-width:66px !important;}
 }
+
+
+/* TimeMate main brand mark: use the same app icon everywhere instead of a letter T. */
+#root .tm-logo,
+#root .tm-loading-logo {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+#root .tm-logo img,
+#root .tm-loading-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+}
+#root .tm-logo {
+  padding: 0 !important;
+  background: transparent !important;
+}
+#root .tm-logo img {
+  object-fit: cover;
+}
+#root .tm-loading-logo {
+  padding: 0 !important;
+  background: transparent !important;
+}
+#root .tm-loading-logo img {
+  object-fit: cover;
+}
