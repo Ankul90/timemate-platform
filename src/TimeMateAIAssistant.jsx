@@ -21,7 +21,7 @@ function getNavigationCommand(message) {
   return routes.find((route) => route.words.some((word) => text.includes(word)));
 }
 
-export default function TimeMateAIAssistant({ user, onNavigate, onSearch }) {
+export default function TimeMateAIAssistant({ user, onNavigate, onSearch, compactTop = false }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
@@ -199,7 +199,7 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch }) {
   return (
     <>
       {open && (
-        <section className="tm-ai-panel" aria-label="TimeMate AI Assistant" style={{ right: position.right + "px", bottom: (position.bottom + 62) + "px" }}>
+        <section className="tm-ai-panel" aria-label="TimeMate AI Assistant" style={compactTop ? { right: "12px", top: "68px", bottom: "auto" } : { right: position.right + "px", bottom: (position.bottom + 62) + "px" }}>
           <header className="tm-ai-header" onPointerDown={startDrag} style={{ touchAction: "none", cursor: "move" }}>
             <div className="tm-ai-avatar"><Bot size={21} /></div>
             <div className="tm-ai-heading">
@@ -254,7 +254,7 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch }) {
           <div className="tm-ai-footer">AI answers may be imperfect. Sensitive actions always need confirmation.</div>
         </section>
       )}
-      <button type="button" className={`tm-ai-launcher ${open ? 'is-open' : ''}`} onPointerDown={startDrag} onClick={() => { if (suppressClickRef.current) { suppressClickRef.current = false; return; } setOpen((value) => !value); }} style={{ right: position.right + "px", bottom: position.bottom + "px", touchAction: "none", cursor: "move" }} aria-label="Open TimeMate AI Assistant" title="Drag to move • Click to open">
+      <button type="button" className={`tm-ai-launcher ${compactTop ? 'tm-ai-launcher-top' : ''} ${open ? 'is-open' : ''}`} onPointerDown={compactTop ? undefined : startDrag} onClick={() => { if (suppressClickRef.current) { suppressClickRef.current = false; return; } setOpen((value) => !value); }} style={compactTop ? undefined : { right: position.right + "px", bottom: position.bottom + "px", touchAction: "none", cursor: "move" }} aria-label="Open TimeMate AI Assistant" title="TimeMate AI Assistant">
         {open ? <X size={24} /> : <><Bot size={23} /><span>AI Help</span></>}
       </button>
     </>
