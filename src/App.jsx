@@ -397,28 +397,36 @@ export default function App() {
     const onTouchEnd = (event) => {
       const start = gestureStartRef.current;
       gestureStartRef.current = null;
-      if (!start || !event.changedTouches?.length || !user?.id) return;
+      if (!start || !event.changedTouches?.length || !user?.id || window.innerWidth > 900) return;
       const touch = event.changedTouches[0];
       const dx = touch.clientX - start.x;
       const dy = touch.clientY - start.y;
-      if (Date.now() - start.at > 650 || Math.abs(dx) < 75 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+      if (Date.now() - start.at > 700 || Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
 
       const target = start.target instanceof Element ? start.target : null;
-      if (target?.closest('input,textarea,select,[contenteditable="true"],.tm-chat-page,.tm-chat-window,.tm-chat-messages,.tm-social-feed,.tm-calendar-grid,[data-no-edge-swipe]')) return;
+      if (target?.closest('input,textarea,select,[contenteditable="true"],.tm-chat-page,.tm-chat-window,.tm-chat-messages,.tm-social-feed,.tm-calendar-grid,[data-no-edge-swipe],.tm-gesture-panel')) return;
 
-      const width = window.innerWidth;
-      if (gesturePanel) {
-        if ((gesturePanel === 'left' && dx < -55) || (gesturePanel === 'right' && dx > 55)) setGesturePanel(null);
+      if (gesturePanel === 'left') {
+        if (dx < -55) setGesturePanel(null);
         return;
       }
-      if (width <= 900) {
-        if (start.x <= 72 && dx > 0) {
-          setGesturePanel('left');
-          setMobileMenuOpen(false);
-        } else if (start.x >= width - 72 && dx < 0) {
-          setGesturePanel('right');
-          setMobileMenuOpen(false);
-        }
+      // One left-side edge gesture opens the complete navigation drawer.
+      if (start.x <= 72 && dx > 0) {
+        setGesturePanel('left');
+        setMobileMenuOpen(false);
+        return;
+      }
+
+      // Instagram-style horizontal paging switches the six fixed dock sections.
+      const dockTabs = ['feed', 'explore', 'bookings', 'payouts', 'chat', 'profile'];
+      const currentIndex = Math.max(0, dockTabs.indexOf(activeTab));
+      const nextIndex = dx < 0
+        ? Math.min(dockTabs.length - 1, currentIndex + 1)
+        : Math.max(0, currentIndex - 1);
+      if (nextIndex !== currentIndex) {
+        setActiveTab(dockTabs[nextIndex]);
+        setGesturePanel(null);
+        setMobileMenuOpen(false);
       }
     };
 
@@ -428,7 +436,7 @@ export default function App() {
       document.removeEventListener('touchstart', onTouchStart);
       document.removeEventListener('touchend', onTouchEnd);
     };
-  }, [user?.id, gesturePanel]);
+  }, [user?.id, gesturePanel, activeTab]);
 
 
   const [authMode, setAuthMode] = useState('login');
@@ -4230,19 +4238,19 @@ export default function App() {
             className={`tm-gesture-panel tm-gesture-panel-${gesturePanel}`}
             role="dialog"
             aria-modal="true"
-            aria-label={gesturePanel === 'left' ? 'All TimeMate features' : 'Quick navigation'}
+            aria-label="All TimeMate features"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="tm-gesture-panel-head">
               <div className="tm-gesture-brand">
                 <span className="tm-gesture-logo">T</span>
-                <div><strong>TimeMate</strong><small>{gesturePanel === 'left' ? 'All features' : 'Quick access'}</small></div>
+                <div><strong>TimeMate</strong><small>All features</small></div>
               </div>
               <button type="button" className="tm-gesture-close" onClick={() => setGesturePanel(null)} aria-label="Close panel"><X size={20}/></button>
             </div>
-            <div className="tm-gesture-panel-hint">{gesturePanel === 'left' ? 'Explore every section' : 'Your frequently used sections'}</div>
+            <div className="tm-gesture-panel-hint">Explore every section</div>
             <div className="tm-gesture-links">
-              {(gesturePanel === 'left' ? navigation : navigation.filter((item) => ['explore','feed','connections','bookings','chat','payouts','profile','settings'].includes(item.id))).map((item) => {
+              {navigation.map((item) => {
                 const Icon = item.icon;
                 return (
                   <button
