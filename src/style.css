@@ -6646,3 +6646,55 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
   #root .tm-gesture-panel.tm-gesture-panel-left { display:none !important; }
   #root .tm-gesture-backdrop { background:rgba(2,7,18,.32) !important; }
 }
+
+
+/* HOTFIX: force the mobile right drawer above every dashboard layer. */
+@media (max-width:900px) {
+  #root .tm-dashboard-page .tm-gesture-shell {
+    position:fixed !important;
+    inset:0 !important;
+    z-index:2147483647 !important;
+    display:block !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    pointer-events:auto !important;
+    isolation:isolate !important;
+    overflow:visible !important;
+  }
+  #root .tm-dashboard-page .tm-gesture-backdrop {
+    position:absolute !important;
+    inset:0 !important;
+    z-index:0 !important;
+    display:block !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    pointer-events:auto !important;
+    background:rgba(3,8,20,.42) !important;
+  }
+  #root .tm-dashboard-page aside.tm-gesture-panel.tm-gesture-panel-right {
+    position:fixed !important;
+    z-index:1 !important;
+    top:0 !important;
+    right:0 !important;
+    bottom:0 !important;
+    left:auto !important;
+    display:flex !important;
+    visibility:visible !important;
+    opacity:1 !important;
+    width:min(318px,82vw) !important;
+    height:100dvh !important;
+    max-height:100dvh !important;
+    box-sizing:border-box !important;
+    overflow-y:auto !important;
+    overflow-x:hidden !important;
+    -webkit-overflow-scrolling:touch !important;
+    background:linear-gradient(155deg,#1b2b45 0%,#0b1425 100%) !important;
+    border:1px solid rgba(170,190,230,.68) !important;
+    border-right:0 !important;
+    border-radius:22px 0 0 22px !important;
+    box-shadow:-16px 0 48px rgba(0,0,0,.58) !important;
+    transform:none !important;
+    animation:none !important;
+    pointer-events:auto !important;
+  }
+}
