@@ -6000,3 +6000,89 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
   background:#51429b !important;
   border-color:#b8a9ff !important;
 }
+
+
+/* =========================================================
+   TIMEMATE EDGE-SWIPE NAVIGATION — DARK GLASS UI
+========================================================= */
+#root .tm-dashboard-page .tm-mobile-dock {
+  display:none;
+}
+#root .tm-gesture-shell {
+  position:fixed; inset:0; z-index:1200;
+  display:block; pointer-events:auto;
+}
+#root .tm-gesture-backdrop {
+  position:absolute; inset:0; width:100%; height:100%;
+  border:0; border-radius:0; background:rgba(2,7,18,.68);
+  backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
+}
+#root .tm-gesture-panel {
+  position:absolute; top:0; bottom:0; width:min(360px,88vw);
+  display:flex; flex-direction:column; gap:0;
+  padding:calc(18px + env(safe-area-inset-top)) 15px calc(16px + env(safe-area-inset-bottom));
+  color:#f5f7ff; background:linear-gradient(155deg,#17243a 0%,#0b1425 100%);
+  border:1px solid rgba(153,171,207,.42);
+  box-shadow:0 22px 80px rgba(0,0,0,.55);
+  overflow:hidden;
+  animation:tm-panel-in .22s ease-out both;
+}
+#root .tm-gesture-panel-left { left:0; border-left:0; border-radius:0 24px 24px 0; }
+#root .tm-gesture-panel-right { right:0; border-right:0; border-radius:24px 0 0 24px; }
+#root .tm-gesture-panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:5px 2px 18px; border-bottom:1px solid rgba(163,181,215,.2); }
+#root .tm-gesture-brand { display:flex; align-items:center; gap:11px; min-width:0; }
+#root .tm-gesture-logo { width:42px; height:42px; display:grid; place-items:center; flex:0 0 42px; border-radius:14px; color:white; font-size:22px; font-weight:950; background:linear-gradient(135deg,#5b8cff,#8757e8); box-shadow:0 7px 22px rgba(91,140,255,.32); }
+#root .tm-gesture-brand div { display:flex; flex-direction:column; gap:3px; }
+#root .tm-gesture-brand strong { color:#fff; font-size:17px; font-weight:900; letter-spacing:.2px; }
+#root .tm-gesture-brand small { color:#aebbd2; font-size:11px; font-weight:700; }
+#root .tm-gesture-close { width:40px; height:40px; display:grid; place-items:center; color:#e8edfa; background:#263650; border:1px solid #536684; border-radius:13px; }
+#root .tm-gesture-panel-hint { padding:17px 5px 10px; color:#9eafd0; font-size:11px; font-weight:850; letter-spacing:1.1px; text-transform:uppercase; }
+#root .tm-gesture-links { display:flex; flex:1 1 auto; flex-direction:column; gap:6px; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:2px 1px 12px; scrollbar-width:thin; scrollbar-color:#50658a transparent; }
+#root .tm-gesture-links button { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:8px 10px; color:#dce5f7; text-align:left; background:rgba(255,255,255,.035); border:1px solid rgba(154,174,211,.14); border-radius:14px; transition:background .18s ease,border-color .18s ease,transform .18s ease; }
+#root .tm-gesture-links button:active { transform:scale(.98); }
+#root .tm-gesture-links button.is-active { color:#fff; background:linear-gradient(100deg,rgba(82,126,255,.28),rgba(137,85,232,.2)); border-color:#829cff; box-shadow:inset 3px 0 #8da4ff,0 5px 18px rgba(52,83,174,.14); }
+#root .tm-gesture-link-icon { width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; color:#b8c8ff; background:#263b60; border-radius:11px; }
+#root .tm-gesture-links button.is-active .tm-gesture-link-icon { color:#fff; background:linear-gradient(135deg,#557fff,#8c5de8); }
+#root .tm-gesture-link-label { flex:1 1 auto; min-width:0; color:inherit; font-size:13px; line-height:1.3; font-weight:800; overflow-wrap:anywhere; }
+#root .tm-gesture-current { color:#b9c7ff; font-size:9px; font-weight:900; text-transform:uppercase; }
+#root .tm-gesture-chevron { flex:0 0 auto; color:#8092b2; }
+#root .tm-gesture-panel-foot { padding:13px 5px 2px; border-top:1px solid rgba(163,181,215,.18); color:#91a2c0; font-size:10px; line-height:1.5; text-align:center; }
+@keyframes tm-panel-in { from { opacity:.65; transform:translateX(-16px); } to { opacity:1; transform:translateX(0); } }
+#root .tm-gesture-panel-right { animation-name:tm-panel-in-right; }
+@keyframes tm-panel-in-right { from { opacity:.65; transform:translateX(16px); } to { opacity:1; transform:translateX(0); } }
+
+@media (max-width:900px) {
+  #root .tm-dashboard-page .tm-mobile-dock {
+    position:fixed; left:10px; right:10px; bottom:calc(8px + env(safe-area-inset-bottom));
+    z-index:100; display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:3px; padding:8px 6px;
+    background:rgba(12,20,36,.94); border:1.5px solid #536684;
+    border-radius:20px; box-shadow:0 12px 34px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08);
+    backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+  }
+  #root .tm-dashboard-page .tm-mobile-dock button {
+    min-width:0; min-height:48px; padding:6px 2px; gap:5px;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    color:#aab8d0; background:transparent; border:1px solid transparent;
+    border-radius:13px; font-size:10px; line-height:1.1; font-weight:800;
+    white-space:nowrap;
+  }
+  #root .tm-dashboard-page .tm-mobile-dock button svg { width:19px; height:19px; flex:0 0 auto; }
+  #root .tm-dashboard-page .tm-mobile-dock button.active {
+    color:#fff; background:linear-gradient(145deg,#3859a1,#6745a5);
+    border-color:#91a8ff; box-shadow:0 4px 15px rgba(69,94,188,.3);
+  }
+  #root .tm-dashboard-page .tm-mobile-dock button:focus-visible,
+  #root .tm-gesture-close:focus-visible,
+  #root .tm-gesture-links button:focus-visible { outline:3px solid #9db5ff; outline-offset:2px; }
+  #root .tm-dashboard-page .tm-dashboard-wrap { padding-bottom:calc(112px + env(safe-area-inset-bottom)); }
+}
+@media (max-width:360px) {
+  #root .tm-dashboard-page .tm-mobile-dock { left:6px; right:6px; padding:6px 3px; }
+  #root .tm-dashboard-page .tm-mobile-dock button { font-size:9px; }
+  #root .tm-dashboard-page .tm-mobile-dock button svg { width:17px; height:17px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #root .tm-gesture-panel { animation:none; }
+  #root .tm-gesture-links button { transition:none; }
+}
