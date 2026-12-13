@@ -6856,3 +6856,31 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
   }
   .tm-auth-page .tm-auth-method-switch button { font-size:11px !important; }
 }
+
+
+/* TimeMate member preview + privacy consent modal. */
+.tm-member-preview {
+  width:min(440px,calc(100vw - 28px)) !important;
+  max-height:min(82dvh,760px) !important;
+  overflow-y:auto !important;
+  border:2px solid rgba(142,113,231,.7) !important;
+  border-radius:24px !important;
+  background:linear-gradient(160deg,#111c31 0%,#0b1221 100%) !important;
+  color:#f5f6ff !important;
+  box-shadow:0 24px 72px rgba(0,0,0,.55),0 0 28px rgba(117,83,220,.18) !important;
+}
+.tm-member-preview-identity {
+  display:flex;align-items:center;gap:16px;padding:16px 0;
+  border-bottom:1px solid rgba(180,190,220,.2);
+}
+.tm-member-preview-identity h3 {margin:0 0 5px;font-size:19px;font-weight:850;color:#fff}
+.tm-member-preview-identity p,.tm-member-preview-section p {margin:4px 0 0;color:#c4cce0;line-height:1.5}
+.tm-member-preview-section {padding:14px 0;border-bottom:1px solid rgba(180,190,220,.16)}
+.tm-member-preview-section strong {color:#d8ccff;font-weight:850}
+.tm-member-preview-locked {
+  display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:14px;
+  border:1px solid rgba(157,132,235,.48);border-radius:16px;
+  background:rgba(117,83,220,.13);color:#e6ddff;
+}
+.tm-member-preview-locked p {margin:5px 0 0;color:#c3c8da;font-size:13px;line-height:1.45}
+.tm-member-preview .tm-btn-full {width:100%;margin-top:16px}
