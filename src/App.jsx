@@ -45,6 +45,7 @@ import {
 
 import { supabase } from './lib/supabase';
 import GLOBAL_COUNTRIES_DATA from './data/countries.json';
+import { createPortal } from 'react-dom';
 import { enableTimeMatePush } from './lib/firebase-messaging';
 import './style.css';
 import './owner-dashboard.css';
@@ -6622,32 +6623,37 @@ export default function App() {
         {platformSettings.support_email && <span><a href={`mailto:${platformSettings.support_email}`}>Support: {platformSettings.support_email}</a></span>}
       </footer>
 
-      <nav className="tm-mobile-dock" aria-label="Main navigation">
-        {[
-          { id: 'feed', icon: Home, label: 'Feed' },
-          { id: 'explore', icon: Compass, label: 'Explore' },
-          { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
-          { id: 'payouts', icon: Wallet, label: 'Wallet' },
-          { id: 'chat', icon: MessageCircle, label: 'Chat' },
-          { id: 'profile', icon: User, label: 'Profile' }
-        ].map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <button
-              key={item.id}
-              className={
-                activeTab === item.id ? 'active' : ''
-              }
-              onClick={() => { setActiveTab(item.id); setGesturePanel(null); }}
-              aria-current={activeTab === item.id ? 'page' : undefined}
-            >
-              <Icon size={20} />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+      {createPortal(
+        <div className="tm-dock-portal">
+        <nav className="tm-mobile-dock" aria-label="Main navigation">
+          {[
+            { id: 'feed', icon: Home, label: 'Feed' },
+            { id: 'explore', icon: Compass, label: 'Explore' },
+            { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
+            { id: 'payouts', icon: Wallet, label: 'Wallet' },
+            { id: 'chat', icon: MessageCircle, label: 'Chat' },
+            { id: 'profile', icon: User, label: 'Profile' }
+          ].map((item) => {
+            const Icon = item.icon;
+  
+            return (
+              <button
+                key={item.id}
+                className={
+                  activeTab === item.id ? 'active' : ''
+                }
+                onClick={() => { setActiveTab(item.id); setGesturePanel(null); }}
+                aria-current={activeTab === item.id ? 'page' : undefined}
+              >
+                <Icon size={20} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+        </div>,
+        document.body
+      )}
 
     </div>
   );
