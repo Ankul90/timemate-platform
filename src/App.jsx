@@ -5281,7 +5281,7 @@ export default function App() {
                 <p className="tm-muted">No pending full-profile requests.</p>
               ) : profileAccessRequests.filter((item) => item.profile_owner_id === user?.id && item.status === 'pending').map((item) => (
                 <div className="tm-list-row" key={item.id}>
-                  <div><strong>Profile access request</strong><p>Allow this connected member to view your full profile, posts and updates?</p></div>
+                  <div><strong>{item.other_profile?.full_name || 'Connected member'}</strong><p>Requests permission to view your full profile, posts and updates.</p></div>
                   <div className="tm-inline-actions">
                     <button className="tm-btn tm-btn-primary tm-btn-small" onClick={() => respondToProfileAccessRequest(item.id, 'approved')}>Approve</button>
                     <button className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => respondToProfileAccessRequest(item.id, 'rejected')}>Decline</button>
