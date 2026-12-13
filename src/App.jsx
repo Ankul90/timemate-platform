@@ -930,15 +930,7 @@ export default function App() {
     let profileRows = [];
 
     if (userIds.length) {
-      const { data: profilesData, error: profilesError } =
-        await supabase
-          .from('profiles')
-          .select('id, full_name, city, region, country_code, preferred_currency, avatar_url, gender')
-          .in('id', userIds);
-
-      if (profilesError) throw profilesError;
-
-      profileRows = profilesData || [];
+      profileRows = await loadProfilePreviews(userIds);
     }
 
     const profileMap = new Map(
@@ -2383,6 +2375,54 @@ export default function App() {
       await loadConnectionsData();
       await loadNotifications();
       setSuccess('Connection request sent successfully.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  async function requestFullProfileAccess(profileOwnerId) {
+    if (!user?.id || !profileOwnerId || profileOwnerId === user.id) return;
+    try {
+      const { error: requestError } = await supabase.from('timemate_profile_access_requests').insert({
+        requester_id: user.id, profile_owner_id: profileOwnerId, status: 'pending'
+      });
+      if (requestError) throw requestError;
+      await supabase.from('timemate_notifications').insert({
+        user_id: profileOwnerId,
+        title: 'Full profile access request',
+        message: `${profile?.full_name || 'A TimeMate member'} requested permission to view your full profile and posts.`,
+        type: 'profile_access_request'
+      });
+      await loadConnectionsData();
+      setSuccess('Full profile access request sent.');
+    } catch (err) {
+      setError(err.code === '23505' ? 'A pending access request already exists.' : getErrorMessage(err));
+    }
+  }
+
+  async function respondToProfileAccessRequest(requestId, status) {
+    if (!['approved', 'rejected', 'revoked'].includes(status)) return;
+    try {
+      const { error: updateError } = await supabase.from('timemate_profile_access_requests')
+        .update({ status, responded_at: new Date().toISOString() })
+        .eq('id', requestId)
+        .eq('profile_owner_id', user.id);
+      if (updateError) throw updateError;
+      const request = profileAccessRequests.find((item) => item.id === requestId);
+      if (request?.requester_id && status !== 'revoked') {
+        await supabase.from('timemate_notifications').insert({
+          user_id: request.requester_id,
+          title: status === 'approved' ? 'Profile access approved' : 'Profile access declined',
+          message: status === 'approved' ? 'Your full profile access request was approved.' : 'Your full profile access request was declined.',
+          type: 'profile_access_update'
+        });
+      }
+      await loadConnectionsData();
+      if (selectedProfilePreview?.id) {
+        const [fresh] = await loadProfilePreviews([selectedProfilePreview.id]);
+        if (fresh) setSelectedProfilePreview(fresh);
+      }
+      setSuccess(status === 'approved' ? 'Full profile access approved.' : status === 'revoked' ? 'Full profile access revoked.' : 'Request declined.');
     } catch (err) {
       setError(getErrorMessage(err));
     }
