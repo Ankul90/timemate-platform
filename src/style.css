@@ -5441,3 +5441,130 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
     animation-iteration-count:1 !important; transition-duration:.01ms !important;
   }
 }
+
+
+/* HEADER FIT FIX — keep every control visible on phone and laptop */
+#root .tm-dashboard-page .tm-dashboard-header {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  flex-wrap:wrap !important;
+  gap:10px 16px !important;
+  width:100% !important;
+  max-width:100% !important;
+  overflow:visible !important;
+}
+#root .tm-dashboard-page .tm-dashboard-header > .tm-brand,
+#root .tm-dashboard-page .tm-language-switch,
+#root .tm-dashboard-page .tm-header-actions {
+  min-width:0;
+  flex:0 0 auto;
+}
+#root .tm-dashboard-page .tm-desktop-nav {
+  flex:1 1 420px;
+  min-width:0;
+  justify-content:center;
+  flex-wrap:wrap !important;
+}
+#root .tm-dashboard-page .tm-header-actions {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:flex-end !important;
+  flex-wrap:wrap !important;
+  gap:8px !important;
+  max-width:100%;
+}
+#root .tm-dashboard-page .tm-header-action-button,
+#root .tm-dashboard-page .tm-icon-btn,
+#root .tm-dashboard-page .tm-profile-shortcut {
+  flex:0 0 auto !important;
+  min-width:40px !important;
+  min-height:40px !important;
+  white-space:nowrap;
+}
+#root .tm-dashboard-page .tm-icon-btn {
+  width:42px !important;
+  height:42px !important;
+  display:inline-grid !important;
+  place-items:center !important;
+  overflow:visible !important;
+}
+#root .tm-dashboard-page .tm-icon-btn svg,
+#root .tm-dashboard-page .tm-header-action-button svg,
+#root .tm-dashboard-page .tm-profile-shortcut svg {
+  display:block !important;
+  flex:0 0 auto !important;
+  width:19px;
+  height:19px;
+  visibility:visible !important;
+  opacity:1 !important;
+}
+#root .tm-dashboard-page .tm-notification-dot {
+  z-index:2;
+  right:-3px;
+  top:-4px;
+}
+#root .tm-dashboard-page .tm-mobile-menu-button { display:none !important; }
+
+@media (max-width:1100px) {
+  #root .tm-dashboard-page .tm-dashboard-header {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:9px 12px !important;
+  }
+  #root .tm-dashboard-page .tm-desktop-nav { display:none !important; }
+  #root .tm-dashboard-page .tm-header-actions {
+    grid-column:1 / -1;
+    grid-row:2;
+    width:100%;
+    justify-content:flex-start !important;
+    flex-wrap:nowrap !important;
+    overflow-x:auto;
+    overflow-y:visible;
+    padding:3px 2px 6px;
+    scrollbar-width:thin;
+    -webkit-overflow-scrolling:touch;
+  }
+  #root .tm-dashboard-page .tm-mobile-menu-button { display:inline-grid !important; }
+  #root .tm-dashboard-page .tm-header-action-button {
+    min-width:42px !important;
+    width:42px;
+    padding:8px !important;
+    justify-content:center !important;
+  }
+  #root .tm-dashboard-page .tm-header-action-button span,
+  #root .tm-dashboard-page .tm-profile-shortcut > span,
+  #root .tm-dashboard-page .tm-profile-shortcut > svg { display:none !important; }
+  #root .tm-dashboard-page .tm-profile-shortcut {
+    width:42px;
+    height:42px;
+    justify-content:center;
+    padding:2px;
+  }
+  #root .tm-dashboard-page .tm-profile-shortcut .tm-avatar {
+    width:36px;
+    height:36px;
+  }
+}
+@media (max-width:480px) {
+  #root .tm-dashboard-page .tm-dashboard-header {
+    padding:8px 10px !important;
+    gap:7px 8px !important;
+  }
+  #root .tm-dashboard-page .tm-brand { gap:8px; font-size:16px !important; }
+  #root .tm-dashboard-page .tm-logo { width:34px; height:34px; font-size:19px; }
+  #root .tm-dashboard-page .tm-language-switch {
+    max-width:128px;
+    padding:4px 7px !important;
+  }
+  #root .tm-dashboard-page .tm-language-switch select {
+    width:88px;
+    min-width:0;
+    min-height:32px;
+    padding:4px !important;
+    font-size:12px !important;
+  }
+  #root .tm-dashboard-page .tm-header-actions { gap:7px !important; }
+  #root .tm-dashboard-page .tm-header-actions > * { flex-shrink:0 !important; }
+}
