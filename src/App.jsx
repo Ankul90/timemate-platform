@@ -376,9 +376,60 @@ export default function App() {
   const [selectedConversation, setSelectedConversation] = useState(null);
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [gesturePanel, setGesturePanel] = useState(null);
+  const gestureStartRef = useRef(null);
   const [showNotifications, setShowNotifications] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
+
+  useEffect(() => {
+    const onTouchStart = (event) => {
+      if (!event.touches?.length) return;
+      const touch = event.touches[0];
+      gestureStartRef.current = {
+        x: touch.clientX,
+        y: touch.clientY,
+        at: Date.now(),
+        target: event.target
+      };
+    };
+
+    const onTouchEnd = (event) => {
+      const start = gestureStartRef.current;
+      gestureStartRef.current = null;
+      if (!start || !event.changedTouches?.length || !user?.id) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      if (Date.now() - start.at > 650 || Math.abs(dx) < 75 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
+
+      const target = start.target instanceof Element ? start.target : null;
+      if (target?.closest('input,textarea,select,[contenteditable="true"],.tm-chat-page,.tm-chat-window,.tm-chat-messages,.tm-social-feed,.tm-calendar-grid,[data-no-edge-swipe]')) return;
+
+      const width = window.innerWidth;
+      if (gesturePanel) {
+        if ((gesturePanel === 'left' && dx < -55) || (gesturePanel === 'right' && dx > 55)) setGesturePanel(null);
+        return;
+      }
+      if (width <= 900) {
+        if (start.x <= 28 && dx > 0) {
+          setGesturePanel('left');
+          setMobileMenuOpen(false);
+        } else if (start.x >= width - 28 && dx < 0) {
+          setGesturePanel('right');
+          setMobileMenuOpen(false);
+        }
+      }
+    };
+
+    document.addEventListener('touchstart', onTouchStart, { passive: true });
+    document.addEventListener('touchend', onTouchEnd, { passive: true });
+    return () => {
+      document.removeEventListener('touchstart', onTouchStart);
+      document.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [user?.id, gesturePanel]);
+
 
   const [authMode, setAuthMode] = useState('login');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -4167,6 +4218,47 @@ export default function App() {
         </div>
       </header>
 
+      {gesturePanel && (
+        <div className="tm-gesture-shell" onClick={() => setGesturePanel(null)}>
+          <button className="tm-gesture-backdrop" aria-label="Close navigation panel" />
+          <aside
+            className={`tm-gesture-panel tm-gesture-panel-${gesturePanel}`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={gesturePanel === 'left' ? 'All TimeMate features' : 'Quick navigation'}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="tm-gesture-panel-head">
+              <div className="tm-gesture-brand">
+                <span className="tm-gesture-logo">T</span>
+                <div><strong>TimeMate</strong><small>{gesturePanel === 'left' ? 'All features' : 'Quick access'}</small></div>
+              </div>
+              <button type="button" className="tm-gesture-close" onClick={() => setGesturePanel(null)} aria-label="Close panel"><X size={20}/></button>
+            </div>
+            <div className="tm-gesture-panel-hint">{gesturePanel === 'left' ? 'Explore every section' : 'Your frequently used sections'}</div>
+            <div className="tm-gesture-links">
+              {(gesturePanel === 'left' ? navigation : navigation.filter((item) => ['explore','feed','connections','bookings','chat','payouts','profile','settings'].includes(item.id))).map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    type="button"
+                    key={item.id}
+                    className={activeTab === item.id ? 'is-active' : ''}
+                    onClick={() => { setActiveTab(item.id); setGesturePanel(null); }}
+                  >
+                    <span className="tm-gesture-link-icon"><Icon size={19}/></span>
+                    <span className="tm-gesture-link-label">{item.label}</span>
+                    {activeTab === item.id && <span className="tm-gesture-current">Current</span>}
+                    <ChevronRight size={16} className="tm-gesture-chevron"/>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="tm-gesture-panel-foot">Swipe from the opposite screen edge to open the other panel.</div>
+          </aside>
+        </div>
+      )}
+
       {mobileMenuOpen && (
         <div className="tm-mobile-menu">
           {navigation.map((item) => {
@@ -6517,7 +6609,7 @@ export default function App() {
         {platformSettings.support_email && <span><a href={`mailto:${platformSettings.support_email}`}>Support: {platformSettings.support_email}</a></span>}
       </footer>
 
-      <nav className="tm-mobile-dock">
+      <nav className="tm-mobile-dock" aria-label="Main navigation">
         {[
           { id: 'feed', icon: Home, label: 'Feed' },
           { id: 'explore', icon: Compass, label: 'Explore' },
@@ -6534,7 +6626,8 @@ export default function App() {
               className={
                 activeTab === item.id ? 'active' : ''
               }
-              onClick={() => setActiveTab(item.id)}
+              onClick={() => { setActiveTab(item.id); setGesturePanel(null); }}
+              aria-current={activeTab === item.id ? 'page' : undefined}
             >
               <Icon size={20} />
               <span>{item.label}</span>
