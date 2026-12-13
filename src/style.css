@@ -5568,3 +5568,40 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
   #root .tm-dashboard-page .tm-header-actions { gap:7px !important; }
   #root .tm-dashboard-page .tm-header-actions > * { flex-shrink:0 !important; }
 }
+
+
+/* Compact AI launcher in the top application header */
+#root .tm-dashboard-page .tm-ai-launcher-top {
+  position:relative !important;
+  inset:auto !important;
+  width:40px !important;
+  min-width:40px !important;
+  height:40px !important;
+  min-height:40px !important;
+  padding:0 !important;
+  flex:0 0 40px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  border:1px solid rgba(190,180,255,.75) !important;
+  border-radius:12px !important;
+  background:linear-gradient(135deg,#6557df,#8b5cf6) !important;
+  color:#fff !important;
+  box-shadow:0 5px 16px rgba(77,62,180,.28) !important;
+  cursor:pointer !important;
+}
+#root .tm-dashboard-page .tm-ai-launcher-top svg {
+  display:block !important;
+  width:21px !important;
+  height:21px !important;
+  color:#fff !important;
+  visibility:visible !important;
+  opacity:1 !important;
+}
+#root .tm-dashboard-page .tm-ai-launcher-top.is-open {
+  width:40px !important;
+  height:40px !important;
+}
+#root .tm-dashboard-page .tm-ai-panel {
+  z-index:1300;
+}
