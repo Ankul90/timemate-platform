@@ -4268,7 +4268,19 @@ export default function App() {
                 );
               })}
             </div>
-            <div className="tm-gesture-panel-foot">Swipe from the opposite screen edge to open the other panel.</div>
+            <div className="tm-gesture-panel-section-title">Account & preferences</div>
+            <div className="tm-gesture-account-actions">
+              <button type="button" onClick={() => { setGesturePanel(null); setActiveTab('settings'); }}>
+                <Settings size={18}/><span>Settings & preferences</span><ChevronRight size={16}/>
+              </button>
+              <button type="button" onClick={() => { setGesturePanel(null); enablePushNotifications(); }}>
+                <Bell size={18}/><span>Enable notifications</span><ChevronRight size={16}/>
+              </button>
+              <button type="button" className="tm-gesture-logout" onClick={() => { setGesturePanel(null); logout(); }}>
+                <LogOut size={18}/><span>Log out</span><ChevronRight size={16}/>
+              </button>
+            </div>
+            <div className="tm-gesture-panel-foot">TimeMate · Connect. Explore. Enjoy.</div>
           </aside>
         </div>
       )}
