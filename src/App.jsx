@@ -4134,6 +4134,13 @@ export default function App() {
             <LogOut size={18} /> <span>Logout</span>
           </button>
 
+          <TimeMateAIAssistant
+            compactTop
+            user={user}
+            onNavigate={setActiveTab}
+            onSearch={(query) => setSearchText(query)}
+          />
+
           <button
             className="tm-icon-btn tm-mobile-menu-button"
             onClick={() =>
@@ -6460,11 +6467,6 @@ export default function App() {
         })}
       </nav>
 
-      <TimeMateAIAssistant
-        user={user}
-        onNavigate={setActiveTab}
-        onSearch={(query) => setSearchText(query)}
-      />
     </div>
   );
       }
