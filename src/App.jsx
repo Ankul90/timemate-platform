@@ -912,7 +912,7 @@ export default function App() {
   }, [user?.id]);
 
   const loadProfilePreviews = useCallback(async (profileIds) => {
-    const ids = [...new Set((profileIds || []).filter((id) => id && id !== user?.id))];
+    const ids = [...new Set((profileIds || []).filter(Boolean))];
     if (!ids.length) return [];
     const { data, error: previewError } = await supabase.rpc('timemate_get_profile_previews', { p_profile_ids: ids });
     if (previewError) throw previewError;
@@ -978,7 +978,8 @@ export default function App() {
     const connectionRows = connectionResult.data || [];
     const otherIds = [...new Set([
       ...requestRows.map((item) => item.sender_id === user.id ? item.receiver_id : item.sender_id),
-      ...connectionRows.map((item) => item.user_a === user.id ? item.user_b : item.user_a)
+      ...connectionRows.map((item) => item.user_a === user.id ? item.user_b : item.user_a),
+      ...(accessResult.data || []).map((item) => item.requester_id === user.id ? item.profile_owner_id : item.requester_id)
     ].filter(Boolean))];
 
     let profileMap = new Map();
@@ -1001,6 +1002,10 @@ export default function App() {
     setConnectionRequests(requestRows.map((item) => ({
       ...item,
       other_profile: profileWithType(item.sender_id === user.id ? item.receiver_id : item.sender_id)
+    })));
+    setProfileAccessRequests((accessResult.data || []).map((item) => ({
+      ...item,
+      other_profile: profileWithType(item.requester_id === user.id ? item.profile_owner_id : item.requester_id)
     })));
     setConnections(connectionRows.map((item) => {
       const otherId = item.user_a === user.id ? item.user_b : item.user_a;
