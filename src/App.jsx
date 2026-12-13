@@ -286,6 +286,8 @@ export default function App() {
   const [companions, setCompanions] = useState([]);
   const [connectionRequests, setConnectionRequests] = useState([]);
   const [connections, setConnections] = useState([]);
+  const [profileAccessRequests, setProfileAccessRequests] = useState([]);
+  const [selectedProfilePreview, setSelectedProfilePreview] = useState(null);
   const [bookings, setBookings] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [conversations, setConversations] = useState([]);
@@ -951,6 +953,14 @@ export default function App() {
     );
   }, []);
 
+  const loadProfilePreviews = useCallback(async (profileIds) => {
+    const ids = [...new Set((profileIds || []).filter((id) => id && id !== user?.id))];
+    if (!ids.length) return [];
+    const { data, error: previewError } = await supabase.rpc('timemate_get_profile_previews', { p_profile_ids: ids });
+    if (previewError) throw previewError;
+    return data || [];
+  }, [user?.id]);
+
   /* ==========================================
      LOAD CONNECTION REQUESTS AND CONNECTIONS
   ========================================== */
@@ -958,21 +968,18 @@ export default function App() {
   const loadConnectionsData = useCallback(async () => {
     if (!user?.id) return;
 
-    const [requestResult, connectionResult] = await Promise.all([
-      supabase
-        .from('timemate_connection_requests')
-        .select('*')
-        .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`)
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('timemate_connections')
-        .select('*')
-        .or(`user_a.eq.${user.id},user_b.eq.${user.id}`)
-        .order('created_at', { ascending: false })
+    const [requestResult, connectionResult, accessResult] = await Promise.all([
+      supabase.from('timemate_connection_requests').select('*')
+        .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`).order('created_at', { ascending: false }),
+      supabase.from('timemate_connections').select('*')
+        .or(`user_a.eq.${user.id},user_b.eq.${user.id}`).order('created_at', { ascending: false }),
+      supabase.from('timemate_profile_access_requests').select('*').order('created_at', { ascending: false })
     ]);
 
     if (requestResult.error) throw requestResult.error;
     if (connectionResult.error) throw connectionResult.error;
+    if (accessResult.error) throw accessResult.error;
+    setProfileAccessRequests(accessResult.data || []);
 
     const requestRows = requestResult.data || [];
     const connectionRows = connectionResult.data || [];
@@ -984,12 +991,8 @@ export default function App() {
     let profileMap = new Map();
     let companionUserIds = new Set();
     if (otherIds.length) {
-      const { data: profileRows, error: profileError } = await supabase
-        .from('profiles')
-        .select('id, full_name, city, region, country_code, preferred_currency, avatar_url, gender')
-        .in('id', otherIds);
-      if (profileError) throw profileError;
-      profileMap = new Map((profileRows || []).map((item) => [item.id, item]));
+      const profileRows = await loadProfilePreviews(otherIds);
+      profileMap = new Map(profileRows.map((item) => [item.id, item]));
       const { data: companionRows, error: companionError } = await supabase
         .from('companion_profiles')
         .select('user_id, status')
@@ -1010,7 +1013,7 @@ export default function App() {
       const otherId = item.user_a === user.id ? item.user_b : item.user_a;
       return { ...item, other_user_id: otherId, other_profile: profileWithType(otherId) };
     }));
-  }, [user?.id]);
+  }, [user?.id, loadProfilePreviews]);
 
   /* ==========================================
      LOAD BOOKINGS
@@ -1063,12 +1066,8 @@ export default function App() {
     ).filter(Boolean))];
     let bookingProfileMap = new Map();
     if (otherUserIds.length) {
-      const { data: bookingProfiles, error: bookingProfilesError } = await supabase
-        .from('profiles')
-        .select('id, full_name, city, region, country_code, preferred_currency, avatar_url, gender')
-        .in('id', otherUserIds);
-      if (bookingProfilesError) throw bookingProfilesError;
-      bookingProfileMap = new Map((bookingProfiles || []).map((item) => [item.id, item]));
+      const bookingProfiles = await loadProfilePreviews(otherUserIds);
+      bookingProfileMap = new Map(bookingProfiles.map((item) => [item.id, item]));
     }
 
     const { data: financialRows, error: financialError } = bookingRows.length
@@ -1087,7 +1086,7 @@ export default function App() {
         other_profile: bookingProfileMap.get(otherUserId) || null
       };
     }));
-  }, [user?.id]);
+  }, [user?.id, loadProfilePreviews]);
 
   /* ==========================================
      LOAD NOTIFICATIONS
@@ -2454,12 +2453,7 @@ export default function App() {
           if (createConnectionChatError) throw createConnectionChatError;
           conversation = data;
         }
-        const { data: partnerProfile, error: partnerProfileError } = await supabase
-          .from('profiles')
-          .select('id, full_name, city, avatar_url')
-          .eq('id', otherUserId)
-          .maybeSingle();
-        if (partnerProfileError) throw partnerProfileError;
+        const [partnerProfile] = await loadProfilePreviews([otherUserId]);
 
         setSelectedConversation({ ...conversation, other_profile: partnerProfile || null });
         setActiveTab('chat');
@@ -2533,12 +2527,7 @@ export default function App() {
       const otherBookingUserId = user.id === booking.customer_id
         ? companionUserId
         : booking.customer_id;
-      const { data: bookingPartnerProfile, error: bookingPartnerProfileError } = await supabase
-        .from('profiles')
-        .select('id, full_name, city, avatar_url')
-        .eq('id', otherBookingUserId)
-        .maybeSingle();
-      if (bookingPartnerProfileError) throw bookingPartnerProfileError;
+      const [bookingPartnerProfile] = await loadProfilePreviews([otherBookingUserId]);
 
       setSelectedConversation({ ...conversation, other_profile: bookingPartnerProfile || null });
       setActiveTab('chat');
@@ -2897,12 +2886,8 @@ export default function App() {
         ...postRows.map((post) => post.author_id),
         ...(comments || []).map((comment) => comment.user_id)
       ])];
-      const { data: people, error: peopleError } = await supabase
-        .from('profiles')
-        .select('id,full_name,avatar_url')
-        .in('id', peopleIds);
-      if (peopleError) throw peopleError;
-      const peopleMap = new Map((people || []).map((person) => [person.id, person]));
+      const people = await loadProfilePreviews(peopleIds);
+      const peopleMap = new Map(people.map((person) => [person.id, person]));
 
       setSocialPosts(postRows.map((post) => ({
         ...post,
