@@ -4176,7 +4176,7 @@ export default function App() {
 
       <header className="tm-header tm-dashboard-header">
         <div className="tm-brand tm-header-brand-account">
-          <div className="tm-logo">T</div>
+          <div className="tm-logo"><img src="/icons/icon-192.svg" alt="TimeMate logo" /></div>
           <span className="tm-brand-name">{platformSettings.site_name || 'TimeMate'}</span>
           <button
             type="button"
