@@ -418,17 +418,7 @@ export default function App() {
         return;
       }
 
-      // Instagram-style horizontal paging switches the six fixed dock sections.
-      const dockTabs = ['feed', 'explore', 'bookings', 'payouts', 'chat', 'profile'];
-      const currentIndex = Math.max(0, dockTabs.indexOf(activeTab));
-      const nextIndex = dx < 0
-        ? Math.min(dockTabs.length - 1, currentIndex + 1)
-        : Math.max(0, currentIndex - 1);
-      if (nextIndex !== currentIndex) {
-        setActiveTab(dockTabs[nextIndex]);
-        setGesturePanel(null);
-        setMobileMenuOpen(false);
-      }
+      // Center-screen horizontal swipes do not change tabs. Navigation is by dock/menu only.
     };
 
     document.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -1293,12 +1283,11 @@ export default function App() {
       }
     }
 
-    if (authMode === 'login' && authMethod === 'mobile') {
+    if ((authMode === 'login' || authMode === 'signup') && authMethod === 'mobile') {
       if (!phone.startsWith('+') || !/^[1-9][0-9]{7,14}$/.test(phone.slice(1))) {
         setError('Enter your mobile number with country code, for example +919876543210.');
         return;
       }
-
       if (password.length < 8) {
         setError('Password must contain at least 8 characters.');
         return;
@@ -1312,6 +1301,28 @@ export default function App() {
         const { error: loginError } = await supabase.auth.signInWithPassword({ phone, password });
         if (loginError) throw loginError;
         setSuccess('Welcome back to TimeMate.');
+      } else if (authMode === 'signup' && authMethod === 'mobile') {
+        const { data, error: signupError } = await supabase.auth.signUp({
+          phone,
+          password,
+          options: {
+            data: {
+              full_name: authForm.fullName.trim(),
+              date_of_birth: authForm.dateOfBirth,
+              city: authForm.city.trim(),
+              country_code: authForm.countryCode,
+              preferred_currency: countryCurrency(authForm.countryCode),
+              timezone: countryTimezone(authForm.countryCode),
+              preferred_language: 'en',
+              gender: authForm.gender,
+              account_mode: authForm.accountMode
+            }
+          }
+        });
+        if (signupError) throw signupError;
+        setSuccess(data?.session
+          ? 'Mobile account created. You can sign in using your mobile number and password.'
+          : 'Mobile account submitted. If phone confirmation is enabled in Supabase, verify the number once before password login.');
       } else if (authMode === 'signup' && authMethod === 'email') {
         const { data, error: signupError } = await supabase.auth.signUp({
           email,
@@ -3869,6 +3880,18 @@ export default function App() {
                 </>
               )}
 
+              {authMode === 'signup' && authMethod === 'mobile' && (
+                <>
+                  <label>Mobile Number (with country code)</label>
+                  <input className="tm-input" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" value={authForm.phone}
+                    onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })} required />
+                  <small className="tm-form-hint">Create your account with this mobile number and password. Use country code.</small>
+                  <label>Create Password (minimum 8 characters)</label>
+                  <input className="tm-input" type="password" autoComplete="new-password" minLength={8} placeholder="Create a strong password" value={authForm.password}
+                    onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
+                </>
+              )}
+
               {authMode === 'login' && authMethod === 'mobile' && (
                 <>
                   <label>Mobile Number</label>
@@ -3957,6 +3980,8 @@ export default function App() {
               >
                 {loading
                   ? 'Please wait...'
+                  : authMode === 'signup' && authMethod === 'mobile'
+                    ? 'Create Mobile Account'
                   : authMode === 'signup' && authMethod === 'email'
                     ? 'Create Email Account'
                     : authMode === 'login' && authMethod === 'email'
@@ -3975,8 +4000,8 @@ export default function App() {
               </button>
             </form>
 
-            {authMode === 'login' && (
-              <div className="tm-auth-method-switch" role="group" aria-label="Choose login method">
+            {(authMode === 'login' || authMode === 'signup') && (
+              <div className="tm-auth-method-switch" role="group" aria-label="Choose account method">
                 <button type="button" className={authMethod === 'email' ? 'is-active' : ''} onClick={() => { setAuthMethod('email'); setOtpSent(false); setError(''); setSuccess(''); }}>Email + Password</button>
                 <button type="button" className={authMethod === 'mobile' ? 'is-active' : ''} onClick={() => { setAuthMethod('mobile'); setOtpSent(false); setError(''); setSuccess(''); }}>Mobile + Password</button>
               </div>
