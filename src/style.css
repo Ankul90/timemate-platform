@@ -6102,3 +6102,64 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
   }
   #root .tm-dashboard-page .tm-gesture-shell { z-index:1200 !important; }
 }
+
+
+/* FINAL MOBILE NAV: compact top actions + always-visible dock + swipe paging. */
+@media (max-width:900px) {
+  #root .tm-dashboard-page .tm-dashboard-header {
+    position:sticky !important; top:0 !important; z-index:1050 !important;
+    display:flex !important; flex-wrap:wrap !important; gap:10px !important;
+    padding:10px 14px !important;
+    background:rgba(8,13,25,.97) !important;
+    border-bottom:2px solid #7d6be8 !important;
+  }
+  #root .tm-dashboard-page .tm-dashboard-header .tm-desktop-nav { display:none !important; }
+  #root .tm-dashboard-page .tm-dashboard-header .tm-header-actions {
+    display:flex !important; align-items:center !important; gap:10px !important;
+    margin-left:auto !important;
+  }
+  #root .tm-dashboard-page .tm-dashboard-header .tm-header-actions > .tm-header-action-button,
+  #root .tm-dashboard-page .tm-dashboard-header .tm-profile-shortcut { display:none !important; }
+  #root .tm-dashboard-page .tm-dashboard-header .tm-header-actions > .tm-icon-btn:not(.tm-mobile-menu-button) {
+    display:grid !important; width:44px !important; height:44px !important;
+    color:#edf2ff !important; background:#1b2a43 !important;
+    border:2px solid #7184a8 !important; border-radius:14px !important;
+  }
+  #root .tm-dashboard-page .tm-dashboard-header .tm-mobile-menu-button {
+    display:grid !important; width:44px !important; height:44px !important;
+    color:#fff !important; background:#253957 !important;
+    border:2px solid #8298c1 !important; border-radius:14px !important;
+  }
+  #root .tm-dashboard-page .tm-mobile-dock {
+    position:fixed !important; left:10px !important; right:10px !important;
+    bottom:calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index:1500 !important; display:grid !important;
+    grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+    padding:7px 5px !important; gap:3px !important;
+    background:rgba(7,13,25,.98) !important;
+    border:2px solid #7184a8 !important; border-radius:22px !important;
+    box-shadow:0 12px 35px rgba(0,0,0,.55) !important;
+    backdrop-filter:blur(22px) !important; -webkit-backdrop-filter:blur(22px) !important;
+  }
+  #root .tm-dashboard-page .tm-mobile-dock button {
+    min-width:0 !important; min-height:58px !important; padding:5px 1px !important;
+    display:flex !important; flex-direction:column !important;
+    align-items:center !important; justify-content:center !important; gap:4px !important;
+    color:#c3cee1 !important; background:transparent !important;
+    border:1px solid transparent !important; border-radius:14px !important;
+    font-size:10px !important; font-weight:850 !important;
+  }
+  #root .tm-dashboard-page .tm-mobile-dock button.active {
+    color:#fff !important; background:linear-gradient(145deg,#4c63bd,#8252cb) !important;
+    border:1.5px solid #c3b5ff !important; box-shadow:0 4px 16px rgba(100,80,220,.4) !important;
+  }
+  #root .tm-dashboard-page .tm-mobile-dock button svg { width:22px !important; height:22px !important; }
+  #root .tm-dashboard-page .tm-dashboard-wrap {
+    padding-bottom:calc(100px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #root .tm-dashboard-page .tm-dashboard-footer {
+    padding-bottom:calc(100px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #root .tm-dashboard-page .tm-gesture-shell { z-index:2000 !important; }
+  #root .tm-dashboard-page .tm-gesture-panel-right { display:none !important; }
+}
