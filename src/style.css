@@ -6053,8 +6053,9 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
 
 @media (max-width:900px) {
   #root .tm-dashboard-page .tm-mobile-dock {
-    position:fixed; left:10px; right:10px; bottom:calc(8px + env(safe-area-inset-bottom));
-    z-index:100; display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
+    position:fixed !important; left:10px; right:10px;
+    bottom:calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index:1100 !important; display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
     gap:3px; padding:8px 6px;
     background:rgba(12,20,36,.94); border:1.5px solid #536684;
     border-radius:20px; box-shadow:0 12px 34px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08);
@@ -6085,4 +6086,19 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
 @media (prefers-reduced-motion:reduce) {
   #root .tm-gesture-panel { animation:none; }
   #root .tm-gesture-links button { transition:none; }
+}
+
+
+/* MOBILE NAVIGATION FIX: keep the dock above scrolling content and footer. */
+@media (max-width:900px) {
+  #root .tm-dashboard-page .tm-mobile-dock {
+    position:fixed !important;
+    z-index:1100 !important;
+    isolation:isolate;
+    transform:translateZ(0);
+  }
+  #root .tm-dashboard-page .tm-dashboard-footer {
+    padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #root .tm-dashboard-page .tm-gesture-shell { z-index:1200 !important; }
 }
