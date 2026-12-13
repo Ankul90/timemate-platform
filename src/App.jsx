@@ -3420,7 +3420,7 @@ export default function App() {
     if (!user?.id) return;
     const { data, error: recordsError } = await supabase
       .from('timemate_booking_financials')
-      .select('booking_id,gross_paise,commission_bps,commission_paise,companion_net_paise,currency,payment_status,paid_at,razorpay_payment_id')
+      .select('booking_id,customer_id,companion_user_id,gross_paise,commission_bps,commission_paise,companion_net_paise,currency,payment_status,paid_at,razorpay_payment_id')
       .or(`customer_id.eq.${user.id},companion_user_id.eq.${user.id}`)
       .order('paid_at', { ascending: false });
     if (recordsError) { setError(getErrorMessage(recordsError)); return; }
