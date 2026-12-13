@@ -22,6 +22,7 @@ import {
   Image as ImageIcon,
   LogIn,
   LogOut,
+  Lock,
   MapPin,
   Menu,
   Music,
@@ -910,6 +911,14 @@ export default function App() {
     return allowed;
   }, [user?.id]);
 
+  const loadProfilePreviews = useCallback(async (profileIds) => {
+    const ids = [...new Set((profileIds || []).filter((id) => id && id !== user?.id))];
+    if (!ids.length) return [];
+    const { data, error: previewError } = await supabase.rpc('timemate_get_profile_previews', { p_profile_ids: ids });
+    if (previewError) throw previewError;
+    return data || [];
+  }, [user?.id]);
+
   /* ==========================================
      LOAD APPROVED COMPANIONS
   ========================================== */
@@ -943,15 +952,7 @@ export default function App() {
         profiles: profileMap.get(item.user_id) || null
       }))
     );
-  }, []);
-
-  const loadProfilePreviews = useCallback(async (profileIds) => {
-    const ids = [...new Set((profileIds || []).filter((id) => id && id !== user?.id))];
-    if (!ids.length) return [];
-    const { data, error: previewError } = await supabase.rpc('timemate_get_profile_previews', { p_profile_ids: ids });
-    if (previewError) throw previewError;
-    return data || [];
-  }, [user?.id]);
+  }, [loadProfilePreviews]);
 
   /* ==========================================
      LOAD CONNECTION REQUESTS AND CONNECTIONS
