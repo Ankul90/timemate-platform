@@ -6884,3 +6884,11 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
 }
 .tm-member-preview-locked p {margin:5px 0 0;color:#c3c8da;font-size:13px;line-height:1.45}
 .tm-member-preview .tm-btn-full {width:100%;margin-top:16px}
+
+.tm-member-post {
+  margin-top:10px;padding:12px 13px;border:1px solid rgba(174,160,224,.25);
+  border-radius:13px;background:rgba(255,255,255,.045);
+}
+.tm-member-post p {margin:0;color:#f0f2fb;white-space:pre-wrap;overflow-wrap:anywhere}
+.tm-member-post small {display:block;margin-top:8px;color:#d7c9ff}
+.tm-member-post time {display:block;margin-top:8px;font-size:11px;color:#929db6}
