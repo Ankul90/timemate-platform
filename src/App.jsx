@@ -444,7 +444,7 @@ export default function App() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
-  const [authMethod, setAuthMethod] = useState('mobile');
+  const [authMethod, setAuthMethod] = useState('email');
   const [mobileLoginMode, setMobileLoginMode] = useState('password');
 
   const [authForm, setAuthForm] = useState({
@@ -1293,38 +1293,14 @@ export default function App() {
       }
     }
 
-    if ((authMode === 'login' && authMethod === 'mobile') || (authMode === 'signup' && authMethod === 'mobile')) {
+    if (authMode === 'login' && authMethod === 'mobile') {
       if (!phone.startsWith('+') || !/^[1-9][0-9]{7,14}$/.test(phone.slice(1))) {
         setError('Enter your mobile number with country code, for example +919876543210.');
         return;
       }
 
-      if (authMode === 'signup' && !otpSent) {
-        const age = ageFromDate(authForm.dateOfBirth);
-        if (!authForm.fullName.trim()) {
-          setError('Please enter your full name.');
-          return;
-        }
-        if (!authForm.dateOfBirth || age < MINIMUM_AGE) {
-          setError('You must be at least 18 years old.');
-          return;
-        }
-        if (!authForm.city.trim()) {
-          setError('Please enter your city.');
-          return;
-        }
-        if (!authForm.gender) {
-          setError('Please select your gender.');
-          return;
-        }
-      }
-
-      if (authMode === 'signup' && password.length < 8) {
+      if (password.length < 8) {
         setError('Password must contain at least 8 characters.');
-        return;
-      }
-      if (otpSent && (!/^[0-9]{6}$/.test(otp.trim()))) {
-        setError('Enter the 6-digit OTP sent to your mobile number.');
         return;
       }
     }
@@ -1332,22 +1308,7 @@ export default function App() {
     setLoading(true);
 
     try {
-      if (authMode === 'signup' && authMethod === 'mobile' && !otpSent) {
-        const { data, error: signupError } = await supabase.auth.signUp({
-          phone,
-          password,
-          options: { data: {
-            full_name: authForm.fullName.trim(), date_of_birth: authForm.dateOfBirth,
-            city: authForm.city.trim(), country_code: authForm.countryCode,
-            preferred_currency: countryCurrency(authForm.countryCode),
-            timezone: countryTimezone(authForm.countryCode), preferred_language: 'en',
-            gender: authForm.gender, account_mode: authForm.accountMode
-          } }
-        });
-        if (signupError) throw signupError;
-        if (data?.session) setSuccess('Mobile account created. You can now sign in with your mobile number and password.');
-        else { setOtpSent(true); setSuccess('Account created. Verify your mobile number once using the SMS code to activate it.'); }
-      } else if (authMode === 'login' && authMethod === 'mobile' && mobileLoginMode === 'password') {
+      if (authMode === 'login' && authMethod === 'mobile') {
         const { error: loginError } = await supabase.auth.signInWithPassword({ phone, password });
         if (loginError) throw loginError;
         setSuccess('Welcome back to TimeMate.');
@@ -1393,7 +1354,7 @@ export default function App() {
         setAuthMode('login');
         setOtp('');
         setOtpSent(false);
-        setSuccess('Your password has been changed. Please sign in with your mobile number.');
+        setSuccess('Your password has been changed. Please sign in with your email address.');
       } else if (!otpSent) {
         const options = authMode === 'signup'
           ? {
@@ -3908,7 +3869,7 @@ export default function App() {
                 </>
               )}
 
-              {((authMode === 'login' && authMethod === 'mobile') || (authMode === 'signup' && authMethod === 'mobile')) && (
+              {authMode === 'login' && authMethod === 'mobile' && (
                 <>
                   <label>Mobile Number</label>
                   <input
@@ -3927,28 +3888,10 @@ export default function App() {
                     disabled={otpSent}
                   />
                   <small className="tm-form-hint">Include your international dialing code, e.g. +91, +1, +44.</small>
-                  {authMode === 'login' && !otpSent && mobileLoginMode === 'password' && (
+                  {authMode === 'login' && (
                     <><label>Password</label><input className="tm-input" type="password" autoComplete="current-password" minLength={8} placeholder="Enter your password" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required /></>
                   )}
-                  {authMode === 'signup' && !otpSent && (
-                    <><label>Create Password (minimum 8 characters)</label><input className="tm-input" type="password" autoComplete="new-password" minLength={8} placeholder="Create a strong password" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required /></>
-                  )}
-                  {otpSent && (
-                    <>
-                      <label>6-Digit OTP</label>
-                      <input
-                        className="tm-input"
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        maxLength={6}
-                        placeholder="Enter OTP"
-                        value={otp}
-                        onChange={(e) => setOtp(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))}
-                        required
-                      />
-                    </>
-                  )}
+
                 </>
               )}
 
@@ -4020,10 +3963,10 @@ export default function App() {
                       ? 'Sign In'
                       : authMode === 'login' && authMethod === 'mobile' && mobileLoginMode === 'password'
                       ? 'Login with Password'
-                    : authMode === 'signup' && authMethod === 'mobile'
-                      ? otpSent ? 'Verify Mobile' : 'Create Account'
+                    : authMode === 'login' && authMethod === 'mobile'
+                    ? 'Sign In with Mobile'
                     : authMode === 'login' || authMode === 'signup'
-                        ? otpSent ? 'Verify OTP' : 'Send OTP'
+                        ? 'Sign In'
                         : authMode === 'forgot'
                           ? 'Send Reset Link'
                           : 'Update Password'}
@@ -4032,26 +3975,15 @@ export default function App() {
               </button>
             </form>
 
-            {authMode === 'login' && authMethod === 'mobile' && !otpSent && (
-              <div className="tm-auth-switch">
-                <span>Prefer a one-time code?</span>
-                <button type="button" onClick={() => { setMobileLoginMode(mobileLoginMode === 'password' ? 'otp' : 'password'); setOtpSent(false); setOtp(''); setError(''); setSuccess(''); }}>
-                  {mobileLoginMode === 'password' ? 'Use OTP Login' : 'Use Password Login'}
-                </button>
+            {authMode === 'login' && (
+              <div className="tm-auth-method-switch" role="group" aria-label="Choose login method">
+                <button type="button" className={authMethod === 'email' ? 'is-active' : ''} onClick={() => { setAuthMethod('email'); setOtpSent(false); setError(''); setSuccess(''); }}>Email + Password</button>
+                <button type="button" className={authMethod === 'mobile' ? 'is-active' : ''} onClick={() => { setAuthMethod('mobile'); setOtpSent(false); setError(''); setSuccess(''); }}>Mobile + Password</button>
               </div>
             )}
-            {(authMode === 'login' || authMode === 'signup') && (
+            {(authMode === 'login' || authMode === 'signup') && authMode === 'signup' && (
               <div className="tm-auth-switch">
-                {authMethod === 'mobile' ? 'Prefer email?' : 'Prefer mobile OTP?'}
-                <button type="button" onClick={() => {
-                  setAuthMethod(authMethod === 'mobile' ? 'email' : 'mobile');
-                  setOtpSent(false);
-                  setOtp('');
-                  setError('');
-                  setSuccess('');
-                }}>
-                  {authMethod === 'mobile' ? 'Use Email Login' : 'Use Mobile OTP'}
-                </button>
+                <span>Account access uses your registered email and password.</span>
               </div>
             )}
 
@@ -4081,6 +4013,7 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     setAuthMode(authMode === 'signup' ? 'login' : authMode === 'forgot' ? 'login' : 'signup');
+                    setAuthMethod('email');
                     setError('');
                     setSuccess('');
                     setConfirmPassword('');
