@@ -4175,9 +4175,23 @@ export default function App() {
     >
 
       <header className="tm-header tm-dashboard-header">
-        <div className="tm-brand">
+        <div className="tm-brand tm-header-brand-account">
           <div className="tm-logo">T</div>
-          <span>{platformSettings.site_name || 'TimeMate'}</span>
+          <span className="tm-brand-name">{platformSettings.site_name || 'TimeMate'}</span>
+          <button
+            type="button"
+            className="tm-header-current-user"
+            onClick={() => setActiveTab('profile')}
+            title="Open your account profile"
+            aria-label={`Open account profile for ${displayName}`}
+          >
+            <Avatar name={displayName} image={profile?.avatar_url} size="small" />
+            <span className="tm-header-current-user-copy">
+              <strong>{displayName}</strong>
+              <small>{(profile?.account_mode || user.user_metadata?.account_mode || 'customer') === 'companion' ? 'Companion ID' : 'Customer ID'}</small>
+            </span>
+            <ChevronDown size={14} />
+          </button>
         </div>
 
         <nav className="tm-desktop-nav">
@@ -4229,19 +4243,6 @@ export default function App() {
                 {unreadNotifications}
               </span>
             )}
-          </button>
-
-          <button
-            className="tm-profile-shortcut"
-            onClick={() => setActiveTab('profile')}
-          >
-            <Avatar
-              name={displayName}
-              image={profile?.avatar_url}
-            />
-
-            <span>{displayName}</span>
-            <ChevronDown size={15} />
           </button>
 
           <button
