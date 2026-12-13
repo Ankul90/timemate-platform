@@ -5222,6 +5222,7 @@ export default function App() {
                   </div>
                   <div className="tm-inline-actions">
                     <span className="tm-status-badge">Connected</span>
+                    <button className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => setSelectedProfilePreview(item.other_profile)}>View ID</button>
                     <button className="tm-btn tm-btn-primary tm-btn-small" onClick={() => openConversation(item)}>Chat</button>
                   </div>
                 </div>
@@ -5243,7 +5244,61 @@ export default function App() {
                 </div>
               ))}
             </div>
+
+            <div className="tm-panel">
+              <h3>Full Profile Access Requests</h3>
+              {profileAccessRequests.filter((item) => item.profile_owner_id === user?.id && item.status === 'pending').length === 0 ? (
+                <p className="tm-muted">No pending full-profile requests.</p>
+              ) : profileAccessRequests.filter((item) => item.profile_owner_id === user?.id && item.status === 'pending').map((item) => (
+                <div className="tm-list-row" key={item.id}>
+                  <div><strong>Profile access request</strong><p>Allow this connected member to view your full profile, posts and updates?</p></div>
+                  <div className="tm-inline-actions">
+                    <button className="tm-btn tm-btn-primary tm-btn-small" onClick={() => respondToProfileAccessRequest(item.id, 'approved')}>Approve</button>
+                    <button className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => respondToProfileAccessRequest(item.id, 'rejected')}>Decline</button>
+                  </div>
+                </div>
+              ))}
+              {profileAccessRequests.filter((item) => item.profile_owner_id === user?.id && item.status === 'approved').map((item) => (
+                <div className="tm-list-row" key={item.id}>
+                  <div><strong>Full profile access is active</strong><p>You can revoke this member's access anytime.</p></div>
+                  <button className="tm-btn tm-btn-danger tm-btn-small" onClick={() => respondToProfileAccessRequest(item.id, 'revoked')}>Revoke</button>
+                </div>
+              ))}
+            </div>
           </section>
+        )}
+
+        {selectedProfilePreview && (
+          <div className="tm-photo-viewer-backdrop" role="dialog" aria-modal="true" aria-label="Member profile preview">
+            <div className="tm-photo-viewer tm-member-preview">
+              <div className="tm-photo-viewer-heading">
+                <div><h3>Member Profile</h3><p>{selectedProfilePreview.is_full_access ? 'Full access approved' : 'Limited profile preview'}</p></div>
+                <button type="button" className="tm-photo-viewer-close" onClick={() => setSelectedProfilePreview(null)} aria-label="Close profile"><X size={20}/></button>
+              </div>
+              <div className="tm-member-preview-identity">
+                <Avatar name={selectedProfilePreview.full_name || 'TimeMate member'} image={selectedProfilePreview.avatar_url} size="large"/>
+                <div><h3>{selectedProfilePreview.full_name || 'TimeMate member'}</h3><p>{[selectedProfilePreview.city, selectedProfilePreview.region, selectedProfilePreview.country_code].filter(Boolean).join(', ') || 'Location not shared'}</p></div>
+              </div>
+              <div className="tm-member-preview-section"><strong>About</strong><p>{selectedProfilePreview.bio || 'No public about information added.'}</p></div>
+              {selectedProfilePreview.is_full_access ? (
+                <>
+                  <div className="tm-member-preview-section"><strong>Interests</strong><p>{(selectedProfilePreview.interests || []).join(' · ') || 'No interests added.'}</p></div>
+                  <div className="tm-member-preview-section"><strong>Looking for</strong><p>{selectedProfilePreview.looking_for || 'Not specified.'}</p></div>
+                  <div className="tm-member-preview-section"><strong>Posts & updates</strong><p>Full profile access is active. Their active posts and social profile are now available in the social feed.</p></div>
+                </>
+              ) : (
+                <div className="tm-member-preview-locked"><Lock size={18}/><div><strong>Posts and updates are locked</strong><p>Ask this member for permission to view their complete profile and posts.</p></div></div>
+              )}
+              {!selectedProfilePreview.is_full_access && (() => {
+                const access = profileAccessRequests.find((item) => item.requester_id === user?.id && item.profile_owner_id === selectedProfilePreview.id);
+                return access?.status === 'pending'
+                  ? <span className="tm-status-badge">Access request pending</span>
+                  : access?.status === 'rejected'
+                    ? <span className="tm-status-badge">Request declined</span>
+                    : <button type="button" className="tm-btn tm-btn-primary tm-btn-full" onClick={() => requestFullProfileAccess(selectedProfilePreview.id)}>Request Full Profile Access</button>;
+              })()}
+            </div>
+          </div>
         )}
 
         {activeTab === 'chat' && (
