@@ -5965,3 +5965,38 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
   #root .tm-dashboard-page .tm-chat-searchbar { gap:7px !important; padding:8px !important; }
   #root .tm-dashboard-page .tm-chat-searchbar button { padding:8px 11px !important; }
 }
+
+
+/* Reactions appear only inside the long-press message action sheet */
+#root .tm-dashboard-page .tm-message-action-reactions {
+  display:flex !important;
+  flex-direction:column !important;
+  gap:9px !important;
+  padding:13px 14px !important;
+  margin:12px 0 !important;
+  border:1px solid #52627d !important;
+  border-radius:15px !important;
+  background:#142238 !important;
+}
+#root .tm-dashboard-page .tm-message-action-reaction-options {
+  display:flex !important;
+  flex-wrap:wrap !important;
+  gap:9px !important;
+}
+#root .tm-dashboard-page .tm-message-action-reaction-options .tm-reaction {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-width:44px !important;
+  min-height:44px !important;
+  padding:7px 11px !important;
+  color:#f5f7ff !important;
+  background:#263650 !important;
+  border:1px solid #637594 !important;
+  border-radius:999px !important;
+  font-size:21px !important;
+}
+#root .tm-dashboard-page .tm-message-action-reaction-options .tm-reaction.is-active {
+  background:#51429b !important;
+  border-color:#b8a9ff !important;
+}
