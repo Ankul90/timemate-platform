@@ -4035,6 +4035,14 @@ export default function App() {
             {authMode === 'login' && authMethod === 'mobile' && !otpSent && (
               <div className="tm-auth-switch"><span>Prefer a one-time code?</span><button type="button" onClick={() => { setMobileLoginMode(mobileLoginMode === 'password' ? 'otp' : 'password'); setOtpSent(false); setOtp(''); setError(''); setSuccess(''); }}>{mobileLoginMode === 'password' ? 'Use OTP Login' : 'Use Password Login'}</button></div>
             )}
+            {authMode === 'login' && authMethod === 'mobile' && !otpSent && (
+              <div className="tm-auth-switch">
+                <span>Prefer a one-time code?</span>
+                <button type="button" onClick={() => { setMobileLoginMode(mobileLoginMode === 'password' ? 'otp' : 'password'); setOtpSent(false); setOtp(''); setError(''); setSuccess(''); }}>
+                  {mobileLoginMode === 'password' ? 'Use OTP Login' : 'Use Password Login'}
+                </button>
+              </div>
+            )}
             {(authMode === 'login' || authMode === 'signup') && (
               <div className="tm-auth-switch">
                 {authMethod === 'mobile' ? 'Prefer email?' : 'Prefer mobile OTP?'}
