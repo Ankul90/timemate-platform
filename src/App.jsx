@@ -2930,12 +2930,9 @@ export default function App() {
     if (!user?.id) return;
     setSocialFeedLoading(true);
     try {
+      // Public feed is intentionally separate from private profile-post access.
       const { data: posts, error: postsError } = await supabase
-        .from('timemate_posts')
-        .select('*')
-        .eq('status', 'active')
-        .order('created_at', { ascending: false })
-        .limit(50);
+        .rpc('timemate_get_public_feed', { p_limit: 50 });
       if (postsError) throw postsError;
 
       const postRows = posts || [];
