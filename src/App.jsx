@@ -611,18 +611,19 @@ export default function App() {
   const languageDictionary = {"Explore":"खोजें","Home Feed":"होम फ़ीड","Connections":"कनेक्शन","My Bookings":"मेरी बुकिंग","Messages":"संदेश","Become a Companion":"कम्पैनियन बनें","My Application":"मेरा आवेदन","My Profile":"मेरी प्रोफ़ाइल","Settings":"सेटिंग्स","Refresh":"रीफ़्रेश","Booking Calendar":"बुकिंग कैलेंडर","Personal Settings":"व्यक्तिगत सेटिंग्स","Account & Website Activity":"खाता और वेबसाइट गतिविधि","Open My Profile":"मेरी प्रोफ़ाइल खोलें","Support Center":"सहायता केंद्र","Safety & Report a Concern":"सुरक्षा और शिकायत","Display Settings":"डिस्प्ले सेटिंग्स","App Language":"ऐप की भाषा","Language":"भाषा","Search":"खोजें","Search TimeMate users":"TimeMate उपयोगकर्ता खोजें","Filter by country":"देश के अनुसार फ़िल्टर करें","No bookings yet":"अभी कोई बुकिंग नहीं","Your booking requests will appear here.":"आपके बुकिंग अनुरोध यहाँ दिखाई देंगे।","No notifications":"कोई सूचना नहीं","Your updates will appear here.":"आपके अपडेट यहाँ दिखाई देंगे।","Notifications":"सूचनाएँ","Mark all read":"सभी को पढ़ा हुआ करें","Enable push":"पुश चालू करें","Push enabled":"पुश चालू है","Logout":"लॉग आउट","Save":"सेव करें","Cancel":"रद्द करें","Send":"भेजें","Delete":"हटाएँ","Profile":"प्रोफ़ाइल","Manage your personal information.":"अपनी व्यक्तिगत जानकारी प्रबंधित करें।","Start Date & Time":"शुरू होने की तारीख और समय","End Date & Time":"समाप्ति की तारीख और समय","Meeting location":"मिलने का स्थान","Send Booking Request":"बुकिंग अनुरोध भेजें","Incoming requests":"आने वाले अनुरोध","My connections":"मेरे कनेक्शन","Sent requests":"भेजे गए अनुरोध","Accept":"स्वीकार करें","Decline":"अस्वीकार करें","Connected":"जुड़ गए","Connect":"कनेक्ट करें","Subject":"विषय","Category":"श्रेणी","Message":"संदेश","Submit Support Ticket":"सहायता अनुरोध भेजें","My Support Requests":"मेरे सहायता अनुरोध","Website Theme":"वेबसाइट थीम","Dark":"डार्क","Light":"लाइट","Save Profile Song":"प्रोफ़ाइल गीत सेव करें","Open Song Link":"गीत लिंक खोलें","Photo Filters":"फ़ोटो फ़िल्टर","Reset Photo":"फ़ोटो रीसेट करें","Center":"केंद्र","Original":"मूल","Loading...":"लोड हो रहा है…","Saving...":"सेव हो रहा है…","Submitting…":"जमा हो रहा है…","Please try again.":"कृपया फिर से प्रयास करें।","Sign In":"साइन इन","Sign Up":"साइन अप","Already have an account?":"क्या आपका पहले से खाता है?","Don't have an account?":"खाता नहीं है?","Use Email Login":"ईमेल से लॉगिन करें","By continuing, you agree to use TimeMate responsibly.":"आगे बढ़कर, आप TimeMate का जिम्मेदारी से उपयोग करने के लिए सहमत हैं।","TimeMate is intended for adults aged 18 and above.":"TimeMate केवल 18 वर्ष और उससे अधिक आयु के वयस्कों के लिए है।"};
 
   useEffect(() => {
-    if (uiLanguage !== 'hi') return undefined;
     const root = document.getElementById('root') || document.body;
+    const englishDictionary = Object.fromEntries(Object.entries(languageDictionary).map(([english, hindi]) => [hindi, english]));
+    const activeDictionary = uiLanguage === 'hi' ? languageDictionary : englishDictionary;
     const translate = () => {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       let node;
       while ((node = walker.nextNode())) {
         const original = node.nodeValue, key = original?.trim();
-        if (key && languageDictionary[key] && original.trim() === key) node.nodeValue = original.replace(key, languageDictionary[key]);
+        if (key && activeDictionary[key] && original.trim() === key) node.nodeValue = original.replace(key, activeDictionary[key]);
       }
       root.querySelectorAll('[placeholder],[title],[aria-label]').forEach((el) => ['placeholder','title','aria-label'].forEach((attr) => {
         const value = el.getAttribute(attr);
-        if (value && languageDictionary[value]) el.setAttribute(attr, languageDictionary[value]);
+        if (value && activeDictionary[value]) el.setAttribute(attr, activeDictionary[value]);
       }));
     };
     translate();
