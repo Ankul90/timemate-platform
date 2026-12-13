@@ -338,6 +338,7 @@ export default function App() {
   const [adminSafetyReports, setAdminSafetyReports] = useState([]);
   const [adminPayoutRequests, setAdminPayoutRequests] = useState([]);
   const [myPayoutRequests, setMyPayoutRequests] = useState([]);
+  const [myPaymentRecords, setMyPaymentRecords] = useState([]);
   const [walletLedger, setWalletLedger] = useState([]);
   const [walletBalancePaise, setWalletBalancePaise] = useState(0);
   const [walletPendingPaise, setWalletPendingPaise] = useState(0);
@@ -3415,13 +3416,26 @@ export default function App() {
     setWalletPendingPaise((data || []).filter((row) => row.entry_type === 'booking_pending').reduce((sum, row) => sum + Number(row.amount_paise || 0), 0));
   }
 
+  async function loadMyPaymentRecords() {
+    if (!user?.id) return;
+    const { data, error: recordsError } = await supabase
+      .from('timemate_booking_financials')
+      .select('booking_id,gross_paise,commission_bps,commission_paise,companion_net_paise,currency,payment_status,paid_at,razorpay_payment_id')
+      .or(`customer_id.eq.${user.id},companion_user_id.eq.${user.id}`)
+      .order('paid_at', { ascending: false });
+    if (recordsError) { setError(getErrorMessage(recordsError)); return; }
+    setMyPaymentRecords(data || []);
+  }
+
   useEffect(() => {
     if (activeTab === 'settings' && user?.id) {
       loadMySupportTickets();
       loadMySafetyReports();
+    }
+    if (activeTab === 'payouts' && user?.id) {
+      loadMyPaymentRecords();
       if (companionProfile?.id) { loadMyPayoutRequests(); loadWalletData(); }
     }
-    if (activeTab === 'bookings' && companionProfile?.id) loadWalletData();
   }, [activeTab, user?.id, companionProfile?.id]);
 
   async function submitSupportTicket(event) {
@@ -4000,6 +4014,7 @@ export default function App() {
     { id: 'explore', label: uiText.explore, icon: Compass },
     { id: 'connections', label: uiText.connections, icon: Users },
     { id: 'bookings', label: uiText.bookings, icon: CalendarDays },
+    { id: 'payouts', label: 'Payments & Wallet', icon: Wallet },
     { id: 'chat', label: uiText.chat, icon: MessageCircle },
     ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: uiText.apply, icon: UserPlus }] : []),
     { id: 'application', label: uiText.application, icon: ShieldCheck },
@@ -4764,12 +4779,90 @@ export default function App() {
         )}
 
         {/* =================================
+            PAYMENTS & WALLET PAGE
+        ================================= */}
+        {activeTab === 'payouts' && (
+          <section className="tm-content-card tm-personal-settings-page">
+            <div className="tm-section-heading">
+              <div>
+                <h1><Wallet size={23}/> Payments & Wallet</h1>
+                <p>View verified customer payments, companion earnings, wallet activity and payout requests.</p>
+              </div>
+              <button className="tm-btn tm-btn-secondary" type="button" onClick={async () => {
+                await loadMyPaymentRecords();
+                if (companionProfile?.id) await Promise.all([loadMyPayoutRequests(), loadWalletData()]);
+              }}>Refresh</button>
+            </div>
+
+            <section className="tm-personal-settings-group tm-member-support">
+              <h2>Payment History</h2>
+              {myPaymentRecords.length === 0 ? (
+                <p className="tm-owner-empty">No verified payment records are available for this account yet.</p>
+              ) : myPaymentRecords.map(record => {
+                const isCompanionRecord = record.companion_user_id === user.id;
+                return (
+                  <article className="tm-member-ticket" key={record.booking_id}>
+                    <div><strong>{formatCurrency(Number(record.gross_paise || 0) / 100)}</strong><StatusBadge status={record.payment_status}/></div>
+                    <small>{formatDate(record.paid_at)} · Booking {String(record.booking_id).slice(0,8)}</small>
+                    <p>Platform commission: {formatCurrency(Number(record.commission_paise || 0) / 100)} ({(Number(record.commission_bps || 0) / 100).toFixed(2)}%)</p>
+                    {isCompanionRecord && <p>Your net earning: {formatCurrency(Number(record.companion_net_paise || 0) / 100)}</p>}
+                    {record.razorpay_payment_id && <small>Payment ID: {record.razorpay_payment_id}</small>}
+                  </article>
+                );
+              })}
+            </section>
+
+            {companionProfile?.id && (
+              <>
+                <section className="tm-personal-settings-group tm-member-support">
+                  <h2>Companion Wallet & Payouts</h2>
+                  <p>Your available balance comes from verified customer payments, less payout holds. Earnings are released after both sides confirm booking completion. Payouts are reviewed by the Owner. Never enter bank passwords, OTPs or card details.</p>
+                  <div className="tm-owner-metrics">
+                    <article className="tm-owner-metric"><span>Available wallet balance</span><strong>{formatCurrency(walletBalancePaise / 100)}</strong><small>Eligible balance for payout request</small></article>
+                    <article className="tm-owner-metric"><span>Pending booking earnings</span><strong>{formatCurrency(walletPendingPaise / 100)}</strong><small>Awaiting booking completion confirmation</small></article>
+                  </div>
+                  <form className="tm-member-support-form" onSubmit={submitPayoutRequest}>
+                    <label>Requested amount (INR)</label>
+                    <input className="tm-input" type="number" min="1" step="0.01" required value={payoutForm.amount} onChange={event => setPayoutForm(current => ({...current,amount:event.target.value}))} placeholder="Enter amount"/>
+                    <label>UPI ID (bank payouts will be enabled with RazorpayX)</label>
+                    <input className="tm-input" maxLength="120" required value={payoutForm.payoutDestination} onChange={event => setPayoutForm(current => ({...current,payoutDestination:event.target.value}))} placeholder="name@upi"/>
+                    <button className="tm-btn tm-btn-primary" type="submit" disabled={payoutSubmitting}>{payoutSubmitting ? 'Submitting…' : 'Submit Payout Request'}</button>
+                  </form>
+                </section>
+
+                <section className="tm-personal-settings-group tm-member-support">
+                  <h2>Wallet Activity</h2>
+                  {walletLedger.length === 0 ? <p className="tm-owner-empty">Verified booking earnings will appear here after customer payment and completion.</p> : walletLedger.map(entry => (
+                    <article className="tm-member-ticket" key={entry.id}>
+                      <div><strong>{entry.entry_type.replaceAll('_',' ')}</strong><StatusBadge status={entry.entry_type}/></div>
+                      <small>{formatDate(entry.created_at)} · {entry.reference || 'TimeMate wallet'}</small>
+                      <p>{entry.amount_paise >= 0 ? '+' : ''}{formatCurrency(Number(entry.amount_paise) / 100)}</p>
+                    </article>
+                  ))}
+                </section>
+
+                <section className="tm-personal-settings-group tm-member-support">
+                  <h2>My Payout Requests</h2>
+                  {myPayoutRequests.length === 0 ? <p className="tm-owner-empty">No payout requests submitted yet.</p> : myPayoutRequests.map(request => (
+                    <article className="tm-member-ticket" key={request.id}>
+                      <div><strong>{formatCurrency(request.amount)}</strong><StatusBadge status={request.status}/></div>
+                      <small>{formatDate(request.created_at)}{request.payout_destination ? ' · '+request.payout_destination : ''}</small>
+                      {request.admin_note && <p>Owner note: {request.admin_note}</p>}
+                      {request.payment_reference && <p>Payment reference: {request.payment_reference}</p>}
+                    </article>
+                  ))}
+                </section>
+              </>
+            )}
+          </section>
+        )}
+
+        {/* =================================
             BOOKINGS PAGE
         ================================= */}
 
         {activeTab === 'bookings' && (
           <section>
-            <BookingCalendarPanel bookings={bookings} />
             <div className="tm-section-heading">
               <div>
                 <h1>{uiText.bookings}</h1>
@@ -5805,33 +5898,6 @@ export default function App() {
               </div>
             </section>
 
-            {companionProfile?.id && (
-              <section className="tm-personal-settings-group tm-member-support">
-                <h2><Wallet size={19}/> Companion Wallet & Payouts</h2>
-                <p>Your available balance comes from verified customer payments, less payout holds. Payouts are reviewed by the Owner. Never enter bank passwords, OTPs or card details.</p>
-                <div className="tm-owner-metric"><span>Available wallet balance</span><strong>{formatCurrency(walletBalancePaise / 100)}</strong><small>Ready for an eligible payout request</small></div>
-                <div className="tm-owner-metric"><span>Pending booking earnings</span><strong>{formatCurrency(walletPendingPaise / 100)}</strong><small>Released only after both sides confirm booking completion</small></div>
-                <form className="tm-member-support-form" onSubmit={submitPayoutRequest}>
-                  <label>Requested amount (INR)</label>
-                  <input className="tm-input" type="number" min="1" step="0.01" required value={payoutForm.amount} onChange={event => setPayoutForm(current => ({...current,amount:event.target.value}))} placeholder="Enter amount"/>
-                  <label>UPI ID (bank payouts will be enabled with RazorpayX)</label>
-                  <input className="tm-input" maxLength="120" required value={payoutForm.payoutDestination} onChange={event => setPayoutForm(current => ({...current,payoutDestination:event.target.value}))} placeholder="name@upi"/>
-                  <button className="tm-btn tm-btn-primary" type="submit" disabled={payoutSubmitting}>{payoutSubmitting ? 'Submitting…' : 'Submit Payout Request'}</button>
-                </form>
-                <h3 className="tm-member-support-history-title">Wallet Activity</h3>
-                {walletLedger.length === 0 ? <p className="tm-owner-empty">Verified booking earnings will appear here after customer payment.</p> : walletLedger.slice(0,8).map(entry => <article className="tm-member-ticket" key={entry.id}><div><strong>{entry.entry_type.replaceAll('_',' ')}</strong><StatusBadge status={entry.entry_type}/></div><small>{formatDate(entry.created_at)} · {entry.reference || 'TimeMate wallet'}</small><p>{entry.amount_paise >= 0 ? '+' : ''}{formatCurrency(Number(entry.amount_paise) / 100)}</p></article>)}
-                <h3 className="tm-member-support-history-title">My Payout Requests</h3>
-                {myPayoutRequests.length === 0 ? <p className="tm-owner-empty">No payout requests submitted yet.</p> : myPayoutRequests.map(request => (
-                  <article className="tm-member-ticket" key={request.id}>
-                    <div><strong>{formatCurrency(request.amount)}</strong><StatusBadge status={request.status}/></div>
-                    <small>{formatDate(request.created_at)}{request.payout_destination ? ' · '+request.payout_destination : ''}</small>
-                    {request.admin_note && <p>Owner note: {request.admin_note}</p>}
-                    {request.payment_reference && <p>Payment reference: {request.payment_reference}</p>}
-                  </article>
-                ))}
-              </section>
-            )}
-
             <section className="tm-personal-settings-group tm-member-support">
               <h2>{t('Support Center','सहायता केंद्र')}</h2>
               <p>Send a request to the TimeMate team and track replies from the Owner.</p>
@@ -6456,6 +6522,7 @@ export default function App() {
           { id: 'feed', icon: Home, label: 'Feed' },
           { id: 'explore', icon: Compass, label: 'Explore' },
           { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
+          { id: 'payouts', icon: Wallet, label: 'Wallet' },
           { id: 'chat', icon: MessageCircle, label: 'Chat' },
           { id: 'profile', icon: User, label: 'Profile' },
           { id: 'settings', icon: Settings, label: 'Settings' }
