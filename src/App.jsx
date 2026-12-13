@@ -412,10 +412,10 @@ export default function App() {
         return;
       }
       if (width <= 900) {
-        if (start.x <= 28 && dx > 0) {
+        if (start.x <= 72 && dx > 0) {
           setGesturePanel('left');
           setMobileMenuOpen(false);
-        } else if (start.x >= width - 28 && dx < 0) {
+        } else if (start.x >= width - 72 && dx < 0) {
           setGesturePanel('right');
           setMobileMenuOpen(false);
         }
@@ -4208,10 +4208,15 @@ export default function App() {
           />
 
           <button
+            type="button"
             className="tm-icon-btn tm-mobile-menu-button"
-            onClick={() =>
-              setMobileMenuOpen(!mobileMenuOpen)
-            }
+            title="Open side navigation"
+            aria-label="Open side navigation"
+            aria-expanded={gesturePanel === 'left'}
+            onClick={() => {
+              setGesturePanel(gesturePanel === 'left' ? null : 'left');
+              setMobileMenuOpen(false);
+            }}
           >
             <Menu size={20} />
           </button>
