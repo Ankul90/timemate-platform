@@ -6492,3 +6492,44 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
   #root .tm-dashboard-page .tm-dashboard-header .tm-logo { width:43px !important; height:43px !important; flex-basis:43px !important; }
   body > .tm-dock-portal .tm-mobile-dock button { font-size:9px !important; }
 }
+
+
+/* Mobile drawer account actions: settings, push permission and sign out. */
+@media (max-width:900px) {
+  #root .tm-dashboard-page .tm-gesture-panel-section-title {
+    margin:20px 16px 8px !important;
+    color:#aab9d4 !important;
+    font-size:11px !important;
+    font-weight:900 !important;
+    letter-spacing:1.5px !important;
+    text-transform:uppercase !important;
+  }
+  #root .tm-dashboard-page .tm-gesture-account-actions {
+    display:grid !important;
+    gap:8px !important;
+    padding:0 12px 14px !important;
+  }
+  #root .tm-dashboard-page .tm-gesture-account-actions button {
+    width:100% !important; min-height:54px !important;
+    display:flex !important; align-items:center !important; gap:12px !important;
+    padding:0 14px !important;
+    color:#eef3ff !important;
+    background:linear-gradient(145deg,#1c2b43,#121d31) !important;
+    border:1px solid rgba(145,166,205,.42) !important;
+    border-radius:14px !important;
+    font-size:14px !important; font-weight:800 !important;
+    text-align:left !important;
+  }
+  #root .tm-dashboard-page .tm-gesture-account-actions button span { flex:1 !important; }
+  #root .tm-dashboard-page .tm-gesture-account-actions button.tm-gesture-logout {
+    color:#ffd9df !important;
+    background:linear-gradient(145deg,#492638,#291b2b) !important;
+    border-color:rgba(255,135,158,.55) !important;
+  }
+  #root .tm-dashboard-page .tm-gesture-panel-foot {
+    margin:8px 16px 18px !important;
+    color:#9eacc5 !important;
+    font-size:11px !important;
+    text-align:center !important;
+  }
+}
