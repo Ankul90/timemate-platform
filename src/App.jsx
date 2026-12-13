@@ -223,7 +223,7 @@ function EmptyState({
 function LoadingScreen() {
   return (
     <div className="tm-loading-screen">
-      <div className="tm-loading-logo">T</div>
+      <div className="tm-loading-logo"><img src="/icons/icon-192.svg" alt="TimeMate logo" /></div>
       <h2>TimeMate</h2>
       <p>Preparing your experience...</p>
       <div className="tm-loader" />
@@ -3778,7 +3778,7 @@ export default function App() {
       >
         <header className="tm-header">
           <div className="tm-brand">
-            <div className="tm-logo">T</div>
+            <div className="tm-logo"><img src="/icons/icon-192.svg" alt="TimeMate logo" /></div>
             <span>{platformSettings.site_name || 'TimeMate'}</span>
           </div>
 
@@ -3826,7 +3826,7 @@ export default function App() {
 
           <section className="tm-auth-card">
             <div className="tm-auth-heading">
-              <div className="tm-logo tm-logo-large">T</div>
+              <div className="tm-logo tm-logo-large"><img src="/icons/icon-192.svg" alt="TimeMate logo" /></div>
 
               <h2>
                 {authMode === 'login'
