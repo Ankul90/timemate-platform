@@ -5130,13 +5130,11 @@ export default function App() {
                         : message.message_type === 'voice' ? <audio className="tm-chat-attachment-audio" src={message.signed_media_url} controls preload="none"/>
                         : <a className="tm-chat-attachment-file" href={message.signed_media_url} target="_blank" rel="noreferrer"><Paperclip size={15}/>{message.media_name || 'Download attachment'}</a>
                       )}
-                      {!message.deleted_for_everyone && <div className="tm-message-reactions">
-                        {['👍','❤️','😂','😮','👏'].map((reaction) => {
-                          const count = (message.reactions || []).filter((item) => item.reaction === reaction).length;
-                          const mine = (message.reactions || []).some((item) => item.user_id === user.id && item.reaction === reaction);
-                          return <button type="button" key={reaction} className={mine ? 'tm-reaction is-active' : 'tm-reaction'} onClick={() => toggleMessageReaction(message, reaction)}>{reaction}{count > 0 ? ' ' + count : ''}</button>;
-                        })}
-                      </div>}
+                      {/*
+                        Reactions are intentionally hidden in the normal chat view.
+                        Long-press/right-click a message to open the message action sheet
+                        and choose a reaction there.
+                      */}
                       <small>
                         {formatDateTime(message.created_at)}
                         {message.edited_at && !message.deleted_for_everyone ? ' · Edited' : ''}
@@ -5162,6 +5160,18 @@ export default function App() {
                           <span className="tm-message-action-preview-label">SELECTED MESSAGE</span>
                           <p>{messageActionTarget.deleted_for_everyone ? 'This message was deleted.' : messageActionTarget.message_text}</p>
                         </div>
+                        {!messageActionTarget.deleted_for_everyone && (
+                          <div className="tm-message-action-reactions">
+                            <span className="tm-message-action-preview-label">ADD A REACTION</span>
+                            <div className="tm-message-action-reaction-options">
+                              {['👍','❤️','😂','😮','👏'].map((reaction) => {
+                                const mine = (messageActionTarget.reactions || []).some((item) => item.user_id === user.id && item.reaction === reaction);
+                                const count = (messageActionTarget.reactions || []).filter((item) => item.reaction === reaction).length;
+                                return <button type="button" key={reaction} className={mine ? 'tm-reaction is-active' : 'tm-reaction'} aria-label={'React with ' + reaction} onClick={() => { toggleMessageReaction(messageActionTarget, reaction); setMessageActionTarget(null); }}>{reaction}{count > 0 ? ' ' + count : ''}</button>;
+                              })}
+                            </div>
+                          </div>
+                        )}
                         <div className="tm-message-action-list">
                           {messageActionTarget.sender_id === user.id && !messageActionTarget.deleted_for_everyone && (
                             <button type="button" className="tm-message-action-option" onClick={() => handleMessageAction('edit', messageActionTarget)}>
