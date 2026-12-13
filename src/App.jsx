@@ -3777,7 +3777,7 @@ export default function App() {
 
               <p>
                 {authMode === 'login'
-                  ? 'Sign in to continue your TimeMate journey.'
+                  ? 'Sign in with your email or registered mobile number and password.'
                   : authMode === 'signup'
                     ? 'Join TimeMate and discover new experiences.'
                     : authMode === 'forgot'
@@ -3887,7 +3887,7 @@ export default function App() {
                     required
                     disabled={otpSent}
                   />
-                  <small className="tm-form-hint">Include your international dialing code, e.g. +91, +1, +44.</small>
+                  <small className="tm-form-hint">Use your registered, verified mobile number with country code. Sign in directly with your password — no OTP.</small>
                   {authMode === 'login' && (
                     <><label>Password</label><input className="tm-input" type="password" autoComplete="current-password" minLength={8} placeholder="Enter your password" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required /></>
                   )}
