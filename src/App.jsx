@@ -6524,8 +6524,7 @@ export default function App() {
           { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
           { id: 'payouts', icon: Wallet, label: 'Wallet' },
           { id: 'chat', icon: MessageCircle, label: 'Chat' },
-          { id: 'profile', icon: User, label: 'Profile' },
-          { id: 'settings', icon: Settings, label: 'Settings' }
+          { id: 'profile', icon: User, label: 'Profile' }
         ].map((item) => {
           const Icon = item.icon;
 
