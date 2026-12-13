@@ -289,6 +289,8 @@ export default function App() {
   const [connections, setConnections] = useState([]);
   const [profileAccessRequests, setProfileAccessRequests] = useState([]);
   const [selectedProfilePreview, setSelectedProfilePreview] = useState(null);
+  const [selectedProfilePosts, setSelectedProfilePosts] = useState([]);
+  const [selectedProfilePostsLoading, setSelectedProfilePostsLoading] = useState(false);
   const [bookings, setBookings] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [conversations, setConversations] = useState([]);
@@ -2383,6 +2385,28 @@ export default function App() {
       setSuccess('Connection request sent successfully.');
     } catch (err) {
       setError(getErrorMessage(err));
+    }
+  }
+
+  async function openMemberProfile(profileRow) {
+    if (!profileRow?.id) return;
+    setSelectedProfilePreview(profileRow);
+    setSelectedProfilePosts([]);
+    if (!profileRow.is_full_access) return;
+    setSelectedProfilePostsLoading(true);
+    try {
+      const { data, error: postsError } = await supabase.from('timemate_posts')
+        .select('id,body,media_path,created_at,song_title')
+        .eq('author_id', profileRow.id)
+        .eq('status', 'active')
+        .order('created_at', { ascending: false })
+        .limit(20);
+      if (postsError) throw postsError;
+      setSelectedProfilePosts(data || []);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setSelectedProfilePostsLoading(false);
     }
   }
 
@@ -5228,7 +5252,7 @@ export default function App() {
                   </div>
                   <div className="tm-inline-actions">
                     <span className="tm-status-badge">Connected</span>
-                    <button className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => setSelectedProfilePreview(item.other_profile)}>View ID</button>
+                    <button className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => openMemberProfile(item.other_profile)}>View ID</button>
                     <button className="tm-btn tm-btn-primary tm-btn-small" onClick={() => openConversation(item)}>Chat</button>
                   </div>
                 </div>
@@ -5290,7 +5314,15 @@ export default function App() {
                 <>
                   <div className="tm-member-preview-section"><strong>Interests</strong><p>{(selectedProfilePreview.interests || []).join(' · ') || 'No interests added.'}</p></div>
                   <div className="tm-member-preview-section"><strong>Looking for</strong><p>{selectedProfilePreview.looking_for || 'Not specified.'}</p></div>
-                  <div className="tm-member-preview-section"><strong>Posts & updates</strong><p>Full profile access is active. Their active posts and social profile are now available in the social feed.</p></div>
+                  <div className="tm-member-preview-section"><strong>Posts & updates</strong>
+                    {selectedProfilePostsLoading ? <p>Loading posts…</p> : selectedProfilePosts.length ? selectedProfilePosts.map((post) => (
+                      <article className="tm-member-post" key={post.id}>
+                        {post.body && <p>{post.body}</p>}
+                        {post.song_title && <small>♪ {post.song_title}</small>}
+                        <time>{new Date(post.created_at).toLocaleString()}</time>
+                      </article>
+                    )) : <p>No posts shared yet.</p>}
+                  </div>
                 </>
               ) : (
                 <div className="tm-member-preview-locked"><Lock size={18}/><div><strong>Posts and updates are locked</strong><p>Ask this member for permission to view their complete profile and posts.</p></div></div>
