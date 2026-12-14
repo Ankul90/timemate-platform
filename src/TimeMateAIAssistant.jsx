@@ -21,7 +21,7 @@ function getNavigationCommand(message) {
   return routes.find((route) => route.words.some((word) => text.includes(word)));
 }
 
-export default function TimeMateAIAssistant({ user, onNavigate, onSearch, compactTop = false }) {
+export default function TimeMateAIAssistant({ user, onNavigate, onSearch, compactTop = false, language = 'en' }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
@@ -127,7 +127,7 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch, compac
       return;
     }
     const recognition = new SpeechRecognition();
-    recognition.lang = 'hi-IN';
+    recognition.lang = language === 'hi' ? 'hi-IN' : 'en-IN';
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
     recognition.onresult = (event) => {
@@ -178,7 +178,8 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch, compac
     try {
       const { data, error } = await supabase.functions.invoke('timemate-ai', {
         body: {
-          message,
+          message: language === 'hi' ? `कृपया हिंदी में जवाब दें। उपयोगकर्ता का प्रश्न: ${message}` : message,
+          language,
           history: nextMessages.slice(-9).map(({ role, content }) => ({ role, content }))
         }
       });
