@@ -2897,7 +2897,7 @@ export default function App() {
       setConversations((current) => current.some((item) => item.id === selectedConversation.id)
         ? current.map((item) => item.id === selectedConversation.id ? { ...item, ...next } : item)
         : [...current, { ...selectedConversation, ...next }]);
-      setSuccess(uiLanguage === 'hi' ? 'चैट प्राथमिकता अपडेट हो गई।' : (value ? 'Chat preference updated.' : 'Chat preference removed.'));
+      setSuccess(uiLanguage === 'hi' ? (value ? 'चैट प्राथमिकता अपडेट हो गई।' : 'चैट प्राथमिकता हटा दी गई।') : (value ? 'Chat preference updated.' : 'Chat preference removed.'));
       if (key === 'is_archived' && value) {
         setSelectedConversation(null);
         setMessages([]);
