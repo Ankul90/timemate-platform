@@ -434,9 +434,7 @@ export default function App() {
     console.info('[TimeMate] early auth initialization started');
     const authFallbackTimer = window.setTimeout(() => {
       if (!mounted) return;
-      setError((current) => current || 'Session check is taking longer than expected. You can still sign in again.');
-      setLoading(false);
-    console.warn('[TimeMate] auth initialization exceeded 7 seconds; releasing startup screen');
+      console.warn('[TimeMate] auth initialization exceeded 7 seconds; releasing startup screen');
       setError((current) => current || 'Session could not be restored automatically. Please sign in.');
       setLoading(false);
     }, 7000);
