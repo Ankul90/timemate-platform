@@ -1237,6 +1237,21 @@ export default function App() {
     setConversations(data || []);
   }, [user?.id]);
 
+  useEffect(() => {
+    if (!user?.id) return undefined;
+    const channel = supabase.channel('timemate-connection-requests-' + user.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'timemate_connection_requests', filter: 'sender_id=eq.' + user.id }, () => {
+        loadConnectionsData();
+        loadNotifications();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'timemate_connection_requests', filter: 'receiver_id=eq.' + user.id }, () => {
+        loadConnectionsData();
+        loadNotifications();
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [user?.id, loadConnectionsData, loadNotifications]);
+
   /* ==========================================
      LOAD DASHBOARD DATA
   ========================================== */
@@ -2633,8 +2648,7 @@ export default function App() {
         const { data: existingConnectionChat, error: lookupConnectionChatError } = await supabase
           .from('conversations')
           .select('*')
-          .eq('participant_a', participantA)
-          .eq('participant_b', participantB)
+          .or('and(participant_a.eq.' + participantA + ',participant_b.eq.' + participantB + '),and(participant_a.eq.' + participantB + ',participant_b.eq.' + participantA + ')')
           .maybeSingle();
         if (lookupConnectionChatError) throw lookupConnectionChatError;
 
@@ -2938,6 +2952,7 @@ export default function App() {
     if (content.length > 3000) { setError('Message is too long. Maximum 3000 characters.'); return; }
     if (file && file.size > 25 * 1024 * 1024) { setError('Chat attachments must be 25 MB or smaller.'); return; }
     setError('');
+    let uploadedMediaPath = null;
     try {
       let mediaPath = null;
       let messageType = 'text';
@@ -2948,6 +2963,7 @@ export default function App() {
         mediaPath = user.id + '/' + selectedConversation.id + '/' + Date.now() + '-' + safeName;
         const { error: uploadError } = await supabase.storage.from('timemate-chat-media').upload(mediaPath, file, { upsert: false, contentType: file.type });
         if (uploadError) throw uploadError;
+        uploadedMediaPath = mediaPath;
         messageType = file.type.startsWith('image/') ? 'image' : file.type.startsWith('video/') ? 'video' : file.type.startsWith('audio/') ? 'voice' : 'file';
       }
       const fallbackText = file ? (messageType === 'image' ? '[Image]' : messageType === 'video' ? '[Video]' : messageType === 'voice' ? '[Voice message]' : '[File]') + ' ' + file.name : content;
@@ -2968,6 +2984,9 @@ export default function App() {
       await updateTypingStatus(false);
       await loadMessages(selectedConversation.id);
     } catch (err) {
+      if (uploadedMediaPath) {
+        try { await supabase.storage.from('timemate-chat-media').remove([uploadedMediaPath]); } catch { /* orphan cleanup is best-effort */ }
+      }
       setError(getErrorMessage(err));
     }
   }
@@ -3037,17 +3056,33 @@ export default function App() {
     }
     let cancelled = false;
     async function loadChatPreferences() {
-      const { data, error } = await supabase.from('chat_user_preferences').select('is_pinned,is_archived,is_muted')
-        .eq('user_id', user.id).eq('conversation_id', selectedConversation.id).maybeSingle();
-      if (!cancelled && !error) setChatPreferences(data || { is_pinned: false, is_archived: false, is_muted: false });
+      const [{ data: preference, error }, { data: typingRow }] = await Promise.all([
+        supabase.from('chat_user_preferences').select('is_pinned,is_archived,is_muted')
+          .eq('user_id', user.id).eq('conversation_id', selectedConversation.id).maybeSingle(),
+        supabase.from('chat_typing_status').select('user_id,is_typing,updated_at')
+          .eq('conversation_id', selectedConversation.id).neq('user_id', user.id).maybeSingle()
+      ]);
+      if (!cancelled && !error) setChatPreferences(preference || { is_pinned: false, is_archived: false, is_muted: false });
+      if (!cancelled) setChatTyping(Boolean(typingRow?.is_typing) && Date.now() - new Date(typingRow.updated_at).getTime() < 8000);
     }
     loadChatPreferences();
-    const channel = supabase.channel('tm-typing-' + selectedConversation.id)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_typing_status', filter: 'conversation_id=eq.' + selectedConversation.id }, (payload) => {
+    const conversationId = selectedConversation.id;
+    const channel = supabase.channel('tm-typing-' + conversationId + '-' + user.id)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_typing_status', filter: 'conversation_id=eq.' + conversationId }, (payload) => {
         const row = payload.new;
         if (row?.user_id !== user.id) setChatTyping(Boolean(row?.is_typing) && Date.now() - new Date(row.updated_at).getTime() < 8000);
       }).subscribe();
-    return () => { cancelled = true; supabase.removeChannel(channel); };
+    return () => {
+      cancelled = true;
+      if (typingTimerRef.current) {
+        clearTimeout(typingTimerRef.current);
+        typingTimerRef.current = null;
+      }
+      supabase.from('chat_typing_status').upsert({
+        conversation_id: conversationId, user_id: user.id, is_typing: false, updated_at: new Date().toISOString()
+      }, { onConflict: 'conversation_id,user_id' }).then(() => {});
+      supabase.removeChannel(channel);
+    };
   }, [selectedConversation?.id, user?.id]);
 
   /* ==========================================
@@ -5763,7 +5798,7 @@ export default function App() {
                   <button
                     type="submit"
                     className="tm-btn tm-btn-primary"
-                    disabled={!messageText.trim()}
+                    disabled={!messageText.trim() && !messageFile}
                   >
                     <Send size={18} />
                   </button>
