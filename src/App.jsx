@@ -555,6 +555,7 @@ export default function App() {
   const [chatSearchResults, setChatSearchResults] = useState([]);
   const [chatSearchLoading, setChatSearchLoading] = useState(false);
   const [chatSearchDone, setChatSearchDone] = useState(false);
+  const [showArchivedChats, setShowArchivedChats] = useState(false);
   const [socialPosts, setSocialPosts] = useState([]);
   const [socialPostDraft, setSocialPostDraft] = useState('');
   const [socialPostMediaFile, setSocialPostMediaFile] = useState(null);
@@ -811,13 +812,28 @@ export default function App() {
     });
   }, [companions, searchText, selectedCountryFilter, selectedActivityFilter]);
 
+  const chatConversationMap = useMemo(() => {
+    const map = new Map();
+    conversations.forEach((item) => {
+      const otherId = item.participant_a === user?.id ? item.participant_b : item.participant_a;
+      if (otherId) map.set(otherId, item);
+    });
+    return map;
+  }, [conversations, user?.id]);
+
+  const visibleConnections = useMemo(() => connections
+    .filter((item) => Boolean(chatConversationMap.get(item.other_user_id)?.is_archived) === showArchivedChats)
+    .sort((a, b) => Number(Boolean(chatConversationMap.get(b.other_user_id)?.is_pinned)) - Number(Boolean(chatConversationMap.get(a.other_user_id)?.is_pinned))),
+  [connections, chatConversationMap, showArchivedChats]);
+
   const chatBookingContacts = useMemo(() => {
     const connectedIds = new Set(connections.map((item) => item.other_user_id).filter(Boolean));
     const unique = new Map();
-    bookings.filter((item) => item.status === 'confirmed' && item.other_user_id && !connectedIds.has(item.other_user_id))
+    bookings.filter((item) => item.status === 'confirmed' && item.other_user_id && !connectedIds.has(item.other_user_id)
+      && Boolean(chatConversationMap.get(item.other_user_id)?.is_archived) === showArchivedChats)
       .forEach((item) => { if (!unique.has(item.other_user_id)) unique.set(item.other_user_id, item); });
-    return [...unique.values()];
-  }, [connections, bookings]);
+    return [...unique.values()].sort((a, b) => Number(Boolean(chatConversationMap.get(b.other_user_id)?.is_pinned)) - Number(Boolean(chatConversationMap.get(a.other_user_id)?.is_pinned)));
+  }, [connections, bookings, chatConversationMap, showArchivedChats]);
 
   /* ==========================================
      AUTHENTICATION SESSION
@@ -887,6 +903,7 @@ export default function App() {
       setBookings([]);
       setNotifications([]);
       setConversations([]);
+      setShowArchivedChats(false);
       setMessages([]);
       return;
     }
@@ -1234,7 +1251,20 @@ export default function App() {
 
     if (conversationError) throw conversationError;
 
-    setConversations(data || []);
+    const rows = data || [];
+    const conversationIds = rows.map((item) => item.id);
+    let preferenceMap = new Map();
+    if (conversationIds.length) {
+      const { data: preferenceRows, error: preferenceError } = await supabase.from('chat_user_preferences')
+        .select('conversation_id,is_pinned,is_archived,is_muted')
+        .eq('user_id', user.id).in('conversation_id', conversationIds);
+      if (preferenceError) throw preferenceError;
+      preferenceMap = new Map((preferenceRows || []).map((item) => [item.conversation_id, item]));
+    }
+    setConversations(rows.map((item) => ({
+      ...item,
+      ...(preferenceMap.get(item.id) || { is_pinned: false, is_archived: false, is_muted: false })
+    })));
   }, [user?.id]);
 
   useEffect(() => {
@@ -2684,6 +2714,7 @@ export default function App() {
 
         setSelectedConversation({ ...conversation, other_profile: partnerProfile || null });
         setActiveTab('chat');
+        await loadConversations();
         await loadMessages(conversation.id);
         return;
       }
@@ -2759,7 +2790,7 @@ export default function App() {
 
       setSelectedConversation({ ...conversation, other_profile: bookingPartnerProfile || null });
       setActiveTab('chat');
-
+      await loadConversations();
       await loadMessages(conversation.id);
     } catch (err) {
       setError(getErrorMessage(err));
@@ -2863,6 +2894,9 @@ export default function App() {
         user_id: user.id, conversation_id: selectedConversation.id, ...next, updated_at: new Date().toISOString()
       }, { onConflict: 'user_id,conversation_id' });
       if (error) throw error;
+      setConversations((current) => current.some((item) => item.id === selectedConversation.id)
+        ? current.map((item) => item.id === selectedConversation.id ? { ...item, ...next } : item)
+        : [...current, { ...selectedConversation, ...next }]);
       setSuccess(value ? 'Chat preference updated.' : 'Chat preference removed.');
       if (key === 'is_archived' && value) {
         setSelectedConversation(null);
@@ -5601,9 +5635,13 @@ export default function App() {
 
             <div className="tm-chat-workspace">
               <aside className={`tm-chat-sidebar ${selectedConversation ? 'tm-chat-sidebar-mobile-hidden' : ''}`}>
-                <div className="tm-chat-sidebar-heading"><div><strong>Chats</strong><span>{connections.length + chatBookingContacts.length} conversations</span></div><MessageCircle size={20}/></div>
+                <div className="tm-chat-sidebar-heading">
+                  <div><strong>{showArchivedChats ? 'Archived chats' : 'Chats'}</strong><span>{visibleConnections.length + chatBookingContacts.length} conversations</span></div>
+                  <button type="button" className="tm-chat-archive-toggle" onClick={() => setShowArchivedChats((value) => !value)}>{showArchivedChats ? 'Back to chats' : 'Archived'}</button>
+                  <MessageCircle size={20}/>
+                </div>
                 <div className="tm-chat-sidebar-list">
-                  {connections.map((connection) => (
+                  {visibleConnections.map((connection) => (
                     <button type="button" className={`tm-chat-list-item ${selectedConversation?.other_profile?.id === connection.other_user_id ? 'is-active' : ''}`} key={`connection-${connection.id}`} onClick={() => openConversation(connection)}>
                       <Avatar name={connection.other_profile?.full_name} image={connection.other_profile?.avatar_url} size="large"/>
                       <span className="tm-chat-list-copy"><strong>{connection.other_profile?.full_name || 'Connected member'}</strong><small>{connection.other_profile?.city || 'Connection chat'}</small></span><ChevronRight size={16}/>
@@ -5615,7 +5653,7 @@ export default function App() {
                       <span className="tm-chat-list-copy"><strong>{booking.other_profile?.full_name || 'Booking member'}</strong><small>Confirmed booking · {booking.other_profile?.city || 'TimeMate'}</small></span><ChevronRight size={16}/>
                     </button>
                   ))}
-                  {connections.length === 0 && chatBookingContacts.length === 0 && <div className="tm-chat-sidebar-empty"><MessageCircle size={26}/><strong>No chats yet</strong><span>Search a member above and send a connection request. Chat starts after acceptance.</span></div>}
+                  {visibleConnections.length === 0 && chatBookingContacts.length === 0 && <div className="tm-chat-sidebar-empty"><MessageCircle size={26}/><strong>{showArchivedChats ? 'No archived chats' : 'No chats yet'}</strong><span>{showArchivedChats ? 'Archived conversations will appear here.' : 'Search a member above and send a connection request. Chat starts after acceptance.'}</span></div>}
                 </div>
               </aside>
               <main className={`tm-chat-main ${selectedConversation ? 'tm-chat-main-mobile-active' : ''}`}>
@@ -5648,7 +5686,7 @@ export default function App() {
                   <span className="tm-chat-private-label">Private chat</span>                  <div className="tm-chat-tools">
                     <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => updateChatPreference('is_pinned', !chatPreferences.is_pinned)}>{chatPreferences.is_pinned ? 'Unpin' : 'Pin'}</button>
                     <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => updateChatPreference('is_muted', !chatPreferences.is_muted)}>{chatPreferences.is_muted ? 'Unmute' : 'Mute'}</button>
-                    <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => updateChatPreference('is_archived', true)}>Archive</button>
+                    <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => updateChatPreference('is_archived', !chatPreferences.is_archived)}>{chatPreferences.is_archived ? 'Unarchive' : 'Archive'}</button>
                     <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={reportChatPartner}>Report</button>
                     <button type="button" className="tm-btn tm-btn-danger tm-btn-small" onClick={blockChatPartner}>Block</button>
                   </div>
