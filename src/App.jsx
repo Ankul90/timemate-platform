@@ -811,6 +811,14 @@ export default function App() {
     });
   }, [companions, searchText, selectedCountryFilter, selectedActivityFilter]);
 
+  const chatBookingContacts = useMemo(() => {
+    const connectedIds = new Set(connections.map((item) => item.other_user_id).filter(Boolean));
+    const unique = new Map();
+    bookings.filter((item) => item.status === 'confirmed' && item.other_user_id && !connectedIds.has(item.other_user_id))
+      .forEach((item) => { if (!unique.has(item.other_user_id)) unique.set(item.other_user_id, item); });
+    return [...unique.values()];
+  }, [connections, bookings]);
+
   /* ==========================================
      AUTHENTICATION SESSION
   ========================================== */
@@ -2459,7 +2467,7 @@ export default function App() {
     try {
       const { data, error: searchError } = await supabase.rpc('timemate_search_chat_users', { p_query: query, p_limit: 20 });
       if (searchError) throw searchError;
-      const rows = data || [];
+      const rows = (data || []).reverse();
       setChatSearchResults(rows.map((person) => {
         const connection = connections.find((item) => item.other_user_id === person.id);
         const request = connectionRequests.find((item) =>
@@ -2618,7 +2626,7 @@ export default function App() {
     setSuccess('');
 
     try {
-      if (booking.other_user_id) {
+      if (booking.other_user_id && !booking.customer_id && !booking.companion_id) {
         const otherUserId = booking.other_user_id;
         if (otherUserId === user.id) throw new Error('You cannot chat with your own account.');
         const [participantA, participantB] = [user.id, otherUserId].sort();
@@ -2643,8 +2651,20 @@ export default function App() {
             })
             .select()
             .single();
-          if (createConnectionChatError) throw createConnectionChatError;
-          conversation = data;
+          if (createConnectionChatError?.code === '23505') {
+            const { data: duplicateConversation, error: reloadError } = await supabase
+              .from('conversations')
+              .select('*')
+              .or('and(participant_a.eq.' + participantA + ',participant_b.eq.' + participantB + '),and(participant_a.eq.' + participantB + ',participant_b.eq.' + participantA + ')')
+              .maybeSingle();
+            if (reloadError) throw reloadError;
+            if (!duplicateConversation) throw createConnectionChatError;
+            conversation = duplicateConversation;
+          } else if (createConnectionChatError) {
+            throw createConnectionChatError;
+          } else {
+            conversation = data;
+          }
         }
         const [partnerProfile] = await loadProfilePreviews([otherUserId]);
 
@@ -2674,7 +2694,8 @@ export default function App() {
       }
 
       const companionUserId = companionRow.user_id;
-      const [participantA, participantB] = [booking.customer_id, companionUserId].sort();
+      const participantA = booking.customer_id;
+      const participantB = companionUserId;
 
       // One conversation is allowed per pair, even when they also have a booking.
       // Reuse the existing connection conversation instead of inserting a duplicate.
@@ -2743,7 +2764,8 @@ export default function App() {
         .from('messages')
         .select('*')
         .eq('conversation_id', conversationId)
-        .order('created_at', { ascending: true });
+        .order('created_at', { ascending: false })
+        .limit(100);
 
       if (messageError) throw messageError;
 
@@ -2846,15 +2868,26 @@ export default function App() {
     try {
       const [participantA, participantB] = [user.id, target.other_user_id].sort();
       const { data: existing, error: lookupError } = await supabase.from('conversations').select('*')
-        .eq('participant_a', participantA).eq('participant_b', participantB).is('booking_id', null).maybeSingle();
+        .or('and(participant_a.eq.' + participantA + ',participant_b.eq.' + participantB + '),and(participant_a.eq.' + participantB + ',participant_b.eq.' + participantA + ')')
+        .maybeSingle();
       if (lookupError) throw lookupError;
       let conversation = existing;
       if (!conversation) {
         const { data, error } = await supabase.from('conversations').insert({
           participant_a: participantA, participant_b: participantB, booking_id: null, customer_id: null, companion_id: null
         }).select().single();
-        if (error) throw error;
-        conversation = data;
+        if (error?.code === '23505') {
+          const { data: duplicateConversation, error: reloadError } = await supabase.from('conversations').select('*')
+            .or('and(participant_a.eq.' + participantA + ',participant_b.eq.' + participantB + '),and(participant_a.eq.' + participantB + ',participant_b.eq.' + participantA + ')')
+            .maybeSingle();
+          if (reloadError) throw reloadError;
+          if (!duplicateConversation) throw error;
+          conversation = duplicateConversation;
+        } else if (error) {
+          throw error;
+        } else {
+          conversation = data;
+        }
       }
       const { error: forwardError } = await supabase.from('messages').insert({
         conversation_id: conversation.id, sender_id: user.id,
@@ -3024,26 +3057,26 @@ export default function App() {
   useEffect(() => {
     if (!selectedConversation?.id) return;
 
-    const channel = supabase
-      .channel(`timemate-chat-${selectedConversation.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'messages',
-          filter: `conversation_id=eq.${selectedConversation.id}`
-        },
-        () => {
-          loadMessages(selectedConversation.id);
-        }
-      )
-      .subscribe();
+    const conversationId = selectedConversation.id;
+    const partnerId = selectedConversation.other_profile?.id;
+    let channel = supabase
+      .channel('timemate-chat-' + conversationId + '-' + (user?.id || 'member'))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: 'conversation_id=eq.' + conversationId },
+        () => loadMessages(conversationId));
 
+    if (partnerId) {
+      channel = channel
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'message_reactions', filter: 'user_id=eq.' + partnerId },
+          () => loadMessages(conversationId))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'message_receipts', filter: 'user_id=eq.' + partnerId },
+          () => loadMessages(conversationId));
+    }
+
+    channel.subscribe();
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [selectedConversation?.id, loadMessages]);
+  }, [selectedConversation?.id, selectedConversation?.other_profile?.id, user?.id, loadMessages]);
 
   /* ==========================================
      SOCIAL HOME FEED
@@ -5497,7 +5530,7 @@ export default function App() {
         )}
 
         {activeTab === 'chat' && (
-          <section>
+          <section className="tm-chat-page">
             <div className="tm-section-heading">
               <div>
                 <h1>Private Messages</h1>
@@ -5533,7 +5566,7 @@ export default function App() {
 
             <div className="tm-chat-workspace">
               <aside className={`tm-chat-sidebar ${selectedConversation ? 'tm-chat-sidebar-mobile-hidden' : ''}`}>
-                <div className="tm-chat-sidebar-heading"><div><strong>Chats</strong><span>{connections.length + bookings.filter((item) => item.status === 'confirmed').length} conversations</span></div><MessageCircle size={20}/></div>
+                <div className="tm-chat-sidebar-heading"><div><strong>Chats</strong><span>{connections.length + chatBookingContacts.length} conversations</span></div><MessageCircle size={20}/></div>
                 <div className="tm-chat-sidebar-list">
                   {connections.map((connection) => (
                     <button type="button" className={`tm-chat-list-item ${selectedConversation?.other_profile?.id === connection.other_user_id ? 'is-active' : ''}`} key={`connection-${connection.id}`} onClick={() => openConversation(connection)}>
@@ -5541,13 +5574,13 @@ export default function App() {
                       <span className="tm-chat-list-copy"><strong>{connection.other_profile?.full_name || 'Connected member'}</strong><small>{connection.other_profile?.city || 'Connection chat'}</small></span><ChevronRight size={16}/>
                     </button>
                   ))}
-                  {bookings.filter((item) => item.status === 'confirmed').map((booking) => (
+                  {chatBookingContacts.map((booking) => (
                     <button type="button" className="tm-chat-list-item" key={`booking-${booking.id}`} onClick={() => openConversation(booking)}>
                       <Avatar name={booking.other_profile?.full_name} image={booking.other_profile?.avatar_url} size="large"/>
                       <span className="tm-chat-list-copy"><strong>{booking.other_profile?.full_name || 'Booking member'}</strong><small>Confirmed booking · {booking.other_profile?.city || 'TimeMate'}</small></span><ChevronRight size={16}/>
                     </button>
                   ))}
-                  {connections.length === 0 && bookings.filter((item) => item.status === 'confirmed').length === 0 && <div className="tm-chat-sidebar-empty"><MessageCircle size={26}/><strong>No chats yet</strong><span>Search a member above and send a connection request. Chat starts after acceptance.</span></div>}
+                  {connections.length === 0 && chatBookingContacts.length === 0 && <div className="tm-chat-sidebar-empty"><MessageCircle size={26}/><strong>No chats yet</strong><span>Search a member above and send a connection request. Chat starts after acceptance.</span></div>}
                 </div>
               </aside>
               <main className={`tm-chat-main ${selectedConversation ? 'tm-chat-main-mobile-active' : ''}`}>
