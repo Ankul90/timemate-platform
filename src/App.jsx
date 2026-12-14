@@ -448,7 +448,7 @@ export default function App() {
     fullName: '',
     loginId: '',
     countryCode: 'IN',
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Kolkata' ? 'Asia/Kolkata' : 'Asia/Kolkata',
+    timezone: countryTimezone('IN') || 'Asia/Kolkata',
     phone: '',
     email: '',
     password: '',
