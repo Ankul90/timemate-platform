@@ -35,78 +35,19 @@ self.addEventListener('notificationclick', (event) => {
   }));
 });
 
-
-const CACHE_NAME = 'timemate-cache-v4';
-
-const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/icons/icon-192.svg',
-  '/icons/icon-512.svg'
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(APP_SHELL);
-    })
-  );
-
+// Keep this worker for Firebase background notifications only.
+// App assets are deliberately network-served; no stale app-shell cache or
+// fetch interception is allowed to trap users on an older frozen build.
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((names) => {
-      return Promise.all(
-        names
-          .filter((name) =>
-            name.startsWith('timemate-cache-') &&
-            name !== CACHE_NAME
-          )
-          .map((name) => caches.delete(name))
-      );
-    })
-  );
-
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  const request = event.request;
-  if (request.method !== 'GET') return;
-
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const mustBeFresh = request.mode === 'navigate' ||
-      ['script', 'style', 'worker', 'manifest'].includes(request.destination) ||
-      url.pathname.startsWith('/assets/');
-
-    if (mustBeFresh) {
-      try {
-        const response = await fetch(request);
-        if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
-        return response;
-      } catch (error) {
-        return (await cache.match(request)) ||
-          (request.mode === 'navigate' ? (await cache.match('/index.html')) : null) ||
-          Response.error();
-      }
-    }
-
-    // Reuse already cached images and other static media for a faster feed.
-    const cached = await cache.match(request);
-    if (cached) return cached;
-    try {
-      const response = await fetch(request);
-      if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
-      return response;
-    } catch (error) {
-      return Response.error();
-    }
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names
+      .filter((name) => name.startsWith('timemate-cache-'))
+      .map((name) => caches.delete(name)));
+    await self.clients.claim();
   })());
 });
