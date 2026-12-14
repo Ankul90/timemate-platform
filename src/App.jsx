@@ -441,11 +441,12 @@ export default function App() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
-  const [authMethod, setAuthMethod] = useState('email');
+  const [authMethod, setAuthMethod] = useState('login_id');
   const [mobileLoginMode, setMobileLoginMode] = useState('password');
 
   const [authForm, setAuthForm] = useState({
     fullName: '',
+    loginId: '',
     countryCode: 'IN',
     phone: '',
     email: '',
@@ -1250,8 +1251,32 @@ export default function App() {
       return;
     }
 
+    const loginId = String(authForm.loginId || '').trim().toLowerCase();
+    const usingLoginId = authMethod === 'login_id';
     const usingEmail = authMethod === 'email';
     const emailFlow = (authMode === 'signup' || authMode === 'login') && usingEmail;
+
+    if ((authMode === 'login' || authMode === 'signup') && usingLoginId) {
+      if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(loginId)) {
+        setError('Login ID must be 3–30 characters: letters, numbers, dot, underscore or hyphen.');
+        return;
+      }
+      if (password.length < 8) {
+        setError('Password must contain at least 8 characters.');
+        return;
+      }
+      if (authMode === 'signup' && !isValidEmail(email)) {
+        setError('Enter a valid email address for account recovery.');
+        return;
+      }
+      if (authMode === 'signup' && authForm.phone.trim()) {
+        const normalizedPhone = authForm.phone.trim().replaceAll(' ', '').replaceAll('-', '').replaceAll('(', '').replaceAll(')', '');
+        if (!normalizedPhone.startsWith('+') || !/^[1-9][0-9]{7,14}$/.test(normalizedPhone.slice(1))) {
+          setError('Enter mobile number with country code, or leave it blank.');
+          return;
+        }
+      }
+    }
 
     if (emailFlow && !isValidEmail(email)) {
       setError('Please enter a valid email address.');
@@ -1298,7 +1323,45 @@ export default function App() {
     setLoading(true);
 
     try {
-      if (authMode === 'login' && authMethod === 'mobile') {
+      if ((authMode === 'login' || authMode === 'signup') && usingLoginId) {
+        if (authMode === 'signup') {
+          const normalizedPhone = authForm.phone.trim().replaceAll(' ', '').replaceAll('-', '').replaceAll('(', '').replaceAll(')', '');
+          const { data, error: signupError } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: window.location.origin,
+              data: {
+                login_id: loginId,
+                full_name: authForm.fullName.trim(),
+                date_of_birth: authForm.dateOfBirth,
+                city: authForm.city.trim(),
+                country_code: authForm.countryCode,
+                preferred_currency: countryCurrency(authForm.countryCode),
+                timezone: countryTimezone(authForm.countryCode),
+                preferred_language: 'en',
+                gender: authForm.gender,
+                account_mode: authForm.accountMode,
+                phone_number: normalizedPhone || null
+              }
+            }
+          });
+          if (signupError) throw signupError;
+          setSuccess(data?.session
+            ? 'Account created. Your Login ID is ready.'
+            : 'Account created. Verify your email, then sign in with your Login ID and password.');
+        } else {
+          const { data, error: loginError } = await supabase.functions.invoke('timemate-login-id-auth', {
+            body: { action: 'login', loginId, password }
+          });
+          if (loginError) throw loginError;
+          if (data?.error) throw new Error(data.error);
+          if (!data?.session) throw new Error('Login could not be completed. Please try again.');
+          const { error: sessionError } = await supabase.auth.setSession(data.session);
+          if (sessionError) throw sessionError;
+          setSuccess('Welcome back to TimeMate.');
+        }
+      } else if (authMode === 'login' && authMethod === 'mobile') {
         const { error: loginError } = await supabase.auth.signInWithPassword({ phone, password });
         if (loginError) throw loginError;
         setSuccess('Welcome back to TimeMate.');
@@ -3934,6 +3997,30 @@ export default function App() {
                 </>
               )}
 
+              {authMode === 'login' && authMethod === 'login_id' && (
+                <>
+                  <label>Login ID</label>
+                  <input className="tm-input" type="text" autoComplete="username" placeholder="Enter your Login ID" value={authForm.loginId} onChange={(e) => setAuthForm({ ...authForm, loginId: e.target.value.toLowerCase() })} required />
+                  <label>Password</label>
+                  <input className="tm-input" type="password" autoComplete="current-password" minLength={8} placeholder="Enter your password" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
+                  <small className="tm-form-hint">Use your own Login ID and password. Your mobile number is not your account ID.</small>
+                </>
+              )}
+
+              {authMode === 'signup' && authMethod === 'login_id' && (
+                <>
+                  <label>Create Login ID</label>
+                  <input className="tm-input" type="text" autoComplete="username" minLength={3} maxLength={30} placeholder="e.g. prasad.official" value={authForm.loginId} onChange={(e) => setAuthForm({ ...authForm, loginId: e.target.value.toLowerCase().replace(/\\s/g, '') })} required />
+                  <small className="tm-form-hint">3–30 characters. This ID is unique and is used to sign in.</small>
+                  <label>Recovery Email Address</label>
+                  <input className="tm-input" type="email" autoComplete="email" placeholder="you@example.com" value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} required />
+                  <label>Mobile Number (optional, with country code)</label>
+                  <input className="tm-input" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" value={authForm.phone} onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })} />
+                  <label>Create Password (minimum 8 characters)</label>
+                  <input className="tm-input" type="password" autoComplete="new-password" minLength={8} placeholder="Create a strong password" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
+                </>
+              )}
+
               {authMode === 'signup' && authMethod === 'mobile' && (
                 <>
                   <label>Mobile Number (with country code)</label>
@@ -4056,6 +4143,7 @@ export default function App() {
 
             {(authMode === 'login' || authMode === 'signup') && (
               <div className="tm-auth-method-switch" role="group" aria-label="Choose account method">
+                <button type="button" className={authMethod === 'login_id' ? 'is-active' : ''} onClick={() => { setAuthMethod('login_id'); setOtpSent(false); setError(''); setSuccess(''); }}>Login ID + Password</button>
                 <button type="button" className={authMethod === 'email' ? 'is-active' : ''} onClick={() => { setAuthMethod('email'); setOtpSent(false); setError(''); setSuccess(''); }}>Email + Password</button>
                 <button type="button" className={authMethod === 'mobile' ? 'is-active' : ''} onClick={() => { setAuthMethod('mobile'); setOtpSent(false); setError(''); setSuccess(''); }}>Mobile + Password</button>
               </div>
@@ -4092,7 +4180,7 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     setAuthMode(authMode === 'signup' ? 'login' : authMode === 'forgot' ? 'login' : 'signup');
-                    setAuthMethod('email');
+                    setAuthMethod('login_id');
                     setError('');
                     setSuccess('');
                     setConfirmPassword('');
