@@ -448,6 +448,7 @@ export default function App() {
     fullName: '',
     loginId: '',
     countryCode: 'IN',
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Kolkata' ? 'Asia/Kolkata' : 'Asia/Kolkata',
     phone: '',
     email: '',
     password: '',
@@ -880,7 +881,7 @@ export default function App() {
         city: profileData.city || '',
         region: profileData.region || '',
         countryCode: profileData.country_code || user?.user_metadata?.country_code || 'IN',
-        timezone: profileData.timezone || countryTimezone(profileData.country_code || user?.user_metadata?.country_code || 'IN') || Intl.DateTimeFormat().resolvedOptions().timeZone,
+        timezone: profileData.timezone || countryTimezone(profileData.country_code || user?.user_metadata?.country_code || 'IN') || '',
         dateOfBirth: profileData.date_of_birth || '',
         gender: profileData.gender || '',
         accountMode: ['customer', 'companion', 'both'].includes(profileData.account_mode) ? profileData.account_mode : 'customer'
@@ -1343,7 +1344,7 @@ export default function App() {
                 city: authForm.city.trim(),
                 country_code: authForm.countryCode,
                 preferred_currency: countryCurrency(authForm.countryCode),
-                timezone: countryTimezone(authForm.countryCode),
+                timezone: authForm.timezone || countryTimezone(authForm.countryCode),
                 preferred_language: 'en',
                 gender: authForm.gender,
                 account_mode: authForm.accountMode,
@@ -1382,7 +1383,7 @@ export default function App() {
               city: authForm.city.trim(),
               country_code: authForm.countryCode,
               preferred_currency: countryCurrency(authForm.countryCode),
-              timezone: countryTimezone(authForm.countryCode),
+              timezone: authForm.timezone || countryTimezone(authForm.countryCode),
               preferred_language: 'en',
               gender: authForm.gender,
               account_mode: authForm.accountMode,
@@ -1407,7 +1408,7 @@ export default function App() {
               city: authForm.city.trim(),
               country_code: authForm.countryCode,
               preferred_currency: countryCurrency(authForm.countryCode),
-              timezone: countryTimezone(authForm.countryCode),
+              timezone: authForm.timezone || countryTimezone(authForm.countryCode),
               preferred_language: 'en',
               gender: authForm.gender,
               account_mode: authForm.accountMode,
@@ -1449,7 +1450,7 @@ export default function App() {
                 city: authForm.city.trim(),
                 country_code: authForm.countryCode,
                 preferred_currency: countryCurrency(authForm.countryCode),
-                timezone: countryTimezone(authForm.countryCode),
+                timezone: authForm.timezone || countryTimezone(authForm.countryCode),
                 preferred_language: 'en',
                 gender: authForm.gender,
                 account_mode: authForm.accountMode
@@ -3990,7 +3991,14 @@ export default function App() {
                   />
 
                   <label>Country</label>
-                  {countryOptions(authForm.countryCode, (e) => setAuthForm({ ...authForm, countryCode: e.target.value }))}
+                  {countryOptions(authForm.countryCode, (e) => { const countryCode = e.target.value; setAuthForm((current) => ({ ...current, countryCode, timezone: countryTimezone(countryCode) || '' })); })}
+
+                  <label>Time Zone</label>
+                  <select className="tm-input" value={authForm.timezone || ''} onChange={(e) => setAuthForm((current) => ({ ...current, timezone: e.target.value }))} required>
+                    <option value="">Select your city time zone</option>
+                    {(COUNTRY_BY_CODE[authForm.countryCode]?.timezones || []).map((zone) => <option key={zone} value={zone}>{zone}</option>)}
+                  </select>
+                  <small className="tm-muted">Choose the time zone used in your city so booking times are accurate.</small>
 
                   <label>City</label>
 
@@ -6108,9 +6116,10 @@ export default function App() {
               </select>
 
               <label>Country</label>
-              {countryOptions(profileForm.countryCode, (e) => setProfileForm({ ...profileForm, countryCode: e.target.value }))}
+              {countryOptions(profileForm.countryCode, (e) => { const countryCode = e.target.value; setProfileForm((current) => ({ ...current, countryCode, timezone: countryTimezone(countryCode) || '' })); })}
               <label>Time Zone</label>
-              <select className="tm-input" value={profileForm.timezone || ''} onChange={(e) => setProfileForm({ ...profileForm, timezone: e.target.value })}>
+              <select className="tm-input" value={profileForm.timezone || ''} onChange={(e) => setProfileForm({ ...profileForm, timezone: e.target.value })} required>
+                <option value="">Select your city time zone</option>
                 {(COUNTRY_BY_CODE[profileForm.countryCode]?.timezones || []).map((zone) => <option key={zone} value={zone}>{zone}</option>)}
               </select>
               <small className="tm-muted">Select the time zone for your city. This is used to display booking times correctly.</small>
