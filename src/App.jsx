@@ -1256,9 +1256,14 @@ export default function App() {
     const usingEmail = authMethod === 'email';
     const emailFlow = (authMode === 'signup' || authMode === 'login') && usingEmail;
 
+    if (authMode === 'signup' && !/^[a-z0-9][a-z0-9.-]{2,29}$/.test(loginId)) {
+      setError('Create a unique Login ID using 3–30 letters, numbers, dots or hyphens.');
+      return;
+    }
+
     if ((authMode === 'login' || authMode === 'signup') && usingLoginId) {
-      if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(loginId)) {
-        setError('Login ID must be 3–30 characters: letters, numbers, dot, underscore or hyphen.');
+      if (!/^[a-z0-9][a-z0-9.-]{2,29}$/.test(loginId)) {
+        setError('Login ID must be 3–30 characters: letters, numbers, dot or hyphen.');
         return;
       }
       if (password.length < 8) {
@@ -1333,7 +1338,8 @@ export default function App() {
               emailRedirectTo: window.location.origin,
               data: {
                 login_id: loginId,
-                full_name: authForm.fullName.trim(),
+                login_id: loginId,
+              full_name: authForm.fullName.trim(),
                 date_of_birth: authForm.dateOfBirth,
                 city: authForm.city.trim(),
                 country_code: authForm.countryCode,
@@ -1379,7 +1385,8 @@ export default function App() {
               timezone: countryTimezone(authForm.countryCode),
               preferred_language: 'en',
               gender: authForm.gender,
-              account_mode: authForm.accountMode
+              account_mode: authForm.accountMode,
+              phone_number: phone || null
             }
           }
         });
@@ -4009,9 +4016,6 @@ export default function App() {
 
               {authMode === 'signup' && authMethod === 'login_id' && (
                 <>
-                  <label>Create Login ID</label>
-                  <input className="tm-input" type="text" autoComplete="username" minLength={3} maxLength={30} placeholder="e.g. prasad.official" value={authForm.loginId} onChange={(e) => setAuthForm({ ...authForm, loginId: e.target.value.toLowerCase().replace(/\\s/g, '') })} required />
-                  <small className="tm-form-hint">3–30 characters. This ID is unique and is used to sign in.</small>
                   <label>Recovery Email Address</label>
                   <input className="tm-input" type="email" autoComplete="email" placeholder="you@example.com" value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} required />
                   <label>Mobile Number (optional, with country code)</label>
