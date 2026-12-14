@@ -126,10 +126,19 @@ function ageFromDate(dateOfBirth) {
   return age;
 }
 
+function getAppLocale() {
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('timemate-ui-language') === 'hi') return 'hi-IN';
+    return typeof navigator !== 'undefined' && navigator.language ? navigator.language : 'en-IN';
+  } catch {
+    return 'en-IN';
+  }
+}
+
 function formatDate(value) {
   if (!value) return 'Not available';
 
-  return new Date(value).toLocaleDateString('en-IN', {
+  return new Date(value).toLocaleDateString(getAppLocale(), {
     day: 'numeric',
     month: 'short',
     year: 'numeric'
@@ -140,18 +149,18 @@ function formatDateTime(value) {
   if (!value) return 'Not scheduled';
 
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(getAppLocale(), {
       dateStyle: 'medium',
       timeStyle: 'short',
       timeZoneName: 'short'
     }).format(new Date(value));
   } catch {
-    return new Date(value).toLocaleString();
+    return new Date(value).toLocaleString(getAppLocale());
   }
 }
 
 function formatCurrency(value, currency = 'INR') {
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(getAppLocale(), {
     style: 'currency',
     currency: /^[A-Z]{3}$/.test(currency || '') ? currency : 'INR',
     maximumFractionDigits: 0
@@ -5338,7 +5347,7 @@ export default function App() {
                   <div>
                     <strong>{item.other_profile?.full_name || 'TimeMate member'}</strong>
                     <div className="tm-profile-type-line">{item.other_profile?.gender && <span className="tm-profile-gender-badge">{item.other_profile.gender}</span>}<span className="tm-profile-type-badge">{item.other_profile?.account_type || 'Member'}</span></div>
-                    <p>{item.other_profile?.city || 'City not provided'} · Sent {new Date(item.created_at).toLocaleDateString()}</p>
+                    <p>{item.other_profile?.city || 'City not provided'} · Sent {new Date(item.created_at).toLocaleDateString(getAppLocale())}</p>
                   </div>
                   <div className="tm-inline-actions">
                     <button className="tm-btn tm-btn-primary tm-btn-small" onClick={() => respondToConnectionRequest(item.id, 'accepted')}>Accept</button>
