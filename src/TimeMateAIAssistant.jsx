@@ -159,7 +159,8 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch, compac
     const navigation = getNavigationCommand(message);
     if (navigation && /\b(open|go to|show|take me|kholo|dikhao|jao)\b|खोल|दिखा|जाओ/i.test(message)) {
       onNavigate?.(navigation.tab);
-      const hindiLabels = { bookings: 'बुकिंग', profile: 'प्रोफ़ाइल', settings: 'सेटिंग्स', feed: 'फ़ीड', explore: 'खोज', chat: 'चैट' };\n      const reply = language === 'hi' ? `${hindiLabels[navigation.tab]} पेज आपके लिए खोल दिया है। आप वहीं से आगे बढ़ सकते हैं।` : `Opening ${navigation.label} for you. You can continue from that page.`;
+      const hindiLabels = { bookings: 'बुकिंग', profile: 'प्रोफ़ाइल', settings: 'सेटिंग्स', feed: 'फ़ीड', explore: 'खोज', chat: 'चैट' };
+      const reply = language === 'hi' ? `${hindiLabels[navigation.tab]} पेज आपके लिए खोल दिया है। आप वहीं से आगे बढ़ सकते हैं।` : `Opening ${navigation.label} for you. You can continue from that page.`;
       setMessages((current) => [...current, { role: 'assistant', content: reply, at: new Date().toISOString() }].slice(-20));
       setBusy(false);
       return;
