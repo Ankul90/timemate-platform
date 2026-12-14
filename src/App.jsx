@@ -550,6 +550,7 @@ export default function App() {
 
   const [messageText, setMessageText] = useState('');
   const [messageFile, setMessageFile] = useState(null);
+  const messageFileInputRef = useRef(null);
   const [replyToMessage, setReplyToMessage] = useState(null);
   const [chatSearchText, setChatSearchText] = useState('');
   const [chatSearchResults, setChatSearchResults] = useState([]);
@@ -3014,6 +3015,7 @@ export default function App() {
       if (sendError) throw sendError;
       setMessageText('');
       setMessageFile(null);
+      if (messageFileInputRef.current) messageFileInputRef.current.value = '';
       setReplyToMessage(null);
       await updateTypingStatus(false);
       await loadMessages(selectedConversation.id);
@@ -5811,14 +5813,14 @@ export default function App() {
 
                 {chatTyping && <div className="tm-chat-typing-indicator">{selectedConversation.other_profile?.full_name || 'Member'} is typing…</div>}
                 {replyToMessage && <div className="tm-chat-replying"><span>Replying to: {(replyToMessage.message_text || '').slice(0,100)}</span><button type="button" onClick={() => setReplyToMessage(null)}>Cancel</button></div>}
-                {messageFile && <div className="tm-chat-file-pending"><span>{messageFile.name}</span><button type="button" onClick={() => setMessageFile(null)}>Remove</button></div>}
+                {messageFile && <div className="tm-chat-file-pending"><span>{messageFile.name}</span><button type="button" onClick={() => { setMessageFile(null); if (messageFileInputRef.current) messageFileInputRef.current.value = ''; }}>Remove</button></div>}
                 <form
                   className="tm-chat-input"
                   onSubmit={sendMessage}
                 >
                   <label className="tm-chat-attach-button" title="Attach image, video, audio or document">
                     <Paperclip size={19}/>
-                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,audio/webm,audio/ogg,audio/mpeg,application/pdf,text/plain" hidden onChange={(event) => setMessageFile(event.target.files?.[0] || null)}/>
+                    <input ref={messageFileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,audio/webm,audio/ogg,audio/mpeg,application/pdf,text/plain" hidden onChange={(event) => setMessageFile(event.target.files?.[0] || null)}/>
                   </label>
                   <input
                     className="tm-input"
