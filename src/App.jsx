@@ -232,11 +232,12 @@ function LoadingScreen() {
 }
 
 
-function BookingCalendarPanel({ bookings = [] }) {
+function BookingCalendarPanel({ bookings = [], language = 'en' }) {
   const [month, setMonth] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
+  const isHindi = language === 'hi';
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
   const firstWeekday = new Date(year, monthIndex, 1).getDay();
@@ -250,21 +251,22 @@ function BookingCalendarPanel({ bookings = [] }) {
     counts.set(day, (counts.get(day) || 0) + 1);
   });
   const cells = [...Array(firstWeekday).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
+  const weekdays = isHindi ? ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   return (
-    <section className="tm-calendar-panel" aria-label="Booking calendar">
+    <section className="tm-calendar-panel" aria-label={isHindi ? 'बुकिंग कैलेंडर' : 'Booking calendar'}>
       <div className="tm-calendar-heading">
-        <div><span className="tm-eyebrow">SCHEDULE</span><h2>Booking Calendar</h2><p>Bookings are shown in your device's local timezone.</p></div>
+        <div><span className="tm-eyebrow">{isHindi ? 'समय-सारणी' : 'SCHEDULE'}</span><h2>{isHindi ? 'बुकिंग कैलेंडर' : 'Booking Calendar'}</h2><p>{isHindi ? 'बुकिंग आपके डिवाइस के स्थानीय समय के अनुसार दिखाई जाती हैं।' : "Bookings are shown in your device's local timezone."}</p></div>
         <div className="tm-calendar-controls">
-          <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => setMonth(new Date(year, monthIndex - 1, 1))} aria-label="Previous month"><ChevronLeft size={16}/></button>
-          <strong>{month.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</strong>
-          <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => setMonth(new Date(year, monthIndex + 1, 1))} aria-label="Next month"><ChevronRight size={16}/></button>
+          <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => setMonth(new Date(year, monthIndex - 1, 1))} aria-label={isHindi ? 'पिछला महीना' : 'Previous month'}><ChevronLeft size={16}/></button>
+          <strong>{month.toLocaleDateString(isHindi ? 'hi-IN' : 'en-IN', { month: 'long', year: 'numeric' })}</strong>
+          <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => setMonth(new Date(year, monthIndex + 1, 1))} aria-label={isHindi ? 'अगला महीना' : 'Next month'}><ChevronRight size={16}/></button>
         </div>
       </div>
       <div className="tm-calendar-grid">
-        {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((day) => <span className="tm-calendar-weekday" key={day}>{day}</span>)}
-        {cells.map((day, index) => day ? <div className={counts.has(day) ? 'tm-calendar-day has-booking' : 'tm-calendar-day'} key={day}><span>{day}</span>{counts.has(day) && <small>{counts.get(day)} booking{counts.get(day) === 1 ? '' : 's'}</small>}</div> : <div className="tm-calendar-day is-empty" key={'blank-' + index}/>)}
+        {weekdays.map((day) => <span className="tm-calendar-weekday" key={day}>{day}</span>)}
+        {cells.map((day, index) => day ? <div className={counts.has(day) ? 'tm-calendar-day has-booking' : 'tm-calendar-day'} key={day}><span>{day}</span>{counts.has(day) && <small>{counts.get(day)} {isHindi ? 'बुकिंग' : 'booking' + (counts.get(day) === 1 ? '' : 's')}</small>}</div> : <div className="tm-calendar-day is-empty" key={'blank-' + index}/>)}
       </div>
-      <p className="tm-calendar-legend"><i/> Scheduled booking on this date</p>
+      <p className="tm-calendar-legend"><i/> {isHindi ? 'इस तारीख पर बुकिंग निर्धारित है' : 'Scheduled booking on this date'}</p>
     </section>
   );
 }
@@ -5047,6 +5049,8 @@ export default function App() {
                 {uiText.refresh}
               </button>
             </div>
+
+            <BookingCalendarPanel bookings={bookings.filter((booking) => ['pending', 'confirmed'].includes(booking.status))} language={uiLanguage} />
 
             {bookings.length === 0 ? (
               <EmptyState
