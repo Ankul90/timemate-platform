@@ -1338,8 +1338,7 @@ export default function App() {
               emailRedirectTo: window.location.origin,
               data: {
                 login_id: loginId,
-                login_id: loginId,
-              full_name: authForm.fullName.trim(),
+                full_name: authForm.fullName.trim(),
                 date_of_birth: authForm.dateOfBirth,
                 city: authForm.city.trim(),
                 country_code: authForm.countryCode,
@@ -1377,6 +1376,7 @@ export default function App() {
           password,
           options: {
             data: {
+              login_id: loginId,
               full_name: authForm.fullName.trim(),
               date_of_birth: authForm.dateOfBirth,
               city: authForm.city.trim(),
@@ -1401,6 +1401,7 @@ export default function App() {
           options: {
             emailRedirectTo: window.location.origin,
             data: {
+              login_id: loginId,
               full_name: authForm.fullName.trim(),
               date_of_birth: authForm.dateOfBirth,
               city: authForm.city.trim(),
