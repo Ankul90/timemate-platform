@@ -4372,6 +4372,7 @@ export default function App() {
 
           <TimeMateAIAssistant
             compactTop
+            language={uiLanguage}
             user={user}
             onNavigate={setActiveTab}
             onSearch={(query) => setSearchText(query)}
