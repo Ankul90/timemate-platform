@@ -11,12 +11,12 @@ const QUICK_PROMPTS = [
 function getNavigationCommand(message) {
   const text = String(message || '').toLowerCase();
   const routes = [
-    { words: ['booking', 'bookings', 'reservation'], tab: 'bookings', label: 'Bookings' },
-    { words: ['profile', 'my account', 'account details'], tab: 'profile', label: 'Profile' },
-    { words: ['setting', 'settings', 'preferences'], tab: 'settings', label: 'Settings' },
-    { words: ['feed', 'posts', 'social'], tab: 'feed', label: 'Feed' },
-    { words: ['explore', 'companions', 'search companion', 'find companion'], tab: 'explore', label: 'Explore' },
-    { words: ['chat', 'messages', 'inbox'], tab: 'chat', label: 'Chat' }
+    { words: ['booking', 'bookings', 'reservation', 'बुकिंग', 'बुकिंग्स'], tab: 'bookings', label: 'Bookings' },
+    { words: ['profile', 'my account', 'account details', 'प्रोफ़ाइल', 'मेरा अकाउंट'], tab: 'profile', label: 'Profile' },
+    { words: ['setting', 'settings', 'preferences', 'सेटिंग', 'सेटिंग्स'], tab: 'settings', label: 'Settings' },
+    { words: ['feed', 'posts', 'social', 'फ़ीड', 'पोस्ट'], tab: 'feed', label: 'Feed' },
+    { words: ['explore', 'companions', 'search companion', 'find companion', 'खोजें', 'कम्पैनियन', 'साथी'], tab: 'explore', label: 'Explore' },
+    { words: ['chat', 'messages', 'inbox', 'चैट', 'संदेश'], tab: 'chat', label: 'Chat' }
   ];
   return routes.find((route) => route.words.some((word) => text.includes(word)));
 }
@@ -159,17 +159,17 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch, compac
     const navigation = getNavigationCommand(message);
     if (navigation && /\b(open|go to|show|take me|kholo|dikhao|jao)\b|खोल|दिखा|जाओ/i.test(message)) {
       onNavigate?.(navigation.tab);
-      const reply = `Opening ${navigation.label} for you. You can continue from that page.`;
+      const hindiLabels = { bookings: 'बुकिंग', profile: 'प्रोफ़ाइल', settings: 'सेटिंग्स', feed: 'फ़ीड', explore: 'खोज', chat: 'चैट' };\n      const reply = language === 'hi' ? `${hindiLabels[navigation.tab]} पेज आपके लिए खोल दिया है। आप वहीं से आगे बढ़ सकते हैं।` : `Opening ${navigation.label} for you. You can continue from that page.`;
       setMessages((current) => [...current, { role: 'assistant', content: reply, at: new Date().toISOString() }].slice(-20));
       setBusy(false);
       return;
     }
 
-    const searchMatch = message.match(/(?:search|find|look for|dhundo| खोजो)\s+(.+)/i);
+    const searchMatch = message.match(/(?:search|find|look for|dhundo|ढूंढो|ढूँढो|खोजो|खोजें)\s+(.+)/i);
     if (searchMatch && onSearch) {
       onSearch(searchMatch[1].trim());
       onNavigate?.('explore');
-      const reply = `I opened Explore and searched for: ${searchMatch[1].trim()}.`;
+      const reply = language === 'hi' ? `मैंने खोज पेज खोलकर यह खोजा: ${searchMatch[1].trim()}।` : `I opened Explore and searched for: ${searchMatch[1].trim()}.`;
       setMessages((current) => [...current, { role: 'assistant', content: reply, at: new Date().toISOString() }].slice(-20));
       setBusy(false);
       return;
@@ -184,7 +184,7 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch, compac
         }
       });
       if (error) throw error;
-      const reply = String(data?.reply || 'I could not prepare an answer. Please try again.').slice(0, 5000);
+      const reply = String(data?.reply || (language === 'hi' ? 'मैं जवाब तैयार नहीं कर पाया। कृपया फिर प्रयास करें।' : 'I could not prepare an answer. Please try again.')).slice(0, 5000);
       setMessages((current) => [...current, { role: 'assistant', content: reply, at: new Date().toISOString() }].slice(-20));
       // Voice playback is manual only: users tap the speaker button when they want audio.
     } catch (error) {
@@ -212,7 +212,7 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch, compac
               else {
                 const latestReply = [...messages].reverse().find((item) => item.role === 'assistant');
                 if (latestReply) speak(latestReply.content);
-                else setNotice('There is no AI reply to read yet.');
+                else setNotice(language === 'hi' ? 'अभी सुनाने के लिए कोई AI जवाब नहीं है।' : 'There is no AI reply to read yet.');
               }
             }}>
               {speaking ? <VolumeX size={18} /> : <Volume2 size={18} />}
