@@ -2897,7 +2897,7 @@ export default function App() {
       setConversations((current) => current.some((item) => item.id === selectedConversation.id)
         ? current.map((item) => item.id === selectedConversation.id ? { ...item, ...next } : item)
         : [...current, { ...selectedConversation, ...next }]);
-      setSuccess(value ? 'Chat preference updated.' : 'Chat preference removed.');
+      setSuccess(uiLanguage === 'hi' ? 'चैट प्राथमिकता अपडेट हो गई।' : (value ? 'Chat preference updated.' : 'Chat preference removed.'));
       if (key === 'is_archived' && value) {
         setSelectedConversation(null);
         setMessages([]);
@@ -2909,7 +2909,7 @@ export default function App() {
     if (!user?.id || !message?.id) return;
     const targets = connections.filter((item) => item.other_user_id && item.other_user_id !== user.id);
     if (!targets.length) { setError('Connect with a member before forwarding a message.'); return; }
-    const choice = window.prompt('Forward this text message to which connected member? Enter a number:\n' + targets.map((item, index) => (index + 1) + '. ' + (item.other_profile?.full_name || 'TimeMate member')).join('\n'));
+    const choice = window.prompt((uiLanguage === 'hi' ? 'यह संदेश किस जुड़े हुए सदस्य को भेजना है? नंबर दर्ज करें:\n' : 'Forward this text message to which connected member? Enter a number:\n') + targets.map((item, index) => (index + 1) + '. ' + (item.other_profile?.full_name || (uiLanguage === 'hi' ? 'TimeMate सदस्य' : 'TimeMate member'))).join('\n'));
     if (choice === null) return;
     const target = targets[Number(choice) - 1];
     if (!target) { setError('Please enter a valid member number.'); return; }
@@ -2947,13 +2947,13 @@ export default function App() {
       setActiveTab('chat');
       setMessageActionTarget(null);
       await loadMessages(conversation.id);
-      setSuccess('Message forwarded to ' + (target.other_profile?.full_name || 'your connection') + '.');
+      setSuccess(uiLanguage === 'hi' ? (target.other_profile?.full_name || 'आपके कनेक्शन') + ' को संदेश फ़ॉरवर्ड किया गया।' : 'Message forwarded to ' + (target.other_profile?.full_name || 'your connection') + '.');
     } catch (err) { setError(getErrorMessage(err)); }
   }
 
   async function blockChatPartner() {
     const targetId = selectedConversation?.other_profile?.id;
-    if (!user?.id || !targetId || !window.confirm('Block this member? They will no longer be able to send messages in this chat.')) return;
+    if (!user?.id || !targetId || !window.confirm(uiLanguage === 'hi' ? 'इस सदस्य को ब्लॉक करें? इसके बाद वे इस चैट में संदेश नहीं भेज पाएँगे।' : 'Block this member? They will no longer be able to send messages in this chat.')) return;
     try {
       const { error } = await supabase.from('chat_user_blocks').insert({ blocker_id: user.id, blocked_id: targetId });
       if (error) throw error;
@@ -3034,7 +3034,7 @@ export default function App() {
     try {
       if (action === 'edit') {
         if (message.sender_id !== user.id) return;
-        const revisedText = window.prompt('Edit your message:', message.message_text || '');
+        const revisedText = window.prompt(uiLanguage === 'hi' ? 'अपना संदेश संपादित करें:' : 'Edit your message:', message.message_text || '');
         if (revisedText === null) return;
         const content = revisedText.trim();
         if (!content) {
@@ -3053,7 +3053,7 @@ export default function App() {
         if (editError) throw editError;
       } else if (action === 'delete_everyone') {
         if (message.sender_id !== user.id) return;
-        if (!window.confirm('Delete this message for everyone?')) return;
+        if (!window.confirm(uiLanguage === 'hi' ? 'क्या यह संदेश सभी के लिए हटाना है?' : 'Delete this message for everyone?')) return;
         const { error: deleteError } = await supabase
           .from('messages')
           .update({ deleted_for_everyone: true, message_text: 'This message was deleted.' })
