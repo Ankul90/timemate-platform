@@ -230,7 +230,7 @@ Deno.serve(async (request: Request) => {
     } else {
       failed++;
       const errorText = JSON.stringify(fcmResult).slice(0, 1200);
-      const isInvalidToken = errorText.includes("UNREGISTERED") || errorText.includes("INVALID_ARGUMENT") || fcmResponse.status === 404;
+      const isInvalidToken = errorText.includes("UNREGISTERED") || fcmResponse.status === 404;
       await recordDelivery(supabase, {
         notification_id: notificationId,
         push_token_id: device.id,
