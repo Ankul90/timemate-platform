@@ -424,6 +424,75 @@ export default function App() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
+  /* ==========================================
+     AUTHENTICATION SESSION
+  ========================================== */
+
+  useEffect(() => {
+    let mounted = true;
+
+    console.info('[TimeMate] early auth initialization started');
+    const authFallbackTimer = window.setTimeout(() => {
+      if (!mounted) return;
+      setError((current) => current || 'Session check is taking longer than expected. You can still sign in again.');
+      setLoading(false);
+    console.warn('[TimeMate] auth initialization exceeded 7 seconds; releasing startup screen');
+      setError((current) => current || 'Session could not be restored automatically. Please sign in.');
+      setLoading(false);
+    }, 7000);
+
+    async function initializeAuth() {
+      try {
+        const {
+          data: { session: currentSession },
+          error: sessionError
+        } = await supabase.auth.getSession();
+
+        if (sessionError) throw sessionError;
+        if (!mounted) return;
+
+        window.clearTimeout(authFallbackTimer);
+        setSession(currentSession);
+        setUser(currentSession?.user || null);
+        setLoading(false);
+      } catch (err) {
+        if (mounted) {
+          window.clearTimeout(authFallbackTimer);
+          setError(getErrorMessage(err));
+          setLoading(false);
+        }
+      }
+    }
+
+    initializeAuth();
+
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange(
+      (event, newSession) => {
+        if (!mounted) return;
+
+        if (event === 'PASSWORD_RECOVERY') {
+          setAuthMode('reset');
+          setError('');
+          setSuccess('Choose a new password for your TimeMate account.');
+        }
+
+        setSession(newSession);
+        setUser(newSession?.user || null);
+        setLoading(false);
+      }
+    );
+
+    return () => {
+      mounted = false;
+      window.clearTimeout(authFallbackTimer);
+      subscription.unsubscribe();
+    };
+  }, []);
+
+
+
   const [searchText, setSearchText] = useState('');
   const [selectedCountryFilter, setSelectedCountryFilter] = useState('all');
   const [selectedActivityFilter, setSelectedActivityFilter] = useState('all');
@@ -945,69 +1014,6 @@ export default function App() {
       .forEach((item) => { if (!unique.has(item.other_user_id)) unique.set(item.other_user_id, item); });
     return [...unique.values()].sort((a, b) => Number(Boolean(chatConversationMap.get(b.other_user_id)?.is_pinned)) - Number(Boolean(chatConversationMap.get(a.other_user_id)?.is_pinned)));
   }, [connections, bookings, chatConversationMap, showArchivedChats]);
-
-  /* ==========================================
-     AUTHENTICATION SESSION
-  ========================================== */
-
-  useEffect(() => {
-    let mounted = true;
-
-    const authFallbackTimer = window.setTimeout(() => {
-      if (!mounted) return;
-      setError((current) => current || 'Session check is taking longer than expected. You can still sign in again.');
-      setLoading(false);
-    }, 8000);
-
-    async function initializeAuth() {
-      try {
-        const {
-          data: { session: currentSession },
-          error: sessionError
-        } = await supabase.auth.getSession();
-
-        if (sessionError) throw sessionError;
-        if (!mounted) return;
-
-        window.clearTimeout(authFallbackTimer);
-        setSession(currentSession);
-        setUser(currentSession?.user || null);
-        setLoading(false);
-      } catch (err) {
-        if (mounted) {
-          window.clearTimeout(authFallbackTimer);
-          setError(getErrorMessage(err));
-          setLoading(false);
-        }
-      }
-    }
-
-    initializeAuth();
-
-    const {
-      data: { subscription }
-    } = supabase.auth.onAuthStateChange(
-      (event, newSession) => {
-        if (!mounted) return;
-
-        if (event === 'PASSWORD_RECOVERY') {
-          setAuthMode('reset');
-          setError('');
-          setSuccess('Choose a new password for your TimeMate account.');
-        }
-
-        setSession(newSession);
-        setUser(newSession?.user || null);
-        setLoading(false);
-      }
-    );
-
-    return () => {
-      mounted = false;
-      window.clearTimeout(authFallbackTimer);
-      subscription.unsubscribe();
-    };
-  }, []);
 
   /* ==========================================
      LOAD USER DATA AFTER LOGIN
