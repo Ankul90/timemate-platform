@@ -246,7 +246,9 @@ function BookingCalendarPanel({ bookings = [], language = 'en' }) {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
+  const [selectedDay, setSelectedDay] = useState(() => new Date().getDate());
   const isHindi = language === 'hi';
+  const locale = isHindi ? 'hi-IN' : 'en-IN';
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
   const firstWeekday = new Date(year, monthIndex, 1).getDay();
@@ -256,24 +258,61 @@ function BookingCalendarPanel({ bookings = [], language = 'en' }) {
     if (!booking.start_time) return;
     const date = new Date(booking.start_time);
     if (date.getFullYear() !== year || date.getMonth() !== monthIndex) return;
-    const day = date.getDate();
-    counts.set(day, (counts.get(day) || 0) + 1);
+    counts.set(date.getDate(), (counts.get(date.getDate()) || 0) + 1);
   });
+  const selectedDate = new Date(year, monthIndex, Math.min(selectedDay, daysInMonth));
+  const selectedBookings = bookings
+    .filter((booking) => {
+      if (!booking.start_time) return false;
+      const date = new Date(booking.start_time);
+      return date.getFullYear() === year && date.getMonth() === monthIndex && date.getDate() === selectedDate.getDate();
+    })
+    .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
   const cells = [...Array(firstWeekday).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
   const weekdays = isHindi ? ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const changeMonth = (offset) => {
+    setMonth(new Date(year, monthIndex + offset, 1));
+    setSelectedDay(1);
+  };
+  const timeLabel = (value) => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(new Date(value));
   return (
     <section className="tm-calendar-panel" aria-label={isHindi ? 'बुकिंग कैलेंडर' : 'Booking calendar'}>
       <div className="tm-calendar-heading">
         <div><span className="tm-eyebrow">{isHindi ? 'समय-सारणी' : 'SCHEDULE'}</span><h2>{isHindi ? 'बुकिंग कैलेंडर' : 'Booking Calendar'}</h2><p>{isHindi ? 'बुकिंग आपके डिवाइस के स्थानीय समय के अनुसार दिखाई जाती हैं।' : "Bookings are shown in your device's local timezone."}</p></div>
         <div className="tm-calendar-controls">
-          <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => setMonth(new Date(year, monthIndex - 1, 1))} aria-label={isHindi ? 'पिछला महीना' : 'Previous month'}><ChevronLeft size={16}/></button>
-          <strong>{month.toLocaleDateString(isHindi ? 'hi-IN' : 'en-IN', { month: 'long', year: 'numeric' })}</strong>
-          <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => setMonth(new Date(year, monthIndex + 1, 1))} aria-label={isHindi ? 'अगला महीना' : 'Next month'}><ChevronRight size={16}/></button>
+          <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => changeMonth(-1)} aria-label={isHindi ? 'पिछला महीना' : 'Previous month'}><ChevronLeft size={16}/></button>
+          <strong>{month.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</strong>
+          <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => changeMonth(1)} aria-label={isHindi ? 'अगला महीना' : 'Next month'}><ChevronRight size={16}/></button>
         </div>
       </div>
       <div className="tm-calendar-grid">
         {weekdays.map((day) => <span className="tm-calendar-weekday" key={day}>{day}</span>)}
-        {cells.map((day, index) => day ? <div className={counts.has(day) ? 'tm-calendar-day has-booking' : 'tm-calendar-day'} key={day}><span>{day}</span>{counts.has(day) && <small>{counts.get(day)} {isHindi ? 'बुकिंग' : 'booking' + (counts.get(day) === 1 ? '' : 's')}</small>}</div> : <div className="tm-calendar-day is-empty" key={'blank-' + index}/>)}
+        {cells.map((day, index) => day ? (
+          <button
+            type="button"
+            className={`tm-calendar-day tm-calendar-day-button${counts.has(day) ? ' has-booking' : ''}${selectedDay === day ? ' is-selected' : ''}`}
+            key={day}
+            onClick={() => setSelectedDay(day)}
+            aria-pressed={selectedDay === day}
+            aria-label={new Date(year, monthIndex, day).toLocaleDateString(locale, { dateStyle: 'full' }) + (counts.has(day) ? `, ${counts.get(day)} ${isHindi ? 'बुकिंग' : 'bookings'}` : '')}
+          >
+            <span>{day}</span>
+            {counts.has(day) && <small>{counts.get(day)} {isHindi ? 'बुकिंग' : counts.get(day) === 1 ? 'booking' : 'bookings'}</small>}
+          </button>
+        ) : <div className="tm-calendar-day is-empty" key={'blank-' + index}/>)}
+      </div>
+      <div className="tm-calendar-selected-day">
+        <h3>{selectedDate.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3>
+        {selectedBookings.length ? (
+          <div className="tm-calendar-booking-list">
+            {selectedBookings.map((booking) => (
+              <article className="tm-calendar-booking-item" key={booking.id}>
+                <div className="tm-calendar-booking-time"><strong>{timeLabel(booking.start_time)} – {timeLabel(booking.end_time)}</strong><span>{booking.other_profile?.full_name || (isHindi ? 'TimeMate सदस्य' : 'TimeMate member')}</span></div>
+                <StatusBadge status={booking.status}/>
+              </article>
+            ))}
+          </div>
+        ) : <p className="tm-calendar-empty">{isHindi ? 'इस तारीख पर कोई बुकिंग निर्धारित नहीं है।' : 'No bookings are scheduled for this date.'}</p>}
       </div>
       <p className="tm-calendar-legend"><i/> {isHindi ? 'इस तारीख पर बुकिंग निर्धारित है' : 'Scheduled booking on this date'}</p>
     </section>
