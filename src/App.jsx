@@ -3402,10 +3402,11 @@ export default function App() {
         .eq('id', post.id)
         .eq('author_id', user.id);
       if (deleteError) throw deleteError;
-      if (post.media_path) {
+      const postAssets = [post.media_path, post.song_audio_path].filter(Boolean);
+      if (postAssets.length) {
         const { error: storageError } = await supabase.storage
           .from('timemate-social-media')
-          .remove([post.media_path]);
+          .remove(postAssets);
         if (storageError) console.warn('Post deleted but media cleanup failed:', storageError.message);
       }
       await loadSocialFeed();
@@ -3449,6 +3450,23 @@ export default function App() {
       if (insertError) throw insertError;
       setSocialCommentDrafts((current) => ({ ...current, [postId]: '' }));
       await loadSocialFeed();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  }
+
+  async function deleteSocialComment(comment) {
+    if (!user?.id || comment.user_id !== user.id) return;
+    if (!window.confirm('Delete your comment?')) return;
+    try {
+      const { error: deleteError } = await supabase
+        .from('timemate_post_comments')
+        .delete()
+        .eq('id', comment.id)
+        .eq('user_id', user.id);
+      if (deleteError) throw deleteError;
+      await loadSocialFeed();
+      setSuccess('Your comment has been deleted.');
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -4927,7 +4945,12 @@ export default function App() {
                     <div className="tm-social-comments">
                       {post.comments.map((comment) => (
                         <div className="tm-social-comment" key={comment.id}>
-                          <strong>{comment.author?.full_name || 'TimeMate member'}</strong>
+                          <div className="tm-social-comment-heading">
+                            <strong>{comment.author?.full_name || 'TimeMate member'}</strong>
+                            {comment.user_id === user?.id && (
+                              <button type="button" className="tm-social-comment-delete" onClick={() => deleteSocialComment(comment)} aria-label="Delete your comment">Delete</button>
+                            )}
+                          </div>
                           <p>{comment.body}</p>
                         </div>
                       ))}
