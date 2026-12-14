@@ -2513,7 +2513,7 @@ export default function App() {
     try {
       const { data, error: searchError } = await supabase.rpc('timemate_search_chat_users', { p_query: query, p_limit: 20 });
       if (searchError) throw searchError;
-      const rows = (data || []).reverse();
+      const rows = data || [];
       setChatSearchResults(rows.map((person) => {
         const connection = connections.find((item) => item.other_user_id === person.id);
         const request = connectionRequests.find((item) =>
@@ -2810,8 +2810,7 @@ export default function App() {
         .from('messages')
         .select('*')
         .eq('conversation_id', conversationId)
-        .order('created_at', { ascending: false })
-        .limit(100);
+        .order('created_at', { ascending: true });
 
       if (messageError) throw messageError;
 
