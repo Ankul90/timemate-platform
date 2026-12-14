@@ -802,21 +802,54 @@ export default function App() {
     const root = document.getElementById('root') || document.body;
     const englishDictionary = Object.fromEntries(Object.entries(languageDictionary).map(([english, hindi]) => [hindi, english]));
     const activeDictionary = uiLanguage === 'hi' ? languageDictionary : englishDictionary;
-    const translate = () => {
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-      let node;
-      while ((node = walker.nextNode())) {
-        const original = node.nodeValue, key = original?.trim();
-        if (key && activeDictionary[key] && original.trim() === key) node.nodeValue = original.replace(key, activeDictionary[key]);
+    const translateText = (node) => {
+      if (!node || node.nodeType !== Node.TEXT_NODE) return;
+      const original = node.nodeValue;
+      const key = original?.trim();
+      if (key && original.trim() === key && activeDictionary[key]) {
+        node.nodeValue = original.replace(key, activeDictionary[key]);
       }
-      root.querySelectorAll('[placeholder],[title],[aria-label]').forEach((el) => ['placeholder','title','aria-label'].forEach((attr) => {
-        const value = el.getAttribute(attr);
-        if (value && activeDictionary[value]) el.setAttribute(attr, activeDictionary[value]);
-      }));
     };
-    translate();
-    const observer = new MutationObserver(translate);
-    observer.observe(root, { childList:true, subtree:true, characterData:true });
+    const translateElement = (element) => {
+      if (!element || element.nodeType !== Node.ELEMENT_NODE) return;
+      ['placeholder', 'title', 'aria-label'].forEach((attr) => {
+        const value = element.getAttribute(attr);
+        if (value && activeDictionary[value]) element.setAttribute(attr, activeDictionary[value]);
+      });
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      let textNode;
+      while ((textNode = walker.nextNode())) translateText(textNode);
+    };
+    const translateAddedNode = (node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        translateText(node);
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        translateElement(node);
+      }
+    };
+
+    translateElement(root);
+    const observer = new MutationObserver((records) => {
+      records.forEach((record) => {
+        if (record.type === 'characterData') {
+          translateText(record.target);
+          return;
+        }
+        if (record.type === 'attributes') {
+          const value = record.target.getAttribute(record.attributeName);
+          if (value && activeDictionary[value]) record.target.setAttribute(record.attributeName, activeDictionary[value]);
+          return;
+        }
+        record.addedNodes.forEach(translateAddedNode);
+      });
+    });
+    observer.observe(root, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['placeholder', 'title', 'aria-label']
+    });
     return () => observer.disconnect();
   }, [uiLanguage]);
 
@@ -920,6 +953,12 @@ export default function App() {
   useEffect(() => {
     let mounted = true;
 
+    const authFallbackTimer = window.setTimeout(() => {
+      if (!mounted) return;
+      setError((current) => current || 'Session check is taking longer than expected. You can still sign in again.');
+      setLoading(false);
+    }, 8000);
+
     async function initializeAuth() {
       try {
         const {
@@ -928,14 +967,15 @@ export default function App() {
         } = await supabase.auth.getSession();
 
         if (sessionError) throw sessionError;
-
         if (!mounted) return;
 
+        window.clearTimeout(authFallbackTimer);
         setSession(currentSession);
         setUser(currentSession?.user || null);
         setLoading(false);
       } catch (err) {
         if (mounted) {
+          window.clearTimeout(authFallbackTimer);
           setError(getErrorMessage(err));
           setLoading(false);
         }
@@ -964,6 +1004,7 @@ export default function App() {
 
     return () => {
       mounted = false;
+      window.clearTimeout(authFallbackTimer);
       subscription.unsubscribe();
     };
   }, []);
