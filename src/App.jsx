@@ -1409,7 +1409,8 @@ export default function App() {
               timezone: countryTimezone(authForm.countryCode),
               preferred_language: 'en',
               gender: authForm.gender,
-              account_mode: authForm.accountMode
+              account_mode: authForm.accountMode,
+              phone_number: phone || null
             }
           }
         });
@@ -3936,6 +3937,10 @@ export default function App() {
             <form onSubmit={handleAuth} className="tm-form">
               {authMode === 'signup' && (
                 <>
+                  <label>Create Login ID</label>
+                  <input className="tm-input" type="text" autoComplete="username" minLength={3} maxLength={30} placeholder="e.g. prasad.official" value={authForm.loginId} onChange={(e) => setAuthForm({ ...authForm, loginId: e.target.value.toLowerCase().replace(/\\s/g, '') })} required />
+                  <small className="tm-form-hint">3–30 characters. Use letters, numbers, dots or hyphens. This ID stays separate from your display name and mobile number.</small>
+
                   <label>Full Name</label>
 
                   <input
