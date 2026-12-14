@@ -4,24 +4,20 @@ import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import './style.css';
 
-// Register TimeMate Service Worker
+// Register the Firebase notification worker and immediately check for updates.
+// The worker intentionally does not cache/intercept application assets.
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register('/sw.js', { updateViaCache: 'none' })
-      .then((registration) => {
-        console.log(
-          'TimeMate Service Worker registered:',
-          registration.scope
-        );
-      })
-      .catch((error) => {
-        console.error(
-          'TimeMate Service Worker registration failed:',
-          error
-        );
+  window.addEventListener('load', async () => {
+    try {
+      const registration = await navigator.serviceWorker.register('/sw.js', {
+        updateViaCache: 'none'
       });
-  });
+      await registration.update();
+      console.log('TimeMate notification worker ready:', registration.scope);
+    } catch (error) {
+      console.error('TimeMate notification worker registration failed:', error);
+    }
+  }, { once: true });
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(
