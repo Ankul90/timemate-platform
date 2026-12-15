@@ -4829,16 +4829,22 @@ export default function App() {
             <div className="tm-social-post-list">
               {socialPosts.map((post) => (
                 <article className="tm-social-post" key={post.id}>
-                  <div className="tm-social-post-author">
+                  <button
+                    type="button"
+                    className="tm-social-post-author tm-social-post-author-button"
+                    onClick={() => openMemberProfile(post.author)}
+                    disabled={!post.author?.id}
+                    aria-label={`View ${post.author?.full_name || 'member'} profile`}
+                  >
                     <Avatar
                       name={post.author?.full_name || post.author_name_snapshot}
                       image={post.author?.avatar_url || post.author_avatar_url_snapshot}
                     />
-                    <div>
+                    <span>
                       <strong>{post.author?.full_name || post.author_name_snapshot || 'TimeMate member'}</strong>
                       <small>{formatDateTime(post.created_at)}</small>
-                    </div>
-                  </div>
+                    </span>
+                  </button>
                   {post.author_id === user?.id && (
                     <div className="tm-social-owner-actions">
                       {editingSocialPostId === post.id ? (
