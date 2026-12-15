@@ -176,14 +176,67 @@ function formatDate(value) {
   });
 }
 
-function formatDateTime(value) {
+function getZonedDateTimeParts(value, timeZone) {
+  const date = value instanceof Date ? value : new Date(value);
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.filter((part) => part.type !== 'literal').map((part) => [part.type, Number(part.value)]));
+  return { year: values.year, month: values.month, day: values.day, hour: values.hour, minute: values.minute };
+}
+
+function dateTimeLocalToUtc(value, timeZone) {
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/.exec(String(value || ''));
+  if (!match) return new Date(NaN);
+  const target = {
+    year: Number(match[1]), month: Number(match[2]), day: Number(match[3]),
+    hour: Number(match[4]), minute: Number(match[5])
+  };
+  const targetUtc = Date.UTC(target.year, target.month - 1, target.day, target.hour, target.minute);
+  let candidate = targetUtc;
+  try {
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const actual = getZonedDateTimeParts(new Date(candidate), timeZone);
+      const representedUtc = Date.UTC(actual.year, actual.month - 1, actual.day, actual.hour, actual.minute);
+      const difference = targetUtc - representedUtc;
+      if (difference === 0) break;
+      candidate += difference;
+    }
+    const check = getZonedDateTimeParts(new Date(candidate), timeZone);
+    if (check.year !== target.year || check.month !== target.month || check.day !== target.day || check.hour !== target.hour || check.minute !== target.minute) {
+      return new Date(NaN);
+    }
+    return new Date(candidate);
+  } catch {
+    return new Date(NaN);
+  }
+}
+
+function dateTimeLocalValue(value, timeZone) {
+  try {
+    const parts = getZonedDateTimeParts(value, timeZone);
+    return `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}T${String(parts.hour).padStart(2, '0')}:${String(parts.minute).padStart(2, '0')}`;
+  } catch {
+    const date = value instanceof Date ? value : new Date(value);
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
+}
+
+function formatDateTime(value, timeZone) {
   if (!value) return 'Not scheduled';
 
   try {
     return new Intl.DateTimeFormat(getAppLocale(), {
       dateStyle: 'medium',
       timeStyle: 'short',
-      timeZoneName: 'short'
+      timeZoneName: 'short',
+      ...(timeZone ? { timeZone } : {})
     }).format(new Date(value));
   } catch {
     return new Date(value).toLocaleString(getAppLocale());
@@ -272,47 +325,55 @@ function LoadingScreen() {
 }
 
 
-function BookingCalendarPanel({ bookings = [], language = 'en' }) {
+function BookingCalendarPanel({ bookings = [], language = 'en', timezone = 'Asia/Kolkata' }) {
+  const getToday = () => getZonedDateTimeParts(new Date(), timezone);
   const [month, setMonth] = useState(() => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), 1);
+    const today = getToday();
+    return new Date(Date.UTC(today.year, today.month - 1, 1, 12));
   });
-  const [selectedDay, setSelectedDay] = useState(() => new Date().getDate());
+  const [selectedDay, setSelectedDay] = useState(() => getToday().day);
   const isHindi = language === 'hi';
   const locale = isHindi ? 'hi-IN' : 'en-IN';
-  const year = month.getFullYear();
-  const monthIndex = month.getMonth();
-  const firstWeekday = new Date(year, monthIndex, 1).getDay();
-  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  useEffect(() => {
+    const today = getToday();
+    setMonth(new Date(Date.UTC(today.year, today.month - 1, 1, 12)));
+    setSelectedDay(today.day);
+  }, [timezone]);
+  const year = month.getUTCFullYear();
+  const monthIndex = month.getUTCMonth();
+  const firstWeekday = new Date(Date.UTC(year, monthIndex, 1, 12)).getUTCDay();
+  const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0, 12)).getUTCDate();
   const counts = new Map();
   bookings.forEach((booking) => {
     if (!booking.start_time) return;
-    const date = new Date(booking.start_time);
-    if (date.getFullYear() !== year || date.getMonth() !== monthIndex) return;
-    counts.set(date.getDate(), (counts.get(date.getDate()) || 0) + 1);
+    const date = getZonedDateTimeParts(booking.start_time, timezone);
+    if (date.year !== year || date.month !== monthIndex + 1) return;
+    counts.set(date.day, (counts.get(date.day) || 0) + 1);
   });
-  const selectedDate = new Date(year, monthIndex, Math.min(selectedDay, daysInMonth));
+  const selectedDayNumber = Math.min(selectedDay, daysInMonth);
+  const selectedDate = new Date(Date.UTC(year, monthIndex, selectedDayNumber, 12));
   const selectedBookings = bookings
     .filter((booking) => {
       if (!booking.start_time) return false;
-      const date = new Date(booking.start_time);
-      return date.getFullYear() === year && date.getMonth() === monthIndex && date.getDate() === selectedDate.getDate();
+      const date = getZonedDateTimeParts(booking.start_time, timezone);
+      return date.year === year && date.month === monthIndex + 1 && date.day === selectedDayNumber;
     })
     .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
   const cells = [...Array(firstWeekday).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => i + 1)];
   const weekdays = isHindi ? ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const changeMonth = (offset) => {
-    setMonth(new Date(year, monthIndex + offset, 1));
+    setMonth(new Date(Date.UTC(year, monthIndex + offset, 1, 12)));
     setSelectedDay(1);
   };
-  const timeLabel = (value) => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' }).format(new Date(value));
+  const timeLabel = (value) => new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: timezone }).format(new Date(value));
+  const dateLabel = (value, options) => new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(value);
   return (
     <section className="tm-calendar-panel" aria-label={isHindi ? 'बुकिंग कैलेंडर' : 'Booking calendar'}>
       <div className="tm-calendar-heading">
-        <div><span className="tm-eyebrow">{isHindi ? 'समय-सारणी' : 'SCHEDULE'}</span><h2>{isHindi ? 'बुकिंग कैलेंडर' : 'Booking Calendar'}</h2><p>{isHindi ? 'बुकिंग आपके डिवाइस के स्थानीय समय के अनुसार दिखाई जाती हैं।' : "Bookings are shown in your device's local timezone."}</p></div>
+        <div><span className="tm-eyebrow">{isHindi ? 'समय-सारणी' : 'SCHEDULE'}</span><h2>{isHindi ? 'बुकिंग कैलेंडर' : 'Booking Calendar'}</h2><p>{isHindi ? `बुकिंग आपके प्रोफ़ाइल समय क्षेत्र ${timezone} के अनुसार दिखाई जाती हैं।` : `Bookings are shown in your saved profile timezone: ${timezone}.`}</p></div>
         <div className="tm-calendar-controls">
           <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => changeMonth(-1)} aria-label={isHindi ? 'पिछला महीना' : 'Previous month'}><ChevronLeft size={16}/></button>
-          <strong>{month.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</strong>
+          <strong>{dateLabel(month, { month: 'long', year: 'numeric' })}</strong>
           <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => changeMonth(1)} aria-label={isHindi ? 'अगला महीना' : 'Next month'}><ChevronRight size={16}/></button>
         </div>
       </div>
@@ -325,7 +386,7 @@ function BookingCalendarPanel({ bookings = [], language = 'en' }) {
             key={day}
             onClick={() => setSelectedDay(day)}
             aria-pressed={selectedDay === day}
-            aria-label={new Date(year, monthIndex, day).toLocaleDateString(locale, { dateStyle: 'full' }) + (counts.has(day) ? `, ${counts.get(day)} ${isHindi ? 'बुकिंग' : 'bookings'}` : '')}
+            aria-label={dateLabel(new Date(Date.UTC(year, monthIndex, day, 12)), { dateStyle: 'full' }) + (counts.has(day) ? `, ${counts.get(day)} ${isHindi ? 'बुकिंग' : 'bookings'}` : '')}
           >
             <span>{day}</span>
             {counts.has(day) && <small>{counts.get(day)} {isHindi ? 'बुकिंग' : counts.get(day) === 1 ? 'booking' : 'bookings'}</small>}
@@ -333,7 +394,7 @@ function BookingCalendarPanel({ bookings = [], language = 'en' }) {
         ) : <div className="tm-calendar-day is-empty" key={'blank-' + index}/>)}
       </div>
       <div className="tm-calendar-selected-day">
-        <h3>{selectedDate.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3>
+        <h3>{dateLabel(selectedDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h3>
         {selectedBookings.length ? (
           <div className="tm-calendar-booking-list">
             {selectedBookings.map((booking) => (
@@ -2099,8 +2160,9 @@ export default function App() {
     setError('');
     setSuccess('');
 
-    const start = new Date(bookingForm.startTime);
-    const end = new Date(bookingForm.endTime);
+    const bookingTimezone = profile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+    const start = dateTimeLocalToUtc(bookingForm.startTime, bookingTimezone);
+    const end = dateTimeLocalToUtc(bookingForm.endTime, bookingTimezone);
 
     if (
       !bookingForm.startTime ||
@@ -5134,20 +5196,21 @@ export default function App() {
                   createBooking(selectedCompanion);
                 }}
               >
-                <label>Start Date & Time</label>
+                <label>Start Date & Time ({profile?.timezone || 'your profile time zone'})</label>
+                <small className="tm-form-hint">The companion will see this same booking in their own saved time zone.</small>
 
                 <input
                   className="tm-input"
                   type="datetime-local"
                   value={bookingForm.startTime}
-                  min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
+                  min={dateTimeLocalValue(new Date(), profile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata')}
                   step="900"
                   onChange={(e) => {
                     const nextStart = e.target.value;
                     setBookingForm((previous) => ({
                       ...previous,
                       startTime: nextStart,
-                      endTime: previous.endTime && new Date(previous.endTime) > new Date(nextStart) ? previous.endTime : ''
+                      endTime: previous.endTime && dateTimeLocalToUtc(previous.endTime, profile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata') > dateTimeLocalToUtc(nextStart, profile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata') ? previous.endTime : ''
                     }));
                   }}
                   required
@@ -5159,7 +5222,7 @@ export default function App() {
                   className="tm-input"
                   type="datetime-local"
                   value={bookingForm.endTime}
-                  min={bookingForm.startTime || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
+                  min={bookingForm.startTime || dateTimeLocalValue(new Date(), profile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata')}
                   step="900"
                   onChange={(e) =>
                     setBookingForm((previous) => ({
@@ -5316,7 +5379,7 @@ export default function App() {
               </button>
             </div>
 
-            <BookingCalendarPanel bookings={bookings.filter((booking) => ['pending', 'confirmed'].includes(booking.status))} language={uiLanguage} />
+            <BookingCalendarPanel bookings={bookings.filter((booking) => ['pending', 'confirmed'].includes(booking.status))} language={uiLanguage} timezone={profile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata'} />
 
             {bookings.length === 0 ? (
               <EmptyState
