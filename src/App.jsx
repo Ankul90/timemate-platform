@@ -4591,6 +4591,18 @@ export default function App() {
               </button>
             </div>
 
+            <section className="tm-discover-strip" aria-label="People to discover">
+              <div className="tm-discover-strip-heading"><div><h2>People to discover</h2><p>Meet approved TimeMate companions</p></div><button type="button" onClick={() => setActiveTab('explore')}>See all</button></div>
+              <div className="tm-discover-strip-list">
+                <button type="button" className="tm-discover-person tm-discover-person-explore" onClick={() => setActiveTab('explore')}><span className="tm-discover-person-add">＋</span><strong>Explore</strong></button>
+                {filteredCompanions.slice(0, 7).map((person) => {
+                  const personName = person.profiles?.full_name || person.full_name || 'TimeMate member';
+                  return <button type="button" className="tm-discover-person" key={person.id} onClick={() => { setSelectedCompanion(person); setActiveTab('explore'); }}><Avatar name={personName} image={person.profiles?.avatar_url} size="large"/><strong>{personName}</strong></button>;
+                })}
+                {!filteredCompanions.length && <span className="tm-discover-empty">New people will appear here as approved profiles join.</span>}
+              </div>
+            </section>
+
             {sharedMusicNotice && (
               <div className="tm-music-share-panel" role="status">
                 <div className="tm-music-share-copy">
