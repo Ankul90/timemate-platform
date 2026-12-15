@@ -2110,6 +2110,10 @@ export default function App() {
 
   async function payForBooking(booking) {
     if (!user?.id || !booking || booking.customer_id !== user.id || booking.status !== 'confirmed' || booking.financial) return;
+    if ((booking.currency_code || 'INR') !== 'INR') {
+      setError('International payment collection is not enabled yet. Your international booking can be confirmed; payment will be activated separately.');
+      return;
+    }
     setError(''); setSuccess(''); setPayingBookingId(booking.id);
     try {
       const { data: order, error: orderError } = await supabase.functions.invoke('timemate-create-payment-order', { body: { booking_id: booking.id } });
@@ -5111,7 +5115,7 @@ export default function App() {
 
                 <p className="tm-muted">
                   Estimated hourly rate:{' '}
-                  {formatCurrency(selectedCompanion.hourly_rate)}
+                  {formatCurrency(selectedCompanion.hourly_rate, selectedCompanion.currency_code || 'INR')}
                 </p>
 
                 <button
@@ -5331,10 +5335,13 @@ export default function App() {
                           </button>
                         )}
 
-                        {booking.status === 'confirmed' && isCustomer && !booking.financial && (
+                        {booking.status === 'confirmed' && isCustomer && !booking.financial && (booking.currency_code || 'INR') === 'INR' && (
                           <button type="button" className="tm-btn tm-btn-primary tm-btn-small" disabled={payingBookingId === booking.id} onClick={() => payForBooking(booking)}>
                             <Wallet size={15}/>{payingBookingId === booking.id ? 'Preparing payment…' : 'Pay now'}
                           </button>
+                        )}
+                        {booking.status === 'confirmed' && isCustomer && !booking.financial && (booking.currency_code || 'INR') !== 'INR' && (
+                          <p className="tm-booking-detail">International booking confirmed. Payment collection will be enabled separately.</p>
                         )}
                         {booking.financial && (
                           <p className="tm-booking-detail"><strong>Payment received:</strong> {formatCurrency(Number(booking.financial.gross_paise) / 100)} · <StatusBadge status={booking.financial.payment_status}/></p>
