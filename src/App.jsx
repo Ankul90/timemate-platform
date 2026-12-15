@@ -1452,253 +1452,34 @@ export default function App() {
   ========================================== */
 
   async function handleAuth(event) {
-    event.preventDefault();
-
-    setError('');
-    setSuccess('');
-
-    const email = authForm.email.trim().toLowerCase();
-    const phone = authForm.phone.trim().replaceAll(' ', '').replaceAll('-', '').replaceAll('(', '').replaceAll(')', '');
-    const password = authForm.password;
-
-    if (authMode === 'signup' && !platformSettings.allow_new_signups) {
-      setError('New registrations are temporarily disabled by TimeMate.');
-      return;
-    }
-
+    event.preventDefault(); setError(''); setSuccess('');
     const loginId = String(authForm.loginId || '').trim().toLowerCase();
-    const usingLoginId = authMethod === 'login_id';
-    const usingEmail = authMethod === 'email';
-    const emailFlow = (authMode === 'signup' || authMode === 'login') && usingEmail;
-
-    if (authMode === 'signup' && !/^[a-z0-9][a-z0-9.-]{2,29}$/.test(loginId)) {
-      setError('Create a unique Login ID using 3–30 letters, numbers, dots or hyphens.');
-      return;
+    const password = authForm.password;
+    const recoveryEmail = String(authForm.email || '').trim().toLowerCase();
+    if (authMode === 'signup' && !platformSettings.allow_new_signups) { setError('New registrations are temporarily disabled by TimeMate.'); return; }
+    if (authMode === 'login' || authMode === 'signup') {
+      if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(loginId)) { setError('Username must be 3–30 characters: letters, numbers, dot, underscore or hyphen.'); return; }
+      if (password.length < 8 || password.length > 128) { setError('Password must contain 8–128 characters.'); return; }
+      if (authMode === 'signup' && recoveryEmail && !isValidEmail(recoveryEmail)) { setError('Enter a valid Gmail/email address, or leave it blank.'); return; }
     }
-
-    if ((authMode === 'login' || authMode === 'signup') && usingLoginId) {
-      if (!/^[a-z0-9][a-z0-9.-]{2,29}$/.test(loginId)) {
-        setError('Login ID must be 3–30 characters: letters, numbers, dot or hyphen.');
-        return;
-      }
-      if (password.length < 8) {
-        setError('Password must contain at least 8 characters.');
-        return;
-      }
-      if (authMode === 'signup' && !isValidEmail(email)) {
-        setError('Enter a valid email address for account recovery.');
-        return;
-      }
-      if (authMode === 'signup' && authForm.phone.trim()) {
-        const normalizedPhone = authForm.phone.trim().replaceAll(' ', '').replaceAll('-', '').replaceAll('(', '').replaceAll(')', '');
-        if (!normalizedPhone.startsWith('+') || !/^[1-9][0-9]{7,14}$/.test(normalizedPhone.slice(1))) {
-          setError('Enter mobile number with country code, or leave it blank.');
-          return;
-        }
-      }
-    }
-
-    if (emailFlow && !isValidEmail(email)) {
-      setError('Please enter a valid email address.');
-      return;
-    }
-
-    if (((emailFlow) || (authMethod === 'mobile' && (authMode === 'login' || authMode === 'signup') && mobileLoginMode === 'password')) && password.length < 8) {
-      setError('Password must contain at least 8 characters.');
-      return;
-    }
-
-    if (authMode === 'signup' && (!authForm.fullName.trim() || !authForm.dateOfBirth || ageFromDate(authForm.dateOfBirth) < MINIMUM_AGE || !authForm.city.trim() || !authForm.countryCode || !authForm.gender)) {
-      setError('Complete your name, date of birth (18+), city and gender.');
-      return;
-    }
-
-    if (authMode === 'forgot' && !isValidEmail(email)) {
-      setError('Please enter a valid email address.');
-      return;
-    }
-
-    if (authMode === 'reset') {
-      if (password.length < 8) {
-        setError('New password must contain at least 8 characters.');
-        return;
-      }
-      if (password !== confirmPassword) {
-        setError('The new passwords do not match.');
-        return;
-      }
-    }
-
-    if ((authMode === 'login' || authMode === 'signup') && authMethod === 'mobile') {
-      if (!phone.startsWith('+') || !/^[1-9][0-9]{7,14}$/.test(phone.slice(1))) {
-        setError('Enter your mobile number with country code, for example +919876543210.');
-        return;
-      }
-      if (password.length < 8) {
-        setError('Password must contain at least 8 characters.');
-        return;
-      }
-    }
-
+    if (authMode === 'forgot') { setError('Secure recovery for Username + verified email is not enabled yet. No reset link has been sent.'); return; }
+    if (authMode === 'reset' && (password.length < 8 || password !== confirmPassword)) { setError(password.length < 8 ? 'New password must contain at least 8 characters.' : 'The new passwords do not match.'); return; }
     setLoading(true);
-
     try {
-      if ((authMode === 'login' || authMode === 'signup') && usingLoginId) {
-        if (authMode === 'signup') {
-          const normalizedPhone = authForm.phone.trim().replaceAll(' ', '').replaceAll('-', '').replaceAll('(', '').replaceAll(')', '');
-          const { data, error: signupError } = await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              emailRedirectTo: window.location.origin,
-              data: {
-                login_id: loginId,
-                full_name: authForm.fullName.trim(),
-                date_of_birth: authForm.dateOfBirth,
-                city: authForm.city.trim(),
-                country_code: authForm.countryCode,
-                preferred_currency: countryCurrency(authForm.countryCode),
-                timezone: authForm.timezone || countryTimezone(authForm.countryCode),
-                preferred_language: uiLanguage,
-                gender: authForm.gender,
-                account_mode: authForm.accountMode,
-                phone_number: normalizedPhone || null
-              }
-            }
-          });
-          if (signupError) throw signupError;
-          setSuccess(data?.session
-            ? 'Account created. Your Login ID is ready.'
-            : 'Account created. Verify your email, then sign in with your Login ID and password.');
-        } else {
-          const { data, error: loginError } = await supabase.functions.invoke('timemate-login-id-auth', {
-            body: { action: 'login', loginId, password }
-          });
-          if (loginError) throw loginError;
-          if (data?.error) throw new Error(data.error);
-          if (!data?.session) throw new Error('Login could not be completed. Please try again.');
-          const { error: sessionError } = await supabase.auth.setSession(data.session);
-          if (sessionError) throw sessionError;
-          setSuccess('Welcome back to TimeMate.');
-        }
-      } else if (authMode === 'login' && authMethod === 'mobile') {
-        const { error: loginError } = await supabase.auth.signInWithPassword({ phone, password });
-        if (loginError) throw loginError;
-        setSuccess('Welcome back to TimeMate.');
-      } else if (authMode === 'signup' && authMethod === 'mobile') {
-        const { data, error: signupError } = await supabase.auth.signUp({
-          phone,
-          password,
-          options: {
-            data: {
-              login_id: loginId,
-              full_name: authForm.fullName.trim(),
-              date_of_birth: authForm.dateOfBirth,
-              city: authForm.city.trim(),
-              country_code: authForm.countryCode,
-              preferred_currency: countryCurrency(authForm.countryCode),
-              timezone: authForm.timezone || countryTimezone(authForm.countryCode),
-              preferred_language: uiLanguage,
-              gender: authForm.gender,
-              account_mode: authForm.accountMode,
-              phone_number: phone || null
-            }
-          }
-        });
-        if (signupError) throw signupError;
-        setSuccess(data?.session
-          ? 'Mobile account created. You can sign in using your mobile number and password.'
-          : 'Mobile account submitted. If phone confirmation is enabled in Supabase, verify the number once before password login.');
-      } else if (authMode === 'signup' && authMethod === 'email') {
-        const { data, error: signupError } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: window.location.origin,
-            data: {
-              login_id: loginId,
-              full_name: authForm.fullName.trim(),
-              date_of_birth: authForm.dateOfBirth,
-              city: authForm.city.trim(),
-              country_code: authForm.countryCode,
-              preferred_currency: countryCurrency(authForm.countryCode),
-              timezone: authForm.timezone || countryTimezone(authForm.countryCode),
-              preferred_language: uiLanguage,
-              gender: authForm.gender,
-              account_mode: authForm.accountMode,
-              phone_number: phone || null
-            }
-          }
-        });
-        if (signupError) throw signupError;
-        setSuccess(data?.session
-          ? 'Email account created. Your TimeMate account is ready.'
-          : 'Signup submitted. Check your email and confirm the verification link before signing in.');
-      } else if (authMode === 'login' && authMethod === 'email') {
-        const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
-        if (loginError) throw loginError;
-        setSuccess('Welcome back to TimeMate.');
-      } else if (authMode === 'forgot') {
-        const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin
-        });
-        if (resetError) throw resetError;
-        setSuccess('If an account exists for this email, a password reset link has been sent. Please check your inbox and spam folder.');
+      if (authMode === 'signup' || authMode === 'login') {
+        const payload = authMode === 'signup' ? { action: 'signup', loginId, password, recoveryEmail: recoveryEmail || null } : { action: 'login', loginId, password };
+        const { data, error: authError } = await supabase.functions.invoke('timemate-login-id-auth', { body: payload });
+        if (authError) throw authError; if (data?.error) throw new Error(data.error);
+        if (!data?.session) { setSuccess(data?.message || 'Account created. Sign in with your Username and password.'); if (authMode === 'signup') setAuthMode('login'); return; }
+        const { error: sessionError } = await supabase.auth.setSession(data.session); if (sessionError) throw sessionError;
+        setSuccess(authMode === 'signup' ? 'Your TimeMate account is ready.' : 'Welcome back to TimeMate.');
       } else if (authMode === 'reset') {
-        const { error: updateError } = await supabase.auth.updateUser({ password });
-        if (updateError) throw updateError;
-        await unregisterCurrentPushToken();
-        await supabase.auth.signOut();
-        setAuthForm((current) => ({ ...current, password: '' }));
-        setConfirmPassword('');
-        setAuthMode('login');
-        setOtp('');
-        setOtpSent(false);
-        setSuccess('Your password has been changed. Please sign in with your email address.');
-      } else if (!otpSent) {
-        const options = authMode === 'signup'
-          ? {
-              shouldCreateUser: true,
-              data: {
-                full_name: authForm.fullName.trim(),
-                date_of_birth: authForm.dateOfBirth,
-                city: authForm.city.trim(),
-                country_code: authForm.countryCode,
-                preferred_currency: countryCurrency(authForm.countryCode),
-                timezone: authForm.timezone || countryTimezone(authForm.countryCode),
-                preferred_language: uiLanguage,
-                gender: authForm.gender,
-                account_mode: authForm.accountMode
-              }
-            }
-          : { shouldCreateUser: false };
-
-        const { error: otpError } = await supabase.auth.signInWithOtp({
-          phone,
-          options
-        });
-        if (otpError) throw otpError;
-        setOtpSent(true);
-        setOtp('');
-        setSuccess('OTP sent. Enter the 6-digit code to continue.');
-      } else {
-        const { error: verifyError } = await supabase.auth.verifyOtp({
-          phone,
-          token: otp.trim(),
-          type: 'sms'
-        });
-        if (verifyError) throw verifyError;
-        setOtpSent(false);
-        setOtp('');
-        setSuccess('Mobile number verified. Welcome to TimeMate.');
+        const { error: updateError } = await supabase.auth.updateUser({ password }); if (updateError) throw updateError;
+        await unregisterCurrentPushToken(); await supabase.auth.signOut(); setAuthForm((v) => ({ ...v, password: '' })); setConfirmPassword(''); setAuthMode('login');
+        setSuccess('Your password has been changed. Please sign in with your Username.');
       }
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
+    } catch (err) { setError(getErrorMessage(err)); } finally { setLoading(false); }
   }
-
   /* ==========================================
      LOGOUT
   ========================================== */
