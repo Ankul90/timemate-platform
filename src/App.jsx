@@ -903,11 +903,18 @@ export default function App() {
     // causes repeated DOM work during React renders and can freeze slower devices.
     const observer = new MutationObserver((records) => {
       records.forEach((record) => {
+        if (record.type === 'characterData') {
+          // React often updates an existing text node instead of inserting a new
+          // node. Translate that update too, without rescanning the whole app.
+          translateText(record.target);
+          return;
+        }
         record.addedNodes.forEach(translateAddedNode);
       });
     });
     observer.observe(root, {
       childList: true,
+      characterData: true,
       subtree: true
     });
     return () => observer.disconnect();
