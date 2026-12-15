@@ -5747,17 +5747,25 @@ export default function App() {
                     <ChevronLeft size={20} />
                   </button>
 
-                  <div className="tm-chat-person-avatar" aria-hidden="true">
-                    {selectedConversation.other_profile?.avatar_url ? (
-                      <img src={selectedConversation.other_profile.avatar_url} alt="" />
-                    ) : (
-                      <span>{getInitials(selectedConversation.other_profile?.full_name || 'TimeMate member')}</span>
-                    )}
-                  </div>
-                  <div className="tm-chat-person-details">
-                    <h3>{selectedConversation.other_profile?.full_name || 'TimeMate member'}</h3>
-                    <p><span className="tm-chat-online-dot" />{selectedConversation.other_profile?.city || 'TimeMate member'}</p>
-                  </div>
+                  <button
+                    type="button"
+                    className="tm-chat-profile-trigger"
+                    onClick={() => openMemberProfile(selectedConversation.other_profile)}
+                    aria-label={`View ${selectedConversation.other_profile?.full_name || 'member'} profile`}
+                    title="View member profile"
+                  >
+                    <span className="tm-chat-person-avatar" aria-hidden="true">
+                      {selectedConversation.other_profile?.avatar_url ? (
+                        <img src={selectedConversation.other_profile.avatar_url} alt="" />
+                      ) : (
+                        <span>{getInitials(selectedConversation.other_profile?.full_name || 'TimeMate member')}</span>
+                      )}
+                    </span>
+                    <span className="tm-chat-person-details">
+                      <strong>{selectedConversation.other_profile?.full_name || 'TimeMate member'}</strong>
+                      <small>{selectedConversation.other_profile?.city || 'View member profile'}</small>
+                    </span>
+                  </button>
                   <span className="tm-chat-private-label">Private chat</span>                  <div className="tm-chat-tools">
                     <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => updateChatPreference('is_pinned', !chatPreferences.is_pinned)}>{chatPreferences.is_pinned ? 'Unpin' : 'Pin'}</button>
                     <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => updateChatPreference('is_muted', !chatPreferences.is_muted)}>{chatPreferences.is_muted ? 'Unmute' : 'Mute'}</button>
