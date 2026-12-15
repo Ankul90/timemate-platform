@@ -415,7 +415,7 @@ export default function App() {
   const [supportSubmitting, setSupportSubmitting] = useState(false);
 
   const [uiLanguage, setUiLanguage] = useState(() => { try { return localStorage.getItem('timemate-ui-language') === 'hi' ? 'hi' : 'en'; } catch { return 'en'; } });
-  const [activeTab, setActiveTab] = useState('explore');
+  const [activeTab, setActiveTab] = useState('feed');
   const [ownerSection, setOwnerSection] = useState('overview');
 
   const [loading, setLoading] = useState(true);
@@ -4520,6 +4520,28 @@ export default function App() {
         </div>
       )}
 
+      <aside className="tm-social-left-rail" aria-label="TimeMate navigation">
+        <div className="tm-rail-section-label">MENU</div>
+        {[
+          { id: 'feed', label: 'Feed', icon: Home },
+          { id: 'explore', label: 'Explore', icon: Compass },
+          { id: 'connections', label: 'Connections', icon: Users },
+          { id: 'bookings', label: 'Bookings', icon: CalendarDays },
+          { id: 'chat', label: 'Messages', icon: MessageCircle },
+          { id: 'profile', label: 'My Profile', icon: User },
+          { id: 'settings', label: 'Settings', icon: Settings }
+        ].map((item) => {
+          const Icon = item.icon;
+          return <button type="button" key={item.id} className={activeTab === item.id ? 'tm-rail-link active' : 'tm-rail-link'} onClick={() => setActiveTab(item.id)}><Icon size={18}/><span>{item.label}</span>{item.id === 'chat' && conversations.length > 0 && <small>{conversations.length}</small>}</button>;
+        })}
+        <button type="button" className="tm-rail-create" onClick={() => { setActiveTab('feed'); document.querySelector('.tm-social-compose textarea')?.focus(); }}><span>＋</span> Create Post</button>
+        <div className="tm-rail-section-label tm-rail-shortcuts-title">QUICK ACCESS</div>
+        <button type="button" className="tm-rail-shortcut" onClick={() => setActiveTab('explore')}><span className="tm-rail-shortcut-icon">✦</span><span>Discover people</span><i/></button>
+        <button type="button" className="tm-rail-shortcut" onClick={() => setActiveTab('connections')}><span className="tm-rail-shortcut-icon">◎</span><span>My connections</span><i/></button>
+        <button type="button" className="tm-rail-shortcut" onClick={() => setActiveTab('bookings')}><span className="tm-rail-shortcut-icon">▦</span><span>My bookings</span><i/></button>
+        <div className="tm-rail-safety"><ShieldCheck size={19}/><strong>Meet respectfully</strong><p>TimeMate is for safe, respectful 18+ companionship.</p></div>
+      </aside>
+
       <main className="tm-dashboard-wrap">
 
         {error && (
@@ -6878,6 +6900,19 @@ export default function App() {
           </section>
         )}
       </main>
+
+      <aside className="tm-social-right-rail" aria-label="TimeMate discovery">
+        <section className="tm-right-panel">
+          <div className="tm-right-panel-heading"><h3>Trending Topics</h3><button type="button" onClick={() => setActiveTab('explore')}>Explore</button></div>
+          {['#CoffeeAndConversation','#CityExploration','#TravelTogether','#FoodAndDining','#WeekendPlans'].map((tag,index) => <button type="button" className="tm-trend-row" key={tag} onClick={() => { setSearchText(tag.slice(1)); setActiveTab('explore'); }}><span className="tm-trend-rank">{index+1}</span><span><strong>{tag}</strong><small>Explore this topic</small></span><span className="tm-trend-spark">{['⌁','〰','⌁','〰','⌁'][index]}</span></button>)}
+        </section>
+        <section className="tm-right-panel">
+          <div className="tm-right-panel-heading"><h3>Discover TimeMate</h3><button type="button" onClick={() => setActiveTab('explore')}>View all</button></div>
+          <button type="button" className="tm-discover-card" onClick={() => setActiveTab('explore')}><span className="tm-discover-icon">✦</span><span><strong>Find your next connection</strong><small>Explore companions and activities near you.</small></span><ChevronRight size={17}/></button>
+          <button type="button" className="tm-discover-card" onClick={() => setActiveTab('bookings')}><span className="tm-discover-icon">▦</span><span><strong>Plan something together</strong><small>View and manage your bookings.</small></span><ChevronRight size={17}/></button>
+        </section>
+        <section className="tm-right-note"><ShieldCheck size={18}/><div><strong>Your safety matters</strong><p>Keep conversations respectful. Report anything that makes you uncomfortable.</p><button type="button" onClick={() => setActiveTab('settings')}>Safety & settings</button></div></section>
+      </aside>
 
       <footer className="tm-footer tm-dashboard-footer">
         <span>© {new Date().getFullYear()} TimeMate</span>
