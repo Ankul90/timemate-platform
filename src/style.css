@@ -7619,3 +7619,17 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
   #root .tm-chat-profile-trigger {gap:9px;}
   #root .tm-chat-profile-trigger .tm-chat-person-details strong {font-size:13px;}
 }
+
+
+/* Social post authors open the same privacy-aware member profile preview. */
+#root .tm-social-post-author-button {
+  width:max-content;max-width:100%;padding:0;border:0;background:transparent;
+  color:inherit;text-align:left;cursor:pointer;border-radius:14px;
+}
+#root .tm-social-post-author-button:disabled {cursor:default;}
+#root .tm-social-post-author-button:focus-visible {
+  outline:3px solid rgba(112,88,220,.5);outline-offset:4px;
+}
+#root .tm-social-post-author-button > span:last-child {display:grid;gap:4px;min-width:0;}
+#root .tm-social-post-author-button strong {color:inherit;}
+#root .tm-social-post-author-button:hover strong {color:#8b78ee;}
