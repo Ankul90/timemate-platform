@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+<title id="title">TimeMate — meaningful connections</title><desc id="desc">A premium illustrated café scene with two people connecting over coffee, surrounded by subtle clock and heart motifs.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07132d"/><stop offset=".52" stop-color="#111b45"/><stop offset="1" stop-color="#24154c"/></linearGradient>
+ <linearGradient id="window" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6d72d8"/><stop offset=".48" stop-color="#e8a7a0"/><stop offset="1" stop-color="#f2c99b"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2e7cff"/><stop offset="1" stop-color="#8157e8"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e7b18e"/><stop offset="1" stop-color="#a96852"/></linearGradient>
+ <linearGradient id="table" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#35436c"/><stop offset="1" stop-color="#111a35"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#a38bff" stop-opacity=".42"/><stop offset="1" stop-color="#a38bff" stop-opacity="0"/></radialGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="24"/></filter>
+ <filter id="shadow"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<rect width="1200" height="900" rx="38" fill="url(#bg)"/>
+<circle cx="180" cy="230" r="260" fill="url(#glow)"/><circle cx="1030" cy="130" r="260" fill="url(#glow)"/>
+<g opacity=".86"><rect x="670" y="70" width="455" height="470" rx="22" fill="url(#window)" opacity=".92"/><path d="M820 70v470M970 70v470M670 300h455" stroke="#fff" stroke-opacity=".34" stroke-width="12"/><path d="M680 420l130-110 105 60 120-160 90 70v250H680z" fill="#343f76" opacity=".4"/></g>
+<g fill="#17294d" opacity=".8"><rect x="720" y="460" width="55" height="110" rx="5"/><rect x="790" y="430" width="48" height="140" rx="5"/><rect x="1000" y="455" width="65" height="115" rx="5"/></g>
+<g opacity=".6" fill="#9f7fff"><circle cx="120" cy="140" r="4"/><circle cx="220" cy="350" r="3"/><circle cx="565" cy="105" r="5"/><circle cx="1090" cy="630" r="4"/></g>
+<!-- plants and lounge -->
+<path d="M140 720q-40-150-10-250m10 150q-80-75-95-155m98 180q80-100 95-175" fill="none" stroke="#4e9d91" stroke-width="17" stroke-linecap="round"/>
+<path d="M140 720q-60-130-115-130q45 85 115 130m5-60q30-120 105-135q-20 90-105 135" fill="#276c69"/>
+<rect x="95" y="700" width="110" height="110" rx="18" fill="#18284b"/>
+<!-- couch -->
+<path d="M145 700q10-95 120-95h520q95 0 120 95v130H145z" fill="#263c70"/>
+<path d="M160 725q20-65 95-65h480q70 0 95 65v95H160z" fill="#35528d"/>
+<!-- left person -->
+<path d="M260 830q-5-150 40-245q40-75 130-70q95 5 125 95q25 70 18 220z" fill="#101b36"/>
+<path d="M330 535q-5-100 50-145q55-42 112 2q48 40 35 133q-24 62-101 68q-68-8-96-58" fill="url(#skin)"/>
+<path d="M322 505q-30-125 65-166q100-38 150 55q-58-25-85-8q-55 32-130 119" fill="#16152a"/>
+<path d="M372 570q65 25 130-6" fill="none" stroke="#75413d" stroke-width="9" stroke-linecap="round"/>
+<path d="M365 510q18-12 37 0m45-2q18-12 36 0" fill="none" stroke="#29233a" stroke-width="9" stroke-linecap="round"/>
+<!-- right person -->
+<path d="M680 830q-5-145 35-230q40-80 130-78q100 2 130 92q28 85 18 216z" fill="#10172f"/>
+<path d="M725 530q-18-105 45-155q68-50 125 3q45 42 27 136q-20 63-95 70q-68-7-102-54" fill="url(#skin)"/>
+<path d="M715 520q-25-130 70-175q100-42 150 63q-38-23-65-16q-45 10-80 60q-22 34-75 68" fill="#21172c"/>
+<path d="M756 567q65 25 120-6" fill="none" stroke="#7a4542" stroke-width="9" stroke-linecap="round"/>
+<path d="M752 512q18-12 37 0m45-2q18-12 36 0" fill="none" stroke="#29233a" stroke-width="9" stroke-linecap="round"/>
+<!-- table -->
+<ellipse cx="610" cy="770" rx="460" ry="60" fill="#080f24" opacity=".55" filter="url(#shadow)"/>
+<path d="M220 650q380-60 760 0l-55 80q-325 65-650 0z" fill="url(#table)" stroke="#7284b5" stroke-opacity=".5" stroke-width="5"/>
+<path d="M360 720l-30 140m510-140 40 140" stroke="#192644" stroke-width="28"/>
+<!-- coffee cups -->
+<g><ellipse cx="430" cy="650" rx="58" ry="16" fill="#080f20"/><path d="M375 585h110l-12 68q-42 25-86 0z" fill="#e6e8f2"/><path d="M485 598q50-10 38 36q-12 22-38 9" fill="none" stroke="#e6e8f2" stroke-width="12"/><ellipse cx="430" cy="585" rx="55" ry="12" fill="#fff"/><ellipse cx="430" cy="587" rx="38" ry="7" fill="#754b3b"/></g>
+<g><ellipse cx="790" cy="650" rx="58" ry="16" fill="#080f20"/><path d="M735 585h110l-12 68q-42 25-86 0z" fill="#dfe7f7"/><path d="M845 598q50-10 38 36q-12 22-38 9" fill="none" stroke="#dfe7f7" stroke-width="12"/><ellipse cx="790" cy="585" rx="55" ry="12" fill="#fff"/><ellipse cx="790" cy="587" rx="38" ry="7" fill="#754b3b"/></g>
+<!-- small clock / heart motif -->
+<g transform="translate(1000 690)"><circle r="62" fill="#0b1732" stroke="#8b78ff" stroke-width="5"/><circle r="47" fill="none" stroke="#6c86d7" stroke-opacity=".5" stroke-width="2"/><path d="M0-34v37l26 15" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M-9-7c-22-22-48 10 0 38c48-28 22-60 0-38" transform="translate(0 78) scale(.48)" fill="#a98aff"/></g>
+<!-- floating card -->
+<g transform="translate(62 70)"><rect width="390" height="112" rx="22" fill="#071329" fill-opacity=".82" stroke="#8096d6" stroke-opacity=".5"/><circle cx="55" cy="56" r="30" fill="url(#blue)"/><path d="M55 37v20l14 9" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M95 47h240M95 72h190" stroke="#dce6ff" stroke-opacity=".7" stroke-width="8" stroke-linecap="round"/></g>
+<rect x="18" y="18" width="1164" height="864" rx="28" fill="none" stroke="#a9baff" stroke-opacity=".28" stroke-width="2"/>
+</svg>
