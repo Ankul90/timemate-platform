@@ -7594,3 +7594,28 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
  #root .tm-luxury-visual { min-height:340px; }
  #root .tm-luxury-visual > img { min-height:340px; max-height:430px; }
 }
+
+
+/* Chat header profile opens the member's permission-aware profile preview. */
+#root .tm-chat-profile-trigger {
+  display:flex;align-items:center;gap:12px;flex:1;min-width:0;
+  padding:0;border:0;background:transparent;text-align:left;color:inherit;
+  cursor:pointer;border-radius:14px;
+}
+#root .tm-chat-profile-trigger:focus-visible {
+  outline:3px solid rgba(112,88,220,.55);outline-offset:4px;
+}
+#root .tm-chat-profile-trigger .tm-chat-person-details {
+  display:flex;flex-direction:column;gap:4px;min-width:0;
+}
+#root .tm-chat-profile-trigger .tm-chat-person-details strong {
+  color:#202b3d;font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#root .tm-chat-profile-trigger .tm-chat-person-details small {
+  color:#65738a;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#root .tm-chat-profile-trigger:hover .tm-chat-person-details strong {color:#6c5ac2;}
+@media(max-width:640px) {
+  #root .tm-chat-profile-trigger {gap:9px;}
+  #root .tm-chat-profile-trigger .tm-chat-person-details strong {font-size:13px;}
+}
