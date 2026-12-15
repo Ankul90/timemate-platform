@@ -3940,12 +3940,18 @@ export default function App() {
         className={`tm-page tm-auth-page tm-theme-${personalDisplay.theme} tm-font-${personalDisplay.fontSize}`}
         style={{ '--tm-display-accent': personalDisplay.accent }}
       >
-        <header className="tm-header">
+        <header className="tm-header tm-luxury-header">
           <div className="tm-brand">
             <div className="tm-logo"><img src="/icons/icon-192.svg" alt="TimeMate logo" /></div>
             <span>{platformSettings.site_name || 'TimeMate'}</span>
           </div>
-
+          {!publicLoginOpen && authMode === 'login' && (
+            <nav className="tm-luxury-nav" aria-label="Main navigation">
+              <a href="#home">Home</a><a href="#how-it-works">About Us</a><a href="#how-it-works">How it works</a>
+              <button type="button" onClick={() => { setPublicLoginOpen(true); setAuthMode('signup'); }}>Get Started</button>
+              <a href="#timemate-footer">Community</a><a href="#timemate-footer">Safety</a>
+            </nav>
+          )}
           <div className="tm-public-header-actions">
             {publicLoginOpen || authMode !== 'login' ? (
               <button className="tm-public-login-icon" type="button" aria-label="Back to website" title="Back to website" onClick={() => { setPublicLoginOpen(false); setAuthMode('login'); setError(''); setSuccess(''); }}>
@@ -3961,21 +3967,23 @@ export default function App() {
 
         {!publicLoginOpen && authMode === 'login' && (
           <main className="tm-public-landing">
-            <section className="tm-public-hero">
-              <div className="tm-public-hero-copy">
-                <span className="tm-public-kicker"><span /> REAL CONNECTIONS. REAL EXPERIENCES.</span>
-                <h1>Make every moment <em>meaningful.</em></h1>
-                <p>Meet like-minded people, discover new places and enjoy life's experiences together. Your next great connection starts with TimeMate.</p>
-                <div className="tm-public-hero-actions">
-                  <button className="tm-public-primary" type="button" onClick={() => { setPublicLoginOpen(true); setAuthMode('signup'); }}>Get Started <ChevronRight size={18}/></button>
-                  <a href="#how-it-works">Discover how it works <ChevronRight size={16}/></a>
+            <section className="tm-public-hero tm-luxury-hero" id="home">
+              <div className="tm-public-hero-copy tm-luxury-copy">
+                <span className="tm-public-kicker"><span /> TIME. CONNECTION. EXPERIENCE.</span>
+                <h1>Meaningful moments begin with an <em>introduction.</em></h1>
+                <h2 className="tm-luxury-subtitle">A PREMIUM PLATFORM FOR PEOPLE SEEKING REAL CONNECTIONS AND SHARED EXPERIENCES.</h2>
+                <div className="tm-luxury-description">
+                  <span className="tm-luxury-scroll">Scroll to<br/>Explore</span>
+                  <p>At TimeMate, we bring people together through thoughtful introductions, shared interests and memorable experiences. Discover companions, plan your time and connect with confidence.</p>
                 </div>
-                <div className="tm-public-trust"><ShieldCheck size={17}/> Adults 18+ <span/> Safety-focused community <span/> Your time, your choice</div>
+                <div className="tm-public-hero-actions">
+                  <button className="tm-public-primary tm-luxury-cta" type="button" onClick={() => { setPublicLoginOpen(true); setAuthMode('signup'); }}>Get Started <ChevronRight size={18}/></button>
+                  <span className="tm-luxury-age"><ShieldCheck size={15}/> Adults 18+ · Safety focused</span>
+                </div>
               </div>
-              <div className="tm-public-hero-visual">
-                <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=88" alt="Friends enjoying time together outdoors"/>
-                <div className="tm-public-image-note"><span className="tm-public-note-icon"><Heart size={17}/></span><div><strong>Better moments, together.</strong><small>Find your kind of connection.</small></div></div>
-                <div className="tm-public-orbit tm-public-orbit-one"/><div className="tm-public-orbit tm-public-orbit-two"/>
+              <div className="tm-public-hero-visual tm-luxury-visual">
+                <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=90" alt="A couple sharing an elegant celebration together"/>
+                <div className="tm-luxury-image-caption"><span><Heart size={16}/></span><div><strong>Time well spent.</strong><small>Make every introduction meaningful.</small></div></div>
               </div>
             </section>
 
@@ -3993,7 +4001,7 @@ export default function App() {
               <div><span className="tm-public-section-kicker">YOUR NEXT CHAPTER STARTS HERE</span><h2>Make time for what matters.</h2><p>Join TimeMate and turn free time into memorable experiences.</p></div>
               <button className="tm-public-primary" type="button" onClick={() => { setPublicLoginOpen(true); setAuthMode('signup'); }}>Join TimeMate <ChevronRight size={18}/></button>
             </section>
-            <footer className="tm-public-footer"><div className="tm-public-footer-brand"><img src="/icons/icon-192.svg" alt=""/> TimeMate</div><span>Meaningful moments start together.</span><small>© {new Date().getFullYear()} TimeMate. All rights reserved. · Adults 18+</small></footer>
+            <footer className="tm-public-footer" id="timemate-footer"><div className="tm-public-footer-brand"><img src="/icons/icon-192.svg" alt=""/> TimeMate</div><span>Meaningful moments start together.</span><small>© {new Date().getFullYear()} TimeMate. All rights reserved. · Adults 18+</small></footer>
           </main>
         )}
 
