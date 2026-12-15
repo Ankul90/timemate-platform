@@ -552,6 +552,7 @@ export default function App() {
   }, [user?.id, gesturePanel, activeTab]);
 
 
+  const [publicLoginOpen, setPublicLoginOpen] = useState(false);
   const [authMode, setAuthMode] = useState('login');
   const [authLoginType, setAuthLoginType] = useState('username');
   const [emailLoginNeedsUsername, setEmailLoginNeedsUsername] = useState(false);
@@ -3946,14 +3947,57 @@ export default function App() {
           </div>
 
           <div className="tm-public-header-actions">
-            <button className="tm-header-action-button" type="button" onClick={() => setAuthMode('login')}>
-              <LogIn size={17} /> Login
-            </button>
+            {publicLoginOpen || authMode !== 'login' ? (
+              <button className="tm-public-login-icon" type="button" aria-label="Back to website" title="Back to website" onClick={() => { setPublicLoginOpen(false); setAuthMode('login'); setError(''); setSuccess(''); }}>
+                <X size={19} />
+              </button>
+            ) : (
+              <button className="tm-public-login-icon" type="button" aria-label="Login" title="Login" onClick={() => { setPublicLoginOpen(true); setAuthMode('login'); }}>
+                <User size={19} />
+              </button>
+            )}
           </div>
         </header>
 
+        {!publicLoginOpen && authMode === 'login' && (
+          <main className="tm-public-landing">
+            <section className="tm-public-hero">
+              <div className="tm-public-hero-copy">
+                <span className="tm-public-kicker"><span /> REAL CONNECTIONS. REAL EXPERIENCES.</span>
+                <h1>Make every moment <em>meaningful.</em></h1>
+                <p>Meet like-minded people, discover new places and enjoy life's experiences together. Your next great connection starts with TimeMate.</p>
+                <div className="tm-public-hero-actions">
+                  <button className="tm-public-primary" type="button" onClick={() => { setPublicLoginOpen(true); setAuthMode('signup'); }}>Get Started <ChevronRight size={18}/></button>
+                  <a href="#how-it-works">Discover how it works <ChevronRight size={16}/></a>
+                </div>
+                <div className="tm-public-trust"><ShieldCheck size={17}/> Adults 18+ <span/> Safety-focused community <span/> Your time, your choice</div>
+              </div>
+              <div className="tm-public-hero-visual">
+                <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=88" alt="Friends enjoying time together outdoors"/>
+                <div className="tm-public-image-note"><span className="tm-public-note-icon"><Heart size={17}/></span><div><strong>Better moments, together.</strong><small>Find your kind of connection.</small></div></div>
+                <div className="tm-public-orbit tm-public-orbit-one"/><div className="tm-public-orbit tm-public-orbit-two"/>
+              </div>
+            </section>
 
-        <main className="tm-auth-layout">
+            <section className="tm-public-intro" id="how-it-works">
+              <span className="tm-public-section-kicker">THE TIMEMATE EXPERIENCE</span>
+              <h2>Good company makes<br/><em>every plan better.</em></h2>
+              <p>From a coffee break to exploring a new city, make room for shared experiences with people who enjoy the same things.</p>
+            </section>
+            <section className="tm-public-feature-grid">
+              <article className="tm-public-feature"><span><Compass size={22}/></span><h3>Discover people</h3><p>Explore companion profiles and find people who share your interests and activities.</p></article>
+              <article className="tm-public-feature"><span><CalendarDays size={22}/></span><h3>Make a plan</h3><p>Send a booking request and coordinate your plans with a simple booking experience.</p></article>
+              <article className="tm-public-feature"><span><ShieldCheck size={22}/></span><h3>Feel confident</h3><p>Use safety-focused features, profile information and community reporting tools.</p></article>
+            </section>
+            <section className="tm-public-cta">
+              <div><span className="tm-public-section-kicker">YOUR NEXT CHAPTER STARTS HERE</span><h2>Make time for what matters.</h2><p>Join TimeMate and turn free time into memorable experiences.</p></div>
+              <button className="tm-public-primary" type="button" onClick={() => { setPublicLoginOpen(true); setAuthMode('signup'); }}>Join TimeMate <ChevronRight size={18}/></button>
+            </section>
+            <footer className="tm-public-footer"><div className="tm-public-footer-brand"><img src="/icons/icon-192.svg" alt=""/> TimeMate</div><span>Meaningful moments start together.</span><small>© {new Date().getFullYear()} TimeMate. All rights reserved. · Adults 18+</small></footer>
+          </main>
+        )}
+
+        <main className="tm-auth-layout" style={{ display: publicLoginOpen || authMode !== 'login' ? undefined : 'none' }}>
           <section className="tm-auth-hero">
             <span className="tm-eyebrow">
               REAL CONNECTIONS · SHARED EXPERIENCES
