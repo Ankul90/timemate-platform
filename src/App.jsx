@@ -4437,7 +4437,6 @@ export default function App() {
                   >
                     <Icon size={19}/>
                     <span>{item.label}</span>
-                    {activeTab === item.id && <small>Current</small>}
                   </button>
                 );
               })}
