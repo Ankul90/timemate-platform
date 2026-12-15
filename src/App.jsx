@@ -3982,8 +3982,11 @@ export default function App() {
                 </div>
               </div>
               <div className="tm-public-hero-visual tm-luxury-visual">
-                <img src="/images/timemate-hero.svg" alt="Two people connecting over coffee in a welcoming TimeMate café"/>
-                <div className="tm-luxury-image-caption"><span><Heart size={16}/></span><div><strong>Time well spent.</strong><small>Make every introduction meaningful.</small></div></div>
+                <img
+                  src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1400&q=88"
+                  alt="Friends enjoying a relaxed shared moment outdoors"
+                  onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = 'https://raw.githubusercontent.com/Ankul90/timemate-platform/main/public/images/timemate-hero.svg'; }}
+                />
               </div>
             </section>
 
