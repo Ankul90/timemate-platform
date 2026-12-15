@@ -553,6 +553,8 @@ export default function App() {
 
 
   const [authMode, setAuthMode] = useState('login');
+  const [authLoginType, setAuthLoginType] = useState('username');
+  const [emailLoginNeedsUsername, setEmailLoginNeedsUsername] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState('');
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
@@ -1455,10 +1457,14 @@ export default function App() {
     event.preventDefault(); setError(''); setSuccess('');
     const loginId = String(authForm.loginId || '').trim().toLowerCase();
     const password = authForm.password;
+    const loginEmail = String(authForm.email || '').trim().toLowerCase();
     const recoveryEmail = String(authForm.email || '').trim().toLowerCase();
     if (authMode === 'signup' && !platformSettings.allow_new_signups) { setError('New registrations are temporarily disabled by TimeMate.'); return; }
-    if (authMode === 'login' || authMode === 'signup') {
+    if (authMode === 'signup' || (authMode === 'login' && authLoginType === 'username') || (authMode === 'login' && authLoginType === 'email' && emailLoginNeedsUsername)) {
       if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(loginId)) { setError('Username must be 3–30 characters: letters, numbers, dot, underscore or hyphen.'); return; }
+    }
+    if (authMode === 'login' && authLoginType === 'email' && !isValidEmail(loginEmail)) { setError('Enter your Gmail address.'); return; }
+    if (authMode === 'login' || authMode === 'signup') {
       if (password.length < 8 || password.length > 128) { setError('Password must contain 8–128 characters.'); return; }
       if (authMode === 'signup' && recoveryEmail && !isValidEmail(recoveryEmail)) { setError('Enter a valid Gmail/email address, or leave it blank.'); return; }
     }
@@ -1467,9 +1473,15 @@ export default function App() {
     setLoading(true);
     try {
       if (authMode === 'signup' || authMode === 'login') {
-        const payload = authMode === 'signup' ? { action: 'signup', loginId, password, recoveryEmail: recoveryEmail || null } : { action: 'login', loginId, password };
+        const payload = authMode === 'signup'
+          ? { action: 'signup', loginId, password, recoveryEmail: recoveryEmail || null }
+          : authLoginType === 'email'
+            ? { action: 'login_email', email: loginEmail, loginId: emailLoginNeedsUsername ? loginId : undefined, password }
+            : { action: 'login', loginId, password };
         const { data, error: authError } = await supabase.functions.invoke('timemate-login-id-auth', { body: payload });
-        if (authError) throw authError; if (data?.error) throw new Error(data.error);
+        if (authError) throw authError;
+        if (data?.requiresUsername) { setEmailLoginNeedsUsername(true); setError(data.error); return; }
+        if (data?.error) throw new Error(data.error);
         if (!data?.session) { setSuccess(data?.message || 'Account created. Sign in with your Username and password.'); if (authMode === 'signup') setAuthMode('login'); return; }
         const { error: sessionError } = await supabase.auth.setSession(data.session); if (sessionError) throw sessionError;
         setSuccess(authMode === 'signup' ? 'Your TimeMate account is ready.' : 'Welcome back to TimeMate.');
@@ -4022,8 +4034,26 @@ export default function App() {
               )}
               {authMode === 'login' && (
                 <>
-                  <label>Username</label>
-                  <input className="tm-input" type="text" autoComplete="username" placeholder="Enter your Username" value={authForm.loginId} onChange={(e) => setAuthForm({ ...authForm, loginId: e.target.value.toLowerCase() })} required />
+                  <div className="tm-auth-method-tabs" role="group" aria-label="Login method">
+                    <button type="button" className={authLoginType === 'username' ? 'active' : ''} onClick={() => { setAuthLoginType('username'); setEmailLoginNeedsUsername(false); setError(''); }}>Username + Password</button>
+                    <button type="button" className={authLoginType === 'email' ? 'active' : ''} onClick={() => { setAuthLoginType('email'); setEmailLoginNeedsUsername(false); setError(''); }}>Gmail + Password</button>
+                  </div>
+                  {authLoginType === 'username' ? (
+                    <>
+                      <label>Username</label>
+                      <input className="tm-input" type="text" autoComplete="username" placeholder="Enter your Username" value={authForm.loginId} onChange={(e) => setAuthForm({ ...authForm, loginId: e.target.value.toLowerCase() })} required />
+                    </>
+                  ) : (
+                    <>
+                      <label>Gmail / Email</label>
+                      <input className="tm-input" type="email" autoComplete="email" placeholder="Enter your verified Gmail" value={authForm.email} onChange={(e) => { setAuthForm({ ...authForm, email: e.target.value }); setEmailLoginNeedsUsername(false); }} required />
+                      {emailLoginNeedsUsername && <>
+                        <label>Username</label>
+                        <input className="tm-input" type="text" autoComplete="username" placeholder="Enter the account Username" value={authForm.loginId} onChange={(e) => setAuthForm({ ...authForm, loginId: e.target.value.toLowerCase() })} required />
+                      </>}
+                      <small className="tm-form-hint">Only a Gmail verified on your TimeMate account can be used here.</small>
+                    </>
+                  )}
                   <label>Password</label>
                   <input className="tm-input" type="password" autoComplete="current-password" minLength={8} placeholder="Enter your password" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
                 </>
