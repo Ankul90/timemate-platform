@@ -7556,3 +7556,32 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
 .tm-discover-person-add { width:54px; height:54px; display:grid; place-items:center; border-radius:50%; background:#1764ed; color:white; font-size:27px; box-shadow:0 0 0 3px #1c3b6e; }
 .tm-discover-empty { align-self:center; color:#8ea2c2; font-size:10px; padding:12px; }
 @media (max-width:760px) { .tm-discover-strip { padding:12px; } .tm-discover-person { width:68px; flex-basis:68px; } }
+
+
+/* Match hamburger drawer navigation to the exact dashboard sidebar menu */
+#root .tm-gesture-links { gap: 3px; padding: 4px 0 14px; }
+#root .tm-gesture-links button.tm-drawer-nav-link {
+  width: 100%; min-height: 44px; display: flex; align-items: center; gap: 11px;
+  padding: 9px 12px; margin: 2px 0; border: 0; border-radius: 9px;
+  color: #c0cce0; background: transparent; text-align: left;
+  font-size: 12px; font-weight: 600; box-shadow: none; transform: none;
+}
+#root .tm-gesture-links button.tm-drawer-nav-link:hover,
+#root .tm-gesture-links button.tm-drawer-nav-link.is-active {
+  color: #fff; background: linear-gradient(105deg,#1764ed,#143eaa);
+  border: 0; box-shadow: none;
+}
+#root .tm-gesture-links button.tm-drawer-nav-link > svg { flex: 0 0 19px; color: currentColor; }
+#root .tm-gesture-links button.tm-drawer-nav-link > span { flex: 1; min-width: 0; color: inherit; font-size: 12px; line-height: 1.35; font-weight: 700; }
+#root .tm-gesture-links button.tm-drawer-nav-link small { margin-left: auto; padding: 3px 7px; border-radius: 20px; background: rgba(255,255,255,.18); color: #fff; font-size: 9px; }
+#root .tm-gesture-panel { background: #071329; border-color: rgba(132,159,207,.2); }
+#root .tm-gesture-panel-hint { padding: 15px 10px 9px; color: #7589aa; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; }
+#root .tm-luxury-visual { min-height: 490px; overflow: hidden; border-radius: 24px; background: #08142b; box-shadow: 0 26px 70px rgba(0,0,0,.32); }
+#root .tm-luxury-visual > img { width: 100%; height: 100%; min-height: 490px; max-height: 590px; object-fit: cover; border-radius: 24px; filter: none; }
+#root .tm-luxury-image-caption { left: 20px; bottom: 20px; background: rgba(5,13,32,.82); border-color: rgba(139,160,220,.35); }
+#root .tm-luxury-image-caption > span { background: rgba(71,104,210,.28); color: #c8d8ff; }
+#root .tm-luxury-image-caption small { color: #b7c7e2; }
+@media(max-width:680px) {
+  #root .tm-luxury-visual, #root .tm-luxury-visual > img { min-height: 330px; max-height: 420px; border-radius: 18px; }
+  #root .tm-luxury-image-caption { left: 12px; bottom: 12px; padding: 9px 11px; }
+}
