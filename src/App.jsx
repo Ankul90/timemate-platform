@@ -2008,13 +2008,6 @@ export default function App() {
       setError('Please sign in to make a booking.');
       return;
     }
-    const customerCountry = profile?.country_code || 'IN';
-    const companionCountry = companion.country_code || companion.profiles?.country_code || 'IN';
-    if (customerCountry !== 'IN' || companionCountry !== 'IN') {
-      setError('International bookings and payments are not activated yet. Your global profile is saved, but booking will open after payment-provider approval for the relevant countries.');
-      return;
-    }
-
     setError('');
     setSuccess('');
 
@@ -2081,6 +2074,8 @@ export default function App() {
           meeting_location: bookingForm.location.trim(),
           notes: bookingForm.notes.trim() || null,
           total_amount: amount,
+          currency_code: companion.currency_code || companion.profiles?.preferred_currency || companion.profiles?.currency_code || 'INR',
+          country_code: companion.country_code || companion.profiles?.country_code || 'IN',
           status: 'pending'
         })
         .select('id')
