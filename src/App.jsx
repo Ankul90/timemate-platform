@@ -5040,13 +5040,16 @@ export default function App() {
                   className="tm-input"
                   type="datetime-local"
                   value={bookingForm.startTime}
-                  min={new Date().toISOString().slice(0, 16)}
-                  onChange={(e) =>
-                    setBookingForm({
-                      ...bookingForm,
-                      startTime: e.target.value
-                    })
-                  }
+                  min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
+                  step="900"
+                  onChange={(e) => {
+                    const nextStart = e.target.value;
+                    setBookingForm((previous) => ({
+                      ...previous,
+                      startTime: nextStart,
+                      endTime: previous.endTime && new Date(previous.endTime) > new Date(nextStart) ? previous.endTime : ''
+                    }));
+                  }}
                   required
                 />
 
@@ -5056,11 +5059,13 @@ export default function App() {
                   className="tm-input"
                   type="datetime-local"
                   value={bookingForm.endTime}
+                  min={bookingForm.startTime || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
+                  step="900"
                   onChange={(e) =>
-                    setBookingForm({
-                      ...bookingForm,
+                    setBookingForm((previous) => ({
+                      ...previous,
                       endTime: e.target.value
-                    })
+                    }))
                   }
                   required
                 />
