@@ -7585,3 +7585,12 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
   #root .tm-luxury-visual, #root .tm-luxury-visual > img { min-height: 330px; max-height: 420px; border-radius: 18px; }
   #root .tm-luxury-image-caption { left: 12px; bottom: 12px; padding: 9px 11px; }
 }
+
+/* Public homepage hero: real lifestyle scene, no floating promo badge */
+#root .tm-luxury-visual { position:relative; min-height:520px; overflow:hidden; border-radius:24px; background:#101a32; }
+#root .tm-luxury-visual > img { display:block; width:100%; height:100%; min-height:520px; max-height:650px; object-fit:cover; object-position:center; border-radius:24px; filter:brightness(.88) saturate(.94); }
+#root .tm-luxury-image-caption { display:none !important; }
+@media(max-width:680px) {
+ #root .tm-luxury-visual { min-height:340px; }
+ #root .tm-luxury-visual > img { min-height:340px; max-height:430px; }
+}
