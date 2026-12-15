@@ -863,7 +863,7 @@ export default function App() {
     : { explore: 'Explore', feed: 'Home Feed', connections: 'Connections', bookings: 'My Bookings', chat: 'Messages', apply: 'Become a Companion', application: 'My Application', profile: 'My Profile', settings: 'Settings', refresh: 'Refresh', calendar: 'Booking Calendar', schedule: 'SCHEDULE', localTime: "Bookings are shown in your device's local timezone.", enablePush: 'Enable push', pushEnabled: 'Device registered' };
 
   const t = (english, hindi) => uiLanguage === 'hi' ? hindi : english;
-  const languageDictionary = {"Explore":"खोजें","Home Feed":"होम फ़ीड","Connections":"कनेक्शन","My Bookings":"मेरी बुकिंग","Messages":"संदेश","Become a Companion":"कम्पैनियन बनें","My Application":"मेरा आवेदन","My Profile":"मेरी प्रोफ़ाइल","Settings":"सेटिंग्स","Refresh":"रीफ़्रेश","Booking Calendar":"बुकिंग कैलेंडर","Personal Settings":"व्यक्तिगत सेटिंग्स","Account & Website Activity":"खाता और वेबसाइट गतिविधि","Open My Profile":"मेरी प्रोफ़ाइल खोलें","Support Center":"सहायता केंद्र","Safety & Report a Concern":"सुरक्षा और शिकायत","Display Settings":"डिस्प्ले सेटिंग्स","App Language":"ऐप की भाषा","Language":"भाषा","Search":"खोजें","Search TimeMate users":"TimeMate उपयोगकर्ता खोजें","Filter by country":"देश के अनुसार फ़िल्टर करें","No bookings yet":"अभी कोई बुकिंग नहीं","Your booking requests will appear here.":"आपके बुकिंग अनुरोध यहाँ दिखाई देंगे।","No notifications":"कोई सूचना नहीं","Your updates will appear here.":"आपके अपडेट यहाँ दिखाई देंगे।","Notifications":"सूचनाएँ","Mark all read":"सभी को पढ़ा हुआ करें","Enable push":"पुश चालू करें","Push enabled":"पुश नोटिफ़िकेशन चालू हैं","Logout":"लॉग आउट","Save":"सेव करें","Cancel":"रद्द करें","Send":"भेजें","Delete":"हटाएँ","Profile":"प्रोफ़ाइल","Manage your personal information.":"अपनी व्यक्तिगत जानकारी प्रबंधित करें।","Start Date & Time":"शुरू होने की तारीख और समय","End Date & Time":"समाप्ति की तारीख और समय","Meeting location":"मिलने का स्थान","Send Booking Request":"बुकिंग अनुरोध भेजें","Incoming requests":"आने वाले अनुरोध","My connections":"मेरे कनेक्शन","Sent requests":"भेजे गए अनुरोध","Accept":"स्वीकार करें","Decline":"अस्वीकार करें","Connected":"जुड़ गए","Connect":"कनेक्ट करें","Subject":"विषय","Category":"श्रेणी","Message":"संदेश","Submit Support Ticket":"सहायता अनुरोध भेजें","My Support Requests":"मेरे सहायता अनुरोध","Website Theme":"वेबसाइट थीम","Dark":"डार्क","Light":"लाइट","Save Profile Song":"प्रोफ़ाइल गीत सेव करें","Open Song Link":"गीत लिंक खोलें","Photo Filters":"फ़ोटो फ़िल्टर","Reset Photo":"फ़ोटो रीसेट करें","Center":"केंद्र","Original":"मूल","Loading...":"लोड हो रहा है…","Saving...":"सेव हो रहा है…","Submitting…":"जमा हो रहा है…","Please try again.":"कृपया फिर से प्रयास करें।","Sign In":"साइन इन","Sign Up":"साइन अप","Already have an account?":"क्या आपका पहले से खाता है?","Don't have an account?":"क्या आपका खाता नहीं है?","Use Email Login":"ईमेल से लॉगिन करें","By continuing, you agree to use TimeMate responsibly.":"आगे बढ़कर, आप TimeMate का जिम्मेदारी से उपयोग करने के लिए सहमत हैं।","TimeMate is intended for adults aged 18 and above.":"TimeMate केवल 18 वर्ष और उससे अधिक आयु के वयस्कों के लिए है।","Welcome back":"वापसी पर स्वागत है","Create your account":"अपना खाता बनाएँ","Reset your password":"पासवर्ड रीसेट करें","Choose a new password":"नया पासवर्ड चुनें","Sign in with your Username and password.":"अपने ईमेल या पंजीकृत मोबाइल नंबर और पासवर्ड से लॉगिन करें।","Join TimeMate and discover new experiences.":"TimeMate से जुड़ें और नए अनुभव पाएँ।","Mobile Number":"मोबाइल नंबर","Mobile Number (with country code)":"मोबाइल नंबर (देश कोड सहित)","Email Address":"ईमेल पता","Password":"पासवर्ड","Create Password (minimum 8 characters)":"पासवर्ड बनाएँ (कम से कम 8 अक्षर)","Password (minimum 8 characters)":"पासवर्ड (कम से कम 8 अक्षर)","Enter your password":"अपना पासवर्ड दर्ज करें","Create a strong password":"मज़बूत पासवर्ड बनाएँ","Your city":"आपका शहर","Country":"देश","City":"शहर","Gender":"लिंग","Select your gender":"अपना लिंग चुनें","Date of Birth":"जन्म तिथि","How would you like to use TimeMate?":"आप TimeMate का उपयोग कैसे करना चाहते हैं?","Customer — Find and book companions":"ग्राहक — साथी खोजें और बुक करें","Companion — Offer your time and services":"कम्पैनियन — अपना समय और सेवाएँ दें","Both — Use both experiences":"दोनों — दोनों सुविधाओं का उपयोग करें","Please wait...":"कृपया प्रतीक्षा करें…","Create Mobile Account":"मोबाइल खाता बनाएँ","Create Email Account":"ईमेल खाता बनाएँ","Login with Password":"पासवर्ड से लॉगिन करें","Email + Password":"ईमेल + पासवर्ड","Mobile + Password":"मोबाइल + पासवर्ड","Forgot password?":"पासवर्ड भूल गए?","Use your registered, verified mobile number with country code. Sign in directly with your password — no OTP.":"देश कोड सहित अपना पंजीकृत और सत्यापित मोबाइल नंबर उपयोग करें। बिना OTP के सीधे पासवर्ड से लॉगिन करें।","Create your account with this mobile number and password. Use country code.":"इस मोबाइल नंबर और पासवर्ड से अपना खाता बनाएँ। देश कोड अवश्य जोड़ें।","Previous month":"पिछला महीना","Next month":"अगला महीना","Scheduled booking on this date":"इस तारीख पर बुकिंग निर्धारित है","Booking details":"बुकिंग विवरण","Booking status":"बुकिंग स्थिति","Pending":"लंबित","Confirmed":"पुष्टि हो गई","Rejected":"अस्वीकार","Cancelled":"रद्द","Completed":"पूरी हुई","Search messages":"संदेश खोजें","Type a message...":"संदेश लिखें…","Reply":"जवाब दें","Forward":"फ़ॉरवर्ड करें","Report":"रिपोर्ट करें","Block user":"यूज़र को ब्लॉक करें","Online":"ऑनलाइन","Last seen":"अंतिम बार सक्रिय","No messages yet":"अभी कोई संदेश नहीं","Write a comment...":"कमेंट लिखें…","Create post":"पोस्ट बनाएँ","What's on your mind?":"आपके मन में क्या है?","Like":"पसंद करें","Comment":"कमेंट","Share":"शेयर करें","Edit":"संपादित करें","Delete post":"पोस्ट हटाएँ","Edit Profile":"प्रोफ़ाइल संपादित करें","Full Name":"पूरा नाम","Bio":"परिचय","Interests":"रुचियाँ","Looking For":"क्या खोज रहे हैं","Save Profile":"प्रोफ़ाइल सेव करें","Upload Photo":"फ़ोटो अपलोड करें","Change Photo":"फ़ोटो बदलें","Owner Dashboard":"ओनर डैशबोर्ड","Users":"यूज़र","Manage Users":"यूज़र प्रबंधित करें","Disable Account":"खाता बंद करें","Enable Account":"खाता चालू करें","Account Status":"खाते की स्थिति","Verification":"सत्यापन","Approve":"मंज़ूर करें","Reject":"अस्वीकार करें","Preparing your experience...":"आपका अनुभव तैयार किया जा रहा है…","meaningful moments.":"यादगार पल।","Safety-focused platform":"सुरक्षा को प्राथमिकता देने वाला प्लेटफ़ॉर्म","Community of adults 18+":"18+ वयस्कों का समुदाय","Simple booking experience":"आसान बुकिंग अनुभव","Create Login ID":"लॉगिन आईडी बनाएँ","3–30 characters. Use letters, numbers, dots or hyphens. This ID stays separate from your display name and mobile number.":"3–30 अक्षर। अक्षर, अंक, डॉट या हाइफ़न इस्तेमाल करें। यह आईडी आपके नाम और मोबाइल नंबर से अलग रहेगी।","Male":"पुरुष","Female":"महिला","Other":"अन्य","Prefer not to say":"बताना नहीं चाहते","Time Zone":"समय क्षेत्र","Select your city time zone":"अपने शहर का समय क्षेत्र चुनें","Choose the time zone used in your city so booking times are accurate.":"बुकिंग का समय सही दिखाने के लिए अपने शहर का समय क्षेत्र चुनें।","Login ID":"लॉगिन आईडी","Use your own Login ID and password. Your mobile number is not your account ID.":"अपनी लॉगिन आईडी और पासवर्ड इस्तेमाल करें। आपका मोबाइल नंबर अकाउंट आईडी नहीं है।","Recovery Email Address":"रिकवरी ईमेल पता","Mobile Number (optional, with country code)":"मोबाइल नंबर (वैकल्पिक, देश कोड सहित)","Verified Email Address":"सत्यापित ईमेल पता","New Password":"नया पासवर्ड","Confirm New Password":"नए पासवर्ड की पुष्टि करें","Login ID + Password":"लॉगिन आईडी + पासवर्ड","Account access uses your registered email and password.":"अकाउंट में प्रवेश के लिए आपका पंजीकृत ईमेल और पासवर्ड इस्तेमाल होता है।","TimeMate is under maintenance":"TimeMate का रखरखाव चल रहा है","We are making improvements. Please check back soon.":"हम सुधार कर रहे हैं। कृपया थोड़ी देर बाद फिर देखें।","Sign Out":"साइन आउट","All features":"सभी सुविधाएँ","Explore every section":"हर सेक्शन देखें","Current":"वर्तमान","Account & preferences":"अकाउंट और प्राथमिकताएँ","Settings & preferences":"सेटिंग्स और प्राथमिकताएँ","Enable notifications":"नोटिफ़िकेशन चालू करें","Log out":"लॉग आउट","TimeMate · Connect. Explore. Enjoy.":"TimeMate · जुड़ें। खोजें। आनंद लें।","TIMEMATE COMMUNITY":"TIMEMATE समुदाय","Your":"आपकी","Home Feed.":"होम फ़ीड।","Share a moment, meet people and discover the TimeMate community.":"अपने पल साझा करें, लोगों से मिलें और TimeMate समुदाय को जानें।","Music received from another app":"दूसरे ऐप से संगीत प्राप्त हुआ","Dismiss":"हटाएँ","Your browser does not support audio playback.":"आपका ब्राउज़र ऑडियो चलाने का समर्थन नहीं करता।","All countries":"सभी देश","Filter by activity":"गतिविधि के अनुसार फ़िल्टर करें","All activities":"सभी गतिविधियाँ","Explore Companions":"कम्पैनियन खोजें","Companion":"कम्पैनियन","/ hour":"/ घंटा","OWNER ONLY · USER RECORD":"केवल ओनर · यूज़र रिकॉर्ड","Full name":"पूरा नाम","Account type":"अकाउंट का प्रकार","Date of birth":"जन्म तिथि","Account status":"अकाउंट की स्थिति","Joined":"जुड़े","User ID":"यूज़र आईडी","Looking for":"क्या खोज रहे हैं","Request a Booking":"बुकिंग अनुरोध करें","Meeting Location":"मिलने का स्थान","Additional Notes":"अतिरिक्त जानकारी","Payments & Wallet":"भुगतान और वॉलेट","View verified customer payments, companion earnings, wallet activity and payout requests.":"सत्यापित ग्राहक भुगतान, कम्पैनियन की कमाई, वॉलेट गतिविधि और निकासी अनुरोध देखें।","Payment History":"भुगतान इतिहास","No verified payment records are available for this account yet.":"इस अकाउंट के लिए अभी कोई सत्यापित भुगतान रिकॉर्ड उपलब्ध नहीं है।","Companion Wallet & Payouts":"कम्पैनियन वॉलेट और निकासी","Your available balance comes from verified customer payments, less payout holds. Earnings are released after both sides confirm booking completion. Payouts are reviewed by the Owner. Never enter bank passwords, OTPs or card details.":"आपका उपलब्ध बैलेंस सत्यापित ग्राहक भुगतानों से बनता है, जिसमें लंबित निकासी रोकी जाती है। दोनों पक्षों द्वारा बुकिंग पूरी होने की पुष्टि के बाद कमाई जारी होती है। निकासी की समीक्षा ओनर करते हैं। बैंक पासवर्ड, OTP या कार्ड विवरण कभी दर्ज न करें।","Available wallet balance":"उपलब्ध वॉलेट बैलेंस","Eligible balance for payout request":"निकासी अनुरोध के लिए उपलब्ध बैलेंस","Pending booking earnings":"लंबित बुकिंग कमाई","Awaiting booking completion confirmation":"बुकिंग पूरी होने की पुष्टि का इंतज़ार","Requested amount (INR)":"अनुरोधित राशि (INR)","UPI ID (bank payouts will be enabled with RazorpayX)":"UPI आईडी (बैंक निकासी RazorpayX से उपलब्ध होगी)","Wallet Activity":"वॉलेट गतिविधि","Verified booking earnings will appear here after customer payment and completion.":"ग्राहक भुगतान और बुकिंग पूरी होने के बाद सत्यापित कमाई यहाँ दिखाई देगी।","My Payout Requests":"मेरे निकासी अनुरोध","No payout requests submitted yet.":"अभी तक कोई निकासी अनुरोध नहीं भेजा गया।","Meeting location:":"मिलने का स्थान:","Customer notes:":"ग्राहक की जानकारी:","Awaiting your completion confirmation":"आपकी पूर्णता पुष्टि का इंतज़ार","Waiting for the companion to mark this service complete.":"कम्पैनियन द्वारा सेवा पूरी चिह्नित करने का इंतज़ार।","Completion submitted · Waiting for customer confirmation":"पूर्णता भेज दी गई · ग्राहक की पुष्टि का इंतज़ार","Payment received:":"भुगतान प्राप्त हुआ:","YOUR COMMUNITY":"आपका समुदाय","Manage connection requests and people you have connected with.":"कनेक्शन अनुरोध और जुड़े हुए लोगों को प्रबंधित करें।","You have no new connection requests.":"आपके पास कोई नया कनेक्शन अनुरोध नहीं है।","Accepted connections will appear here.":"स्वीकार किए गए कनेक्शन यहाँ दिखाई देंगे।","No pending sent requests.":"भेजे गए कोई लंबित अनुरोध नहीं हैं।","Full Profile Access Requests":"पूरी प्रोफ़ाइल देखने के अनुरोध","No pending full-profile requests.":"पूरी प्रोफ़ाइल के कोई लंबित अनुरोध नहीं हैं।","Requests permission to view your full profile, posts and updates.":"आपकी पूरी प्रोफ़ाइल, पोस्ट और अपडेट देखने की अनुमति माँग रहे हैं।","Full profile access is active":"पूरी प्रोफ़ाइल की अनुमति सक्रिय है","You can revoke this member's access anytime.":"आप इस सदस्य की अनुमति कभी भी वापस ले सकते हैं।","Member Profile":"सदस्य की प्रोफ़ाइल","About":"परिचय","Posts & updates":"पोस्ट और अपडेट","Loading posts…":"पोस्ट लोड हो रही हैं…","No posts shared yet.":"अभी कोई पोस्ट साझा नहीं की गई।","Posts and updates are locked":"पोस्ट और अपडेट लॉक हैं","Ask this member for permission to view their complete profile and posts.":"इस सदस्य से उनकी पूरी प्रोफ़ाइल और पोस्ट देखने की अनुमति माँगें।","Access request pending":"अनुमति अनुरोध लंबित है","Request declined":"अनुरोध अस्वीकार किया गया","Private Messages":"निजी संदेश","People":"लोग","No active members found. Try another name or city.":"कोई सक्रिय सदस्य नहीं मिला। कोई दूसरा नाम या शहर खोजें।","Request sent":"अनुरोध भेज दिया गया","Chats":"चैट","No chats yet":"अभी कोई चैट नहीं","Search a member above and send a connection request. Chat starts after acceptance.":"ऊपर किसी सदस्य को खोजकर कनेक्शन अनुरोध भेजें। स्वीकार होने के बाद चैट शुरू होगी।","Your conversations":"आपकी बातचीत","Select a chat from the left, or search for a TimeMate member above to connect.":"बाईं ओर चैट चुनें या जुड़ने के लिए ऊपर TimeMate सदस्य खोजें।","Private chat":"निजी चैट","Block":"ब्लॉक करें","↗ Forwarded":"↗ फ़ॉरवर्ड किया गया","MESSAGE ACTIONS":"मैसेज विकल्प","Manage message":"मैसेज प्रबंधित करें","Choose what you want to do with this message.":"इस मैसेज के लिए कार्रवाई चुनें।","SELECTED MESSAGE":"चुना गया मैसेज","ADD A REACTION":"रिएक्शन जोड़ें","Edit message":"मैसेज संपादित करें","Correct a typo or update your text":"टाइपो सुधारें या अपना टेक्स्ट अपडेट करें","Send this text to a connection":"यह टेक्स्ट किसी कनेक्शन को भेजें","Reply to this message":"इस मैसेज का जवाब दें","Delete for me":"मेरे लिए हटाएँ","Remove it only from your chat":"इसे केवल अपनी चैट से हटाएँ","Delete for everyone":"सभी के लिए हटाएँ","Remove your message for both people":"अपना मैसेज दोनों लोगों की चैट से हटाएँ","Companion Profile Photo":"कम्पैनियन प्रोफ़ाइल फ़ोटो","No photo uploaded":"कोई फ़ोटो अपलोड नहीं की गई","Use a clear photo of yourself. JPG, PNG or WEBP, maximum 5 MB.":"अपनी साफ़ फ़ोटो इस्तेमाल करें। JPG, PNG या WEBP, अधिकतम 5 MB।","About You":"आपके बारे में","Your City":"आपका शहर","Activities You Offer":"आपकी उपलब्ध गतिविधियाँ","Hourly Rate":"प्रति घंटे की दर","Activities":"गतिविधियाँ","Submitted":"जमा किया गया","Identity Verification":"पहचान सत्यापन","Your document is private and visible only to you and the authorized Owner.":"आपका दस्तावेज़ निजी है और केवल आपको तथा अधिकृत ओनर को दिखाई देता है।","Latest submission:":"नवीनतम सबमिशन:","Accepted: JPG, PNG, WEBP or PDF · Maximum 10 MB":"स्वीकार्य: JPG, PNG, WEBP या PDF · अधिकतम 10 MB","Submit for Verification":"सत्यापन के लिए जमा करें","Your document is under Owner review. You can submit another document after this review is complete.":"आपका दस्तावेज़ ओनर की समीक्षा में है। समीक्षा पूरी होने के बाद आप दूसरा दस्तावेज़ जमा कर सकते हैं।","Your identity has been verified by TimeMate.":"TimeMate द्वारा आपकी पहचान सत्यापित की गई है।","Your last verification was rejected. Please submit a clear, valid document again.":"आपका पिछला सत्यापन अस्वीकार हुआ। कृपया दोबारा साफ़ और मान्य दस्तावेज़ जमा करें।","Tap your photo to view it. Edit option appears after opening.":"फ़ोटो देखने के लिए उस पर टैप करें। खोलने के बाद एडिट विकल्प दिखेगा।","Profile Photo":"प्रोफ़ाइल फ़ोटो","Your TimeMate display picture":"आपकी TimeMate डिस्प्ले फ़ोटो","Edit Profile Photo":"प्रोफ़ाइल फ़ोटो संपादित करें","Crop to a square, zoom in or out, and apply a filter.":"फ़ोटो को चौकोर काटें, ज़ूम करें और फ़िल्टर लगाएँ।","Photo ko preview ke andar ungli se pakadkar upar, niche, daye ya baye move karein.":"फ़ोटो को प्रीव्यू में उंगली से पकड़कर ऊपर, नीचे, दाएँ या बाएँ ले जाएँ।","Email Address (Optional)":"ईमेल पता (वैकल्पिक)","Account Mode":"अकाउंट मोड","You can change this choice anytime. Companion features remain subject to verification and approval.":"आप यह विकल्प कभी भी बदल सकते हैं। कम्पैनियन सुविधाओं के लिए सत्यापन और स्वीकृति लागू रहेगी।","Select the time zone for your city. This is used to display booking times correctly.":"अपने शहर का समय क्षेत्र चुनें। इससे बुकिंग का समय सही दिखेगा।","State / Region":"राज्य / क्षेत्र","Use for profile song":"प्रोफ़ाइल गीत के रूप में इस्तेमाल करें","Add a song link that represents you. It will be saved with your social profile.":"अपने व्यक्तित्व को दर्शाने वाला गीत लिंक जोड़ें। यह आपकी सोशल प्रोफ़ाइल में सेव होगा।","Song Title":"गीत का नाम","Song Link (HTTPS)":"गीत लिंक (HTTPS)","Or Upload Music From Your Device (maximum 15 MB)":"या अपने डिवाइस से संगीत अपलोड करें (अधिकतम 15 MB)","Manage your TimeMate account experience and display preferences. These choices are saved on this device.":"अपने TimeMate अकाउंट और डिस्प्ले प्राथमिकताएँ प्रबंधित करें। ये विकल्प इस डिवाइस पर सेव होंगे।","English":"अंग्रेज़ी","हिन्दी":"हिन्दी","Update your personal details, profile photo and profile song from your profile page.":"अपनी प्रोफ़ाइल से व्यक्तिगत जानकारी, फ़ोटो और प्रोफ़ाइल गीत अपडेट करें।","Your bookings, messages and account activity remain protected by your TimeMate account permissions.":"आपकी बुकिंग, संदेश और अकाउंट गतिविधि TimeMate की अनुमतियों से सुरक्षित रहती है।","Send a request to the TimeMate team and track replies from the Owner.":"TimeMate टीम को अनुरोध भेजें और ओनर के जवाब देखें।","General":"सामान्य","Account":"अकाउंट","Payment":"भुगतान","Safety":"सुरक्षा","Technical issue":"तकनीकी समस्या","You have not submitted any support tickets yet.":"आपने अभी तक कोई सहायता अनुरोध नहीं भेजा।","TimeMate Owner reply":"TimeMate ओनर का जवाब","Report unsafe behaviour or a concern about a companion. Share factual details; urgent danger should be reported to local emergency services.":"असुरक्षित व्यवहार या कम्पैनियन से जुड़ी चिंता की रिपोर्ट करें। तथ्य साझा करें; तत्काल खतरे में स्थानीय आपातकालीन सेवाओं से संपर्क करें।","Companion to report":"जिस कम्पैनियन की रिपोर्ट करनी है","Select a companion":"कम्पैनियन चुनें","Concern type":"समस्या का प्रकार","Harassment":"उत्पीड़न","Fake profile":"नकली प्रोफ़ाइल","Unsafe behaviour":"असुरक्षित व्यवहार","Scam or fraud":"धोखाधड़ी","Inappropriate content":"अनुचित सामग्री","Describe what happened":"बताएँ कि क्या हुआ","My Safety Reports":"मेरी सुरक्षा रिपोर्ट","You have not submitted any safety reports.":"आपने अभी तक कोई सुरक्षा रिपोर्ट नहीं भेजी।","Owner update":"ओनर अपडेट","Use device setting":"डिवाइस सेटिंग इस्तेमाल करें","Accent Colour":"एक्सेंट रंग","Font Size":"फ़ॉन्ट आकार","Small":"छोटा","Medium":"मध्यम","Large":"बड़ा","Layout Spacing":"लेआउट स्पेसिंग","Comfortable":"आरामदायक","Compact":"कॉम्पैक्ट","Display preferences apply across the TimeMate website on this device. They do not change other members' settings.":"डिस्प्ले प्राथमिकताएँ इस डिवाइस पर पूरी TimeMate वेबसाइट पर लागू होंगी। इससे दूसरे सदस्यों की सेटिंग नहीं बदलेगी।","TIMEMATE · FOUNDER CONTROL CENTER":"TIMEMATE · संस्थापक नियंत्रण केंद्र","Manage your platform, review activity and control your business from one place.":"अपने प्लेटफ़ॉर्म को प्रबंधित करें, गतिविधि देखें और एक ही जगह से व्यवसाय नियंत्रित करें।","Owner access":"ओनर एक्सेस","BUSINESS MANAGEMENT":"व्यवसाय प्रबंधन","Founder controls":"संस्थापक नियंत्रण","Financial settings and payout approvals are reserved for your Owner account.":"वित्तीय सेटिंग्स और निकासी स्वीकृति केवल आपके ओनर अकाउंट के लिए हैं।","BUSINESS OVERVIEW":"व्यवसाय का सारांश","Here is the current live activity available from your connected database.":"आपके जुड़े डेटाबेस में उपलब्ध वर्तमान गतिविधि यहाँ है।","Live database summary":"लाइव डेटाबेस सारांश","Total registered users":"कुल पंजीकृत यूज़र","Profiles currently loaded":"अभी लोड की गई प्रोफ़ाइलें","Companion applications":"कम्पैनियन आवेदन","Total bookings":"कुल बुकिंग","Booking records currently loaded":"अभी लोड किए गए बुकिंग रिकॉर्ड","Not connected":"कनेक्ट नहीं है","Payment engine setup pending · No fake revenue shown":"भुगतान सिस्टम सेटअप लंबित · नकली कमाई नहीं दिखाई जाती","Pending identity checks":"लंबित पहचान जाँच","Documents awaiting Owner review":"ओनर की समीक्षा का इंतज़ार करते दस्तावेज़","Open support tickets":"खुले सहायता अनुरोध","Member requests needing attention":"ध्यान देने योग्य सदस्य अनुरोध","Active safety reports":"सक्रिय सुरक्षा रिपोर्ट","Reports still under review":"समीक्षा में मौजूद रिपोर्ट","Pending payout requests":"लंबित निकासी अनुरोध","Manual requests awaiting review":"मैन्युअल समीक्षा के इंतज़ार में अनुरोध","Review new applications and account status.":"नए आवेदन और अकाउंट की स्थिति देखें।","No companion applications found.":"कोई कम्पैनियन आवेदन नहीं मिला।","Latest booking activity from the database.":"डेटाबेस की नवीनतम बुकिंग गतिविधि।","No booking records found.":"कोई बुकिंग रिकॉर्ड नहीं मिला।","Business systems status":"व्यवसाय सिस्टम की स्थिति","Owner tools currently available in this dashboard. Payment collection and automated transfers still require a payment provider integration.":"इस डैशबोर्ड में उपलब्ध ओनर टूल। भुगतान लेना और ऑटोमैटिक ट्रांसफर के लिए भुगतान प्रदाता इंटीग्रेशन अभी आवश्यक है।","Registered users":"पंजीकृत यूज़र","Profiles currently available in TimeMate.":"TimeMate में अभी उपलब्ध प्रोफ़ाइलें।","Name":"नाम","Account ID":"अकाउंट आईडी","Owner actions":"ओनर की कार्रवाइयाँ","Companion management":"कम्पैनियन प्रबंधन","Approve, reject or suspend companion applications.":"कम्पैनियन आवेदन स्वीकृत, अस्वीकार या निलंबित करें।","Applicant":"आवेदक","Hourly rate":"प्रति घंटे की दर","Status":"स्थिति","Identity verification queue":"पहचान सत्यापन कतार","Private documents submitted by companions for Owner review.":"ओनर की समीक्षा के लिए कम्पैनियन द्वारा जमा निजी दस्तावेज़।","No identity verification submissions yet.":"अभी तक कोई पहचान सत्यापन दस्तावेज़ जमा नहीं हुआ।","Booking management":"बुकिंग प्रबंधन","Current booking records. Payment status will be connected with the payment engine.":"वर्तमान बुकिंग रिकॉर्ड। भुगतान की स्थिति भुगतान सिस्टम से जोड़ी जाएगी।","Customer":"ग्राहक","Amount":"राशि","Date":"तारीख","Platform Settings":"प्लेटफ़ॉर्म सेटिंग्स","Control TimeMate website behaviour. Changes are saved securely to Supabase.":"TimeMate वेबसाइट का व्यवहार नियंत्रित करें। बदलाव सुरक्षित रूप से Supabase में सेव होते हैं।","Loading saved platform settings…":"सेव की गई प्लेटफ़ॉर्म सेटिंग्स लोड हो रही हैं…","General Website":"सामान्य वेबसाइट","Website Name":"वेबसाइट का नाम","Support Email":"सहायता ईमेल","Access & Availability":"एक्सेस और उपलब्धता","Community & Trust":"समुदाय और भरोसा","Display & Appearance":"डिस्प्ले और रूप-रंग","Primary Accent Colour":"मुख्य एक्सेंट रंग","Default Member Home Page":"सदस्य का डिफ़ॉल्ट होम पेज","These options control the appearance and first screen shown to members. Changes apply after saving and refreshing the website.":"ये विकल्प सदस्यों को दिखने वाले रूप और पहले पेज को नियंत्रित करते हैं। सेव और रिफ़्रेश करने के बाद बदलाव लागू होंगे।","Activities & Categories":"गतिविधियाँ और श्रेणियाँ","Manage the activities companions can select in their applications.":"कम्पैनियन अपने आवेदन में जो गतिविधियाँ चुन सकते हैं, उन्हें प्रबंधित करें।","How do I book a companion?":"मैं कम्पैनियन की बुकिंग कैसे करूँ?","Open my bookings":"मेरी बुकिंग खोलें","How do I update my profile?":"मैं अपनी प्रोफ़ाइल कैसे अपडेट करूँ?","TimeMate AI":"TimeMate AI","Your app guide":"आपका ऐप गाइड","Hello! I’m your TimeMate AI.":"नमस्ते! मैं आपका TimeMate AI हूँ।","Ask me how to use TimeMate. You can type or use the microphone.":"TimeMate इस्तेमाल करने के बारे में पूछें। आप टाइप कर सकते हैं या माइक्रोफ़ोन इस्तेमाल कर सकते हैं।","Thinking…":"सोच रहा हूँ…","AI answers may be imperfect. Sensitive actions always need confirmation.":"AI के जवाब हमेशा सही हों, यह ज़रूरी नहीं। संवेदनशील कार्रवाइयों के लिए पुष्टि आवश्यक है।","Ask TimeMate anything…":"TimeMate से कुछ भी पूछें…","Read this reply aloud":"यह जवाब बोलकर सुनें","Read latest reply aloud":"नवीनतम जवाब बोलकर सुनें","Stop speaking":"बोलना बंद करें","Close assistant":"असिस्टेंट बंद करें","Voice playback is not supported in this browser.":"इस ब्राउज़र में आवाज़ चलाने की सुविधा उपलब्ध नहीं है।","Voice input is not supported in this browser. Please use Chrome or type your message.":"इस ब्राउज़र में आवाज़ से लिखने की सुविधा नहीं है। Chrome इस्तेमाल करें या संदेश टाइप करें।","Voice message captured. Press Send when ready.":"आवाज़ से संदेश दर्ज हो गया। तैयार होने पर भेजें।","Microphone could not hear you. Check microphone permission and try again.":"माइक्रोफ़ोन आपकी आवाज़ नहीं सुन पाया। अनुमति जाँचें और फिर प्रयास करें।","Listening… Speak now.":"सुन रहा हूँ… अब बोलें।","Could not start the microphone. Please try again.":"माइक्रोफ़ोन शुरू नहीं हो सका। फिर प्रयास करें।","Please sign in to use your personal AI assistant.":"अपने AI असिस्टेंट का उपयोग करने के लिए साइन इन करें।","AI service is not connected yet. Please ask the TimeMate Owner to finish AI setup.":"AI सेवा अभी कनेक्ट नहीं है। TimeMate ओनर से AI सेटअप पूरा करने को कहें।","Send message":"संदेश भेजें","Open TimeMate AI Assistant":"TimeMate AI असिस्टेंट खोलें","AI Help":"AI सहायता","Add a new activity":"नई गतिविधि जोड़ें","Add Category":"श्रेणी जोड़ें","Maximum 40 categories. Category names are saved in the existing secure platform settings record.":"अधिकतम 40 श्रेणियाँ। श्रेणी के नाम मौजूदा सुरक्षित प्लेटफ़ॉर्म सेटिंग्स में सेव होते हैं।","Active activities":"सक्रिय गतिविधियाँ","Save Activity Categories":"गतिविधि श्रेणियाँ सेव करें","Review member requests, reply, set priority and track resolution.":"सदस्यों के अनुरोध देखें, जवाब दें, प्राथमिकता तय करें और समाधान की स्थिति ट्रैक करें।","Refresh tickets":"टिकट रीफ़्रेश करें","No support tickets have been submitted yet.":"अभी तक कोई सहायता टिकट जमा नहीं किया गया।","Low":"कम","Normal":"सामान्य","High":"उच्च","Urgent":"तत्काल","Open":"खुला","In progress":"प्रगति में","Resolved":"हल किया गया","Closed":"बंद","Previous Owner reply":"ओनर का पिछला जवाब","Reply to member":"सदस्य को जवाब दें","Send reply":"जवाब भेजें","Mark resolved":"हल हुआ चिह्नित करें","Revenue & Finance":"राजस्व और वित्त","Verified Razorpay payments, platform commission and companion earnings.":"सत्यापित Razorpay भुगतान, प्लेटफ़ॉर्म कमीशन और कम्पैनियन की कमाई।","Verified Razorpay payments":"सत्यापित Razorpay भुगतान","Snapshot rate saved per booking":"हर बुकिंग के लिए सेव की गई दर","Companion net earnings":"कम्पैनियन की शुद्ध कमाई","Net companion share after commission; available after completion":"कमीशन के बाद कम्पैनियन का हिस्सा; बुकिंग पूरी होने पर उपलब्ध","Current commission rate":"वर्तमान कमीशन दर","Applies to new payment orders":"नए भुगतान ऑर्डर पर लागू","Total booking value":"कुल बुकिंग मूल्य","Completed booking value":"पूरी हुई बुकिंग का मूल्य","Pending booking value":"लंबित बुकिंग का मूल्य","Confirmed booking value":"पुष्ट बुकिंग का मूल्य","Commission settings":"कमीशन सेटिंग्स","Change the rate for future payment orders only. Existing bookings keep their saved commission snapshot.":"यह दर केवल भविष्य के भुगतान ऑर्डर के लिए बदलें। मौजूदा बुकिंग की सेव की गई कमीशन दर नहीं बदलेगी।","Save commission":"कमीशन सेव करें","Booking status summary":"बुकिंग स्थिति सारांश","Payment & commission status":"भुगतान और कमीशन की स्थिति","These totals come from server-verified Razorpay payment records. Refunds are not yet automated; review refund requests separately before making manual gateway refunds.":"ये कुल आँकड़े सर्वर द्वारा सत्यापित Razorpay भुगतान रिकॉर्ड से आते हैं। रिफंड अभी ऑटोमैटिक नहीं हैं; मैन्युअल रिफंड से पहले अनुरोध अलग से जाँचें।","Collected payments":"प्राप्त भुगतान","Recorded refunds":"दर्ज रिफंड","Not integrated yet":"अभी इंटीग्रेट नहीं है","A customer payment is captured after booking confirmation. Companion funds remain pending until both parties confirm completion; only then are they available for payout.":"बुकिंग की पुष्टि के बाद ग्राहक का भुगतान लिया जाता है। दोनों पक्षों की पूर्णता पुष्टि तक कम्पैनियन की राशि लंबित रहती है; उसके बाद ही निकासी के लिए उपलब्ध होती है।","Recent booking ledger":"हाल की बुकिंग लेज़र","No booking records available.":"कोई बुकिंग रिकॉर्ड उपलब्ध नहीं है।","Booking date":"बुकिंग की तारीख","Companion Wallet Payouts":"कम्पैनियन वॉलेट निकासी","Review requests backed by reserved wallet funds. Complete supported transfer and save its reference.":"आरक्षित वॉलेट राशि से समर्थित अनुरोधों की समीक्षा करें। उपलब्ध ट्रांसफर पूरा करें और उसका रेफ़रेंस सेव करें।","Refresh payout requests":"निकासी अनुरोध रीफ़्रेश करें","Only verified wallet balances can be requested. Owner must complete the external transfer through an approved payout provider and record the transaction reference. Automated bank payouts are not enabled.":"केवल सत्यापित वॉलेट बैलेंस की निकासी माँगी जा सकती है। ओनर को स्वीकृत भुगतान प्रदाता के माध्यम से बाहरी ट्रांसफर पूरा करके ट्रांज़ैक्शन रेफ़रेंस दर्ज करना होगा। ऑटोमैटिक बैंक निकासी चालू नहीं है।","No payout requests have been submitted.":"कोई निकासी अनुरोध जमा नहीं किया गया।","Owner note":"ओनर नोट","External payment reference (required to mark paid)":"बाहरी भुगतान रेफ़रेंस (भुगतान चिह्नित करने के लिए आवश्यक)","Mark Paid":"भुगतान पूरा चिह्नित करें","Safety & Verification":"सुरक्षा और सत्यापन","Review identity checks and member safety reports. Use suspension controls carefully and investigate before taking action.":"पहचान जाँच और सदस्य सुरक्षा रिपोर्ट देखें। निलंबन नियंत्रण सावधानी से इस्तेमाल करें और कार्रवाई से पहले जाँच करें।","Refresh safety data":"सुरक्षा डेटा रीफ़्रेश करें","No identity verification submissions found.":"पहचान सत्यापन के कोई दस्तावेज़ नहीं मिले।","Member safety reports":"सदस्य सुरक्षा रिपोर्ट","No safety reports have been submitted.":"कोई सुरक्षा रिपोर्ट जमा नहीं की गई।","Priority":"प्राथमिकता","Investigating":"जाँच जारी","Dismissed":"खारिज किया गया","Internal Owner note":"आंतरिक ओनर नोट","Save Owner note":"ओनर नोट सेव करें","Countries &amp; Currencies":"देश और मुद्राएँ","Choose supported countries and the default country for new visitors.":"समर्थित देश और नए आगंतुकों के लिए डिफ़ॉल्ट देश चुनें।","Enable at least one country. Currency codes are assigned from this supported list.":"कम से कम एक देश चालू रखें। मुद्रा कोड इस समर्थित सूची से लिए जाते हैं।","Default country for new visitors":"नए आगंतुकों के लिए डिफ़ॉल्ट देश","Default currency:":"डिफ़ॉल्ट मुद्रा:",". Currency conversion and localized payment processing are not connected yet.":"। मुद्रा रूपांतरण और स्थानीय भुगतान प्रक्रिया अभी कनेक्ट नहीं हैं।","Connect. Explore. Enjoy.":"जुड़ें। खोजें। आनंद लें।","Adults 18+ only":"केवल 18+ वयस्क","Countries & Currencies":"देश और मुद्राएँ","Booking":"बुकिंग","TimeMate commission":"TimeMate कमीशन","Only verified wallet balances can be requested. Owner must complete the external transfer through an approved payout provider and record the transaction reference. Automated RazorpayX payouts require separate activation and credentials.":"केवल सत्यापित वॉलेट बैलेंस की निकासी माँगी जा सकती है। ओनर को स्वीकृत भुगतान प्रदाता से बाहरी ट्रांसफर पूरा करके ट्रांज़ैक्शन रेफ़रेंस दर्ज करना होगा। ऑटोमैटिक RazorpayX निकासी के लिए अलग सक्रियण और क्रेडेंशियल आवश्यक हैं।","TimeMate":"TimeMate","TimeMate.":"TimeMate.","pending":"लंबित","confirmed":"पुष्ट","rejected":"अस्वीकृत","cancelled":"रद्द","completed":"पूर्ण","approved":"स्वीकृत","suspended":"निलंबित","active":"सक्रिय","disabled":"बंद","inactive":"निष्क्रिय","verified":"सत्यापित","unverified":"असत्यापित","Customer / Member":"ग्राहक / सदस्य","No public about information added.":"कोई सार्वजनिक परिचय नहीं जोड़ा गया।","No interests added.":"कोई रुचि नहीं जोड़ी गई।","Not specified.":"निर्दिष्ट नहीं।","Connected member":"जुड़ा हुआ सदस्य","Member":"सदस्य","Loading":"लोड हो रहा है…","Retry":"फिर प्रयास करें","View ID":"आईडी देखें","Archive":"आर्काइव करें","Copy":"कॉपी करें","Unblock":"अनब्लॉक करें","Search members":"सदस्य खोजें","Search chats":"चैट खोजें","Search by name or city":"नाम या शहर से खोजें","No results found":"कोई परिणाम नहीं मिला","Email":"ईमेल","Phone":"फ़ोन","Account created. Your Login ID is ready.":"अकाउंट बन गया। आपकी लॉगिन आईडी तैयार है।","Account created. Verify your email, then sign in with your Login ID and password.":"अकाउंट बन गया। ईमेल सत्यापित करें, फिर लॉगिन आईडी और पासवर्ड से साइन इन करें।","Mobile account created. You can sign in using your mobile number and password.":"मोबाइल अकाउंट बन गया। आप मोबाइल नंबर और पासवर्ड से साइन इन कर सकते हैं।","Mobile account submitted. If phone confirmation is enabled in Supabase, verify the number once before password login.":"मोबाइल अकाउंट अनुरोध भेज दिया गया। यदि Supabase में फ़ोन पुष्टि चालू है, तो पासवर्ड से लॉगिन करने से पहले नंबर सत्यापित करें।","Email account created. Your TimeMate account is ready.":"ईमेल अकाउंट बन गया। आपका TimeMate अकाउंट तैयार है।","Signup submitted. Check your email and confirm the verification link before signing in.":"साइनअप अनुरोध भेज दिया गया। साइन इन करने से पहले ईमेल में सत्यापन लिंक खोलें।","OTP sent. Enter the 6-digit code to continue.":"OTP भेज दिया गया। आगे बढ़ने के लिए 6 अंकों का कोड दर्ज करें।","Please check your details and try again.":"कृपया अपनी जानकारी जाँचें और फिर प्रयास करें।","Profile updated successfully.":"प्रोफ़ाइल सफलतापूर्वक अपडेट हुई।","e.g. prasad.official":"उदाहरण: prasad.official","Enter your full name":"अपना पूरा नाम दर्ज करें","Enter your Login ID":"अपनी लॉगिन आईडी दर्ज करें","you@example.com":"you@example.com","+91 98765 43210":"+91 98765 43210","+1 555 123 4567":"+1 555 123 4567","Minimum 8 characters":"कम से कम 8 अक्षर","Enter the new password again":"नया पासवर्ड दोबारा दर्ज करें","Choose account method":"अकाउंट का तरीका चुनें","Open your account profile":"अपनी अकाउंट प्रोफ़ाइल खोलें","Enable push notifications on this device":"इस डिवाइस पर पुश नोटिफ़िकेशन चालू करें","Personal settings":"व्यक्तिगत सेटिंग्स","Open side navigation":"साइड नेविगेशन खोलें","Close navigation panel":"नेविगेशन पैनल बंद करें","All TimeMate features":"TimeMate की सभी सुविधाएँ","Close panel":"पैनल बंद करें","Home Feed is temporarily unavailable":"होम फ़ीड अस्थायी रूप से उपलब्ध नहीं है","What would you like to share with the TimeMate community?":"आप TimeMate समुदाय के साथ क्या साझा करना चाहेंगे?","Song title (optional)":"गीत का नाम (वैकल्पिक)","Song link (YouTube / Instagram / Facebook / direct HTTPS link)":"गीत लिंक (YouTube / Instagram / Facebook / HTTPS लिंक)","Your feed is waiting":"आपकी फ़ीड तैयार है","Edit your post":"अपनी पोस्ट संपादित करें","Search by name, city or interest...":"नाम, शहर या रुचि से खोजें…","No companions found":"कोई कम्पैनियन नहीं मिला","Add to favorites":"पसंदीदा में जोड़ें","User profile details":"यूज़र प्रोफ़ाइल विवरण","Close profile details":"प्रोफ़ाइल विवरण बंद करें","Enter agreed meeting place":"तय किया गया मिलने का स्थान दर्ज करें","Tell the companion about your plan...":"कम्पैनियन को अपनी योजना के बारे में बताएँ…","Enter amount":"राशि दर्ज करें","name@upi":"name@upi","Member profile preview":"सदस्य प्रोफ़ाइल प्रीव्यू","Close profile":"प्रोफ़ाइल बंद करें","Search people by name or city...":"नाम या शहर से लोगों को खोजें…","Clear search":"खोज साफ़ करें","Close":"बंद करें","Start your conversation":"अपनी बातचीत शुरू करें","Attach image, video, audio or document":"इमेज, वीडियो, ऑडियो या दस्तावेज़ जोड़ें","Write a message...":"संदेश लिखें…","Applications are paused":"आवेदन अस्थायी रूप से रुके हैं","Introduce yourself and describe the activities you enjoy...":"अपना परिचय दें और अपनी पसंदीदा गतिविधियाँ बताएँ…","Enter your city":"अपना शहर दर्ज करें","Enter your hourly rate":"अपनी प्रति घंटे की दर दर्ज करें","No application submitted":"कोई आवेदन जमा नहीं किया गया","View profile photo":"प्रोफ़ाइल फ़ोटो देखें","Profile photo":"प्रोफ़ाइल फ़ोटो","Close photo":"फ़ोटो बंद करें","Edit profile photo":"प्रोफ़ाइल फ़ोटो संपादित करें","Drag photo up, down, left or right":"फ़ोटो को ऊपर, नीचे, बाएँ या दाएँ खींचें","Photo position controls":"फ़ोटो की स्थिति के नियंत्रण","Move photo up":"फ़ोटो ऊपर ले जाएँ","Move photo left":"फ़ोटो बाएँ ले जाएँ","Move photo right":"फ़ोटो दाएँ ले जाएँ","Move photo down":"फ़ोटो नीचे ले जाएँ","State / Province / Region":"राज्य / प्रांत / क्षेत्र","Enter song name":"गीत का नाम दर्ज करें","YouTube, Instagram, Facebook or direct HTTPS song link":"YouTube, Instagram, Facebook या सीधा HTTPS गीत लिंक","How can we help?":"हम आपकी कैसे मदद कर सकते हैं?","Describe your issue or question…":"अपनी समस्या या प्रश्न बताएँ…","Include relevant details, dates or booking context. Avoid sharing passwords or payment credentials.":"ज़रूरी जानकारी, तारीख़ या बुकिंग का संदर्भ दें। पासवर्ड या भुगतान क्रेडेंशियल साझा न करें।","Choose accent colour":"एक्सेंट रंग चुनें","Owner access required":"ओनर एक्सेस आवश्यक","support@example.com":"support@example.com","Primary accent colour":"मुख्य एक्सेंट रंग","Example: Museum Visits":"उदाहरण: संग्रहालय भ्रमण","Write a helpful response…":"उपयोगी जवाब लिखें…","Add review note…":"समीक्षा नोट जोड़ें…","UTR / transaction reference":"UTR / ट्रांज़ैक्शन रेफ़रेंस","Record investigation notes or the action taken…":"जाँच नोट या की गई कार्रवाई दर्ज करें…","Main navigation":"मुख्य नेविगेशन","Please log in before enabling notifications.":"नोटिफ़िकेशन चालू करने से पहले कृपया लॉगिन करें।","TimeMate notifications are blocked in your browser. Open the site settings from the address bar, change Notifications to Allow, reload TimeMate, then tap Enable push again.":"आपके ब्राउज़र में TimeMate नोटिफ़िकेशन ब्लॉक हैं। एड्रेस बार से साइट सेटिंग्स खोलें, Notifications को Allow करें, TimeMate रीलोड करें और फिर Enable push दबाएँ।","Push notifications require a secure HTTPS connection. Open the official HTTPS TimeMate website and try again.":"पुश नोटिफ़िकेशन के लिए सुरक्षित HTTPS कनेक्शन आवश्यक है। TimeMate की आधिकारिक HTTPS वेबसाइट खोलकर फिर प्रयास करें।","New registrations are temporarily disabled by TimeMate.":"TimeMate पर नए रजिस्ट्रेशन अस्थायी रूप से बंद हैं।","Create a unique Login ID using 3–30 letters, numbers, dots or hyphens.":"3–30 अक्षरों, अंकों, डॉट या हाइफ़न से अलग लॉगिन आईडी बनाएँ।","Login ID must be 3–30 characters: letters, numbers, dot or hyphen.":"लॉगिन आईडी 3–30 अक्षरों की होनी चाहिए; अक्षर, अंक, डॉट या हाइफ़न इस्तेमाल करें।","Password must contain at least 8 characters.":"पासवर्ड में कम से कम 8 अक्षर होने चाहिए।","Enter a valid email address for account recovery.":"अकाउंट रिकवरी के लिए मान्य ईमेल पता दर्ज करें।","Enter mobile number with country code, or leave it blank.":"देश कोड सहित मोबाइल नंबर दर्ज करें या खाली छोड़ें।","Please enter a valid email address.":"कृपया मान्य ईमेल पता दर्ज करें।","Complete your name, date of birth (18+), city and gender.":"अपना नाम, जन्म तिथि (18+), शहर और लिंग की जानकारी पूरी करें।","New password must contain at least 8 characters.":"नए पासवर्ड में कम से कम 8 अक्षर होने चाहिए।","The new passwords do not match.":"नए पासवर्ड मेल नहीं खाते।","Enter your mobile number with country code, for example +919876543210.":"देश कोड सहित मोबाइल नंबर दर्ज करें, उदाहरण: +919876543210।","Please enter your full name.":"कृपया अपना पूरा नाम दर्ज करें।","TimeMate is available only for adults aged 18+.":"TimeMate केवल 18 वर्ष या उससे अधिक आयु के वयस्कों के लिए है।","Only the authorized Owner can change platform settings.":"केवल अधिकृत ओनर प्लेटफ़ॉर्म सेटिंग्स बदल सकते हैं।","Only the authorized Owner can manage activities.":"केवल अधिकृत ओनर गतिविधियाँ प्रबंधित कर सकते हैं।","Keep at least one activity category active.":"कम से कम एक गतिविधि श्रेणी चालू रखें।","Song title or link is too long.":"गीत का नाम या लिंक बहुत लंबा है।","Please upload a JPG, PNG or WEBP image.":"कृपया JPG, PNG या WEBP इमेज अपलोड करें।","Companion photo must be smaller than 5 MB.":"कम्पैनियन फ़ोटो 5 MB से छोटी होनी चाहिए।","Please sign in first.":"कृपया पहले साइन इन करें।","Please write a short introduction.":"कृपया अपना छोटा परिचय लिखें।","Please enter your city.":"कृपया अपना शहर दर्ज करें।","Please enter a valid hourly rate.":"कृपया प्रति घंटे की सही दर दर्ज करें।","Please select at least one activity.":"कम से कम एक गतिविधि चुनें।","Submit your companion application before verification.":"सत्यापन से पहले अपना कम्पैनियन आवेदन जमा करें।","Please select your identity document or verification photo.":"कृपया अपना पहचान दस्तावेज़ या सत्यापन फ़ोटो चुनें।","Upload a JPG, PNG, WEBP or PDF file.":"JPG, PNG, WEBP या PDF फ़ाइल अपलोड करें।","Verification file must be smaller than 10 MB.":"सत्यापन फ़ाइल 10 MB से छोटी होनी चाहिए।","Please sign in to make a booking.":"बुकिंग करने के लिए कृपया साइन इन करें।","International bookings and payments are not activated yet. Your global profile is saved, but booking will open after payment-provider approval for the relevant countries.":"अंतरराष्ट्रीय बुकिंग और भुगतान अभी सक्रिय नहीं हैं। आपकी वैश्विक प्रोफ़ाइल सेव है, लेकिन संबंधित देशों के लिए भुगतान प्रदाता की स्वीकृति के बाद बुकिंग शुरू होगी।","Please select valid booking dates and times.":"कृपया बुकिंग की सही तारीख़ और समय चुनें।","Please choose a future time range.":"कृपया भविष्य का समय चुनें।","Please enter a meeting location.":"कृपया मिलने का स्थान दर्ज करें।","Unable to calculate booking amount.":"बुकिंग की राशि की गणना नहीं हो सकी।","Invalid booking status.":"बुकिंग की स्थिति मान्य नहीं है।","Booking not found. Refresh your bookings and try again.":"बुकिंग नहीं मिली। अपनी बुकिंग रिफ़्रेश करके फिर प्रयास करें।","You cannot perform this action for this booking or its current status.":"आप इस बुकिंग या इसकी वर्तमान स्थिति पर यह कार्रवाई नहीं कर सकते।","This booking is not ready for completion confirmation.":"यह बुकिंग पूर्णता की पुष्टि के लिए तैयार नहीं है।","The customer must complete the confirmed-booking payment before you can submit completion.":"पूर्णता भेजने से पहले ग्राहक को पुष्ट बुकिंग का भुगतान करना होगा।","This booking is not waiting for your completion confirmation.":"यह बुकिंग आपकी पूर्णता पुष्टि का इंतज़ार नहीं कर रही।","Complete the booking payment before confirming service completion.":"सेवा पूरी होने की पुष्टि से पहले बुकिंग का भुगतान पूरा करें।","Please sign in to save favorites.":"पसंदीदा सेव करने के लिए कृपया साइन इन करें।","Search with at least 2 characters.":"कम से कम 2 अक्षरों से खोजें।","Connect with a member before forwarding a message.":"मैसेज फ़ॉरवर्ड करने से पहले सदस्य से कनेक्ट करें।","Please enter a valid member number.":"कृपया मान्य सदस्य नंबर दर्ज करें।","Message is too long. Maximum 3000 characters.":"मैसेज बहुत लंबा है। अधिकतम 3000 अक्षर।","Chat attachments must be 25 MB or smaller.":"चैट अटैचमेंट 25 MB या उससे छोटा होना चाहिए।","Message cannot be empty.":"मैसेज खाली नहीं हो सकता।","Post text cannot be empty.":"पोस्ट का टेक्स्ट खाली नहीं हो सकता।","Please select a JPG, PNG or WEBP image.":"कृपया JPG, PNG या WEBP इमेज चुनें।","Image size must be less than 5 MB.":"इमेज 5 MB से छोटी होनी चाहिए।","Admin access denied.":"एडमिन एक्सेस अस्वीकार किया गया।","Only an authorized admin can review applications.":"केवल अधिकृत एडमिन आवेदन की समीक्षा कर सकता है।","Invalid application status.":"आवेदन की स्थिति मान्य नहीं है।","Approve the latest identity verification before approving this companion. You can change this rule in Platform Settings.":"इस कम्पैनियन को स्वीकृत करने से पहले नवीनतम पहचान सत्यापन स्वीकृत करें। यह नियम Platform Settings में बदला जा सकता है।","Only an authorized Owner can review verification documents.":"केवल अधिकृत ओनर सत्यापन दस्तावेज़ देख सकते हैं।","Please enter a subject (at least 3 characters) and message (at least 10 characters).":"कृपया विषय (कम से कम 3 अक्षर) और संदेश (कम से कम 10 अक्षर) दर्ज करें।","Please select the companion you want to report.":"जिस कम्पैनियन की रिपोर्ट करनी है, उसे चुनें।","Please describe the safety concern in at least 10 characters.":"सुरक्षा संबंधी समस्या कम से कम 10 अक्षरों में बताएँ।","The selected report target is not valid.":"चुना गया रिपोर्ट लक्ष्य मान्य नहीं है।","An active companion profile is required to request a payout.":"निकासी अनुरोध के लिए सक्रिय कम्पैनियन प्रोफ़ाइल आवश्यक है।","Enter a valid payout amount greater than zero.":"शून्य से अधिक सही निकासी राशि दर्ज करें।","Enter a valid UPI ID, for example name@upi. Bank payouts will be enabled after RazorpayX setup.":"मान्य UPI आईडी दर्ज करें, उदाहरण: name@upi। बैंक निकासी RazorpayX सेटअप के बाद चालू होगी।","Only an authorized Owner can manage payouts.":"केवल अधिकृत ओनर निकासी प्रबंधित कर सकते हैं।","Enter the external payment reference before marking this request as paid.":"इस अनुरोध को भुगतान किया हुआ चिह्नित करने से पहले बाहरी भुगतान रेफ़रेंस दर्ज करें।","Unsupported payout action.":"निकासी की यह कार्रवाई समर्थित नहीं है।","Only an authorized Owner can manage safety reports.":"केवल अधिकृत ओनर सुरक्षा रिपोर्ट प्रबंधित कर सकते हैं।","Only an authorized Owner can manage support tickets.":"केवल अधिकृत ओनर सहायता टिकट प्रबंधित कर सकते हैं।","Only an authorized Owner can change account status.":"केवल अधिकृत ओनर अकाउंट की स्थिति बदल सकते हैं।","You cannot change the status of the Owner account currently in use.":"आप वर्तमान में इस्तेमाल हो रहे ओनर अकाउंट की स्थिति नहीं बदल सकते।","Only an authorized Owner can delete records.":"केवल अधिकृत ओनर रिकॉर्ड हटा सकते हैं।","You cannot delete the account you are currently using as Owner.":"आप उस अकाउंट को नहीं हटा सकते जिसे आप अभी ओनर के रूप में इस्तेमाल कर रहे हैं।","Commission must be between 0% and 50%.":"कमीशन 0% से 50% के बीच होना चाहिए।","At least one country must remain enabled.":"कम से कम एक देश चालू रहना चाहिए।","Push notifications are enabled on this device.":"इस डिवाइस पर पुश नोटिफ़िकेशन चालू हैं।","Choose a new password for your TimeMate account.":"अपने TimeMate अकाउंट के लिए नया पासवर्ड चुनें।","Welcome back to TimeMate.":"TimeMate में आपका स्वागत है।","If an account exists for this email, a password reset link has been sent. Please check your inbox and spam folder.":"यदि इस ईमेल से अकाउंट मौजूद है, तो पासवर्ड रीसेट लिंक भेज दिया गया है। इनबॉक्स और स्पैम फ़ोल्डर देखें।","Your password has been changed. Please sign in with your email address.":"आपका पासवर्ड बदल गया है। कृपया अपने ईमेल से साइन इन करें।","Mobile number verified. Welcome to TimeMate.":"मोबाइल नंबर सत्यापित हो गया। TimeMate में आपका स्वागत है।","You have signed out.":"आप साइन आउट हो गए हैं।","This email address is already verified.":"यह ईमेल पता पहले से सत्यापित है।","A verification link has been sent to your email. Open that email and confirm the link. You can continue using mobile OTP meanwhile.":"आपके ईमेल पर सत्यापन लिंक भेज दिया गया है। ईमेल खोलकर लिंक की पुष्टि करें। तब तक आप मोबाइल OTP इस्तेमाल कर सकते हैं।","Platform settings saved successfully.":"प्लेटफ़ॉर्म सेटिंग्स सफलतापूर्वक सेव हुईं।","Activity categories saved. They are now available in companion applications.":"गतिविधि श्रेणियाँ सेव हो गईं। अब वे कम्पैनियन आवेदन में उपलब्ध हैं।","Please use a secure HTTPS song link.":"कृपया सुरक्षित HTTPS गीत लिंक इस्तेमाल करें।","Profile song saved successfully.":"प्रोफ़ाइल गीत सफलतापूर्वक सेव हुआ।","Your companion application has been deleted.":"आपका कम्पैनियन आवेदन हटा दिया गया है।","Companion photo uploaded. Submit your application to save it.":"कम्पैनियन फ़ोटो अपलोड हो गई। इसे सेव करने के लिए आवेदन जमा करें।","Verification document submitted securely. The Owner will review it.":"सत्यापन दस्तावेज़ सुरक्षित रूप से जमा हो गया। ओनर इसकी समीक्षा करेंगे।","Booking request sent successfully.":"बुकिंग अनुरोध सफलतापूर्वक भेजा गया।","Payment verified successfully. Your receipt and booking payment record are now available.":"भुगतान सफलतापूर्वक सत्यापित हुआ। आपकी रसीद और बुकिंग भुगतान रिकॉर्ड उपलब्ध हैं।","Booking status updated.":"बुकिंग की स्थिति अपडेट हुई।","Completion submitted. Waiting for customer confirmation.":"पूर्णता अनुरोध भेज दिया गया। ग्राहक की पुष्टि का इंतज़ार है।","Booking completed successfully. Thank you for confirming.":"बुकिंग सफलतापूर्वक पूरी हुई। पुष्टि करने के लिए धन्यवाद।","All notifications marked as read.":"सभी नोटिफ़िकेशन पढ़े हुए चिह्नित किए गए।","Removed from favorites.":"पसंदीदा सूची से हटाया गया।","Added to favorites.":"पसंदीदा सूची में जोड़ा गया।","Connection request sent successfully.":"कनेक्शन अनुरोध सफलतापूर्वक भेजा गया।","Full profile access request sent.":"पूरी प्रोफ़ाइल देखने का अनुरोध भेज दिया गया।","Member blocked.":"सदस्य ब्लॉक कर दिया गया।","Report submitted to the safety team.":"रिपोर्ट सुरक्षा टीम को भेज दी गई।","Your post has been shared.":"आपकी पोस्ट साझा कर दी गई।","Your post has been updated.":"आपकी पोस्ट अपडेट कर दी गई।","Your post has been deleted.":"आपकी पोस्ट हटा दी गई।","Profile photo updated with your selected crop and filter.":"प्रोफ़ाइल फ़ोटो आपके चुने हुए क्रॉप और फ़िल्टर के साथ अपडेट हुई।","Your support ticket has been submitted. You can track its status below.":"आपका सहायता टिकट जमा हो गया। आप नीचे इसकी स्थिति देख सकते हैं।","Safety report submitted. The TimeMate Owner team will review it.":"सुरक्षा रिपोर्ट जमा हो गई। TimeMate ओनर टीम इसकी समीक्षा करेगी।","Payout request submitted against your available wallet balance. The Owner will review it.":"उपलब्ध वॉलेट बैलेंस के आधार पर निकासी अनुरोध जमा हो गया। ओनर इसकी समीक्षा करेंगे।","Safety report updated successfully.":"सुरक्षा रिपोर्ट सफलतापूर्वक अपडेट हुई।","Support ticket updated successfully.":"सहायता टिकट सफलतापूर्वक अपडेट हुआ।","Shared music added to your post draft.":"साझा संगीत आपकी पोस्ट के ड्राफ़्ट में जोड़ दिया गया।","Shared music added to your profile song draft.":"साझा संगीत आपकी प्रोफ़ाइल गीत के ड्राफ़्ट में जोड़ दिया गया।","Commission rate saved for new payment orders.":"नए भुगतान ऑर्डर के लिए कमीशन दर सेव हो गई।","Archived chats":"आर्काइव की गई चैट","Back to chats":"चैट पर वापस जाएँ","Archived":"आर्काइव","Unarchive":"आर्काइव से हटाएँ","No archived chats":"कोई आर्काइव चैट नहीं","Archived conversations will appear here.":"आर्काइव की गई बातचीत यहाँ दिखाई देगी।","conversations":"बातचीत","Unpin":"पिन हटाएँ","Pin":"पिन करें","Mute":"म्यूट करें","Unmute":"अनम्यूट करें","Connection chat":"कनेक्शन चैट","Confirmed booking":"पुष्ट बुकिंग","Booking member":"बुकिंग सदस्य","is typing…":"टाइप कर रहे हैं…","Remove":"हटाएँ","an earlier message":"पहले का संदेश","Searching…":"खोज रहे हैं…","Searching members…":"सदस्य खोज रहे हैं…","found":"मिले","City not added":"शहर नहीं जोड़ा गया","TimeMate member":"TimeMate सदस्य","Send a message to begin.":"शुरू करने के लिए संदेश भेजें।","Private chat with people you have connected with, or through confirmed bookings.":"उन लोगों के साथ निजी चैट जिनसे आप जुड़े हैं या जिनकी बुकिंग की पुष्टि हुई है।","This message was deleted.":"यह संदेश हटा दिया गया।","Replying to:":"जवाब दे रहे हैं:","This file type is not supported in chat.":"यह फ़ाइल प्रकार चैट में समर्थित नहीं है।","Device registered":"डिवाइस पंजीकृत","This device is registered for notifications. Actual delivery activates after the secure sender is configured.":"यह डिवाइस नोटिफ़िकेशन के लिए पंजीकृत है। वास्तविक डिलीवरी सुरक्षित sender सेटअप के बाद सक्रिय होगी।","Test push":"पुश टेस्ट","Please wait…":"कृपया प्रतीक्षा करें…","Test notification request queued. Check this device.":"टेस्ट नोटिफ़िकेशन अनुरोध भेजा गया। इस डिवाइस पर जाँचें।","Enable notifications on this device first.":"पहले इस डिवाइस पर नोटिफ़िकेशन चालू करें।","Please log in before testing push notifications.":"पुश नोटिफ़िकेशन टेस्ट करने से पहले लॉगिन करें।"};
+  const languageDictionary = {"Explore":"खोजें","Home Feed":"होम फ़ीड","Connections":"कनेक्शन","My Bookings":"मेरी बुकिंग","Messages":"संदेश","Become a Companion":"कम्पैनियन बनें","My Application":"मेरा आवेदन","My Profile":"मेरी प्रोफ़ाइल","Settings":"सेटिंग्स","Refresh":"रीफ़्रेश","Booking Calendar":"बुकिंग कैलेंडर","Personal Settings":"व्यक्तिगत सेटिंग्स","Account & Website Activity":"खाता और वेबसाइट गतिविधि","Open My Profile":"मेरी प्रोफ़ाइल खोलें","Support Center":"सहायता केंद्र","Safety & Report a Concern":"सुरक्षा और शिकायत","Display Settings":"डिस्प्ले सेटिंग्स","App Language":"ऐप की भाषा","Language":"भाषा","Search":"खोजें","Search TimeMate users":"TimeMate उपयोगकर्ता खोजें","Filter by country":"देश के अनुसार फ़िल्टर करें","No bookings yet":"अभी कोई बुकिंग नहीं","Your booking requests will appear here.":"आपके बुकिंग अनुरोध यहाँ दिखाई देंगे।","No notifications":"कोई सूचना नहीं","Your updates will appear here.":"आपके अपडेट यहाँ दिखाई देंगे।","Notifications":"सूचनाएँ","Mark all read":"सभी को पढ़ा हुआ करें","Enable push":"पुश चालू करें","Push enabled":"पुश नोटिफ़िकेशन चालू हैं","Logout":"लॉग आउट","Save":"सेव करें","Cancel":"रद्द करें","Send":"भेजें","Delete":"हटाएँ","Profile":"प्रोफ़ाइल","Manage your personal information.":"अपनी व्यक्तिगत जानकारी प्रबंधित करें।","Start Date & Time":"शुरू होने की तारीख और समय","End Date & Time":"समाप्ति की तारीख और समय","Meeting location":"मिलने का स्थान","Send Booking Request":"बुकिंग अनुरोध भेजें","Incoming requests":"आने वाले अनुरोध","My connections":"मेरे कनेक्शन","Sent requests":"भेजे गए अनुरोध","Accept":"स्वीकार करें","Decline":"अस्वीकार करें","Connected":"जुड़ गए","Connect":"कनेक्ट करें","Subject":"विषय","Category":"श्रेणी","Message":"संदेश","Submit Support Ticket":"सहायता अनुरोध भेजें","My Support Requests":"मेरे सहायता अनुरोध","Website Theme":"वेबसाइट थीम","Dark":"डार्क","Light":"लाइट","Save Profile Song":"प्रोफ़ाइल गीत सेव करें","Open Song Link":"गीत लिंक खोलें","Photo Filters":"फ़ोटो फ़िल्टर","Reset Photo":"फ़ोटो रीसेट करें","Center":"केंद्र","Original":"मूल","Loading...":"लोड हो रहा है…","Saving...":"सेव हो रहा है…","Submitting…":"जमा हो रहा है…","Please try again.":"कृपया फिर से प्रयास करें।","Sign In":"साइन इन","Sign Up":"साइन अप","Already have an account?":"क्या आपका पहले से खाता है?","Don't have an account?":"क्या आपका खाता नहीं है?","Use Email Login":"ईमेल से लॉगिन करें","By continuing, you agree to use TimeMate responsibly.":"आगे बढ़कर, आप TimeMate का जिम्मेदारी से उपयोग करने के लिए सहमत हैं।","TimeMate is intended for adults aged 18 and above.":"TimeMate केवल 18 वर्ष और उससे अधिक आयु के वयस्कों के लिए है।","Welcome back":"वापसी पर स्वागत है","Create your account":"अपना खाता बनाएँ","Reset your password":"पासवर्ड रीसेट करें","Choose a new password":"नया पासवर्ड चुनें","Sign in with your email or registered mobile number and password.":"अपने ईमेल या पंजीकृत मोबाइल नंबर और पासवर्ड से लॉगिन करें।","Join TimeMate and discover new experiences.":"TimeMate से जुड़ें और नए अनुभव पाएँ।","Mobile Number":"मोबाइल नंबर","Mobile Number (with country code)":"मोबाइल नंबर (देश कोड सहित)","Email Address":"ईमेल पता","Password":"पासवर्ड","Create Password (minimum 8 characters)":"पासवर्ड बनाएँ (कम से कम 8 अक्षर)","Password (minimum 8 characters)":"पासवर्ड (कम से कम 8 अक्षर)","Enter your password":"अपना पासवर्ड दर्ज करें","Create a strong password":"मज़बूत पासवर्ड बनाएँ","Your city":"आपका शहर","Country":"देश","City":"शहर","Gender":"लिंग","Select your gender":"अपना लिंग चुनें","Date of Birth":"जन्म तिथि","How would you like to use TimeMate?":"आप TimeMate का उपयोग कैसे करना चाहते हैं?","Customer — Find and book companions":"ग्राहक — साथी खोजें और बुक करें","Companion — Offer your time and services":"कम्पैनियन — अपना समय और सेवाएँ दें","Both — Use both experiences":"दोनों — दोनों सुविधाओं का उपयोग करें","Please wait...":"कृपया प्रतीक्षा करें…","Create Mobile Account":"मोबाइल खाता बनाएँ","Create Email Account":"ईमेल खाता बनाएँ","Login with Password":"पासवर्ड से लॉगिन करें","Email + Password":"ईमेल + पासवर्ड","Mobile + Password":"मोबाइल + पासवर्ड","Forgot password?":"पासवर्ड भूल गए?","Use your registered, verified mobile number with country code. Sign in directly with your password — no OTP.":"देश कोड सहित अपना पंजीकृत और सत्यापित मोबाइल नंबर उपयोग करें। बिना OTP के सीधे पासवर्ड से लॉगिन करें।","Create your account with this mobile number and password. Use country code.":"इस मोबाइल नंबर और पासवर्ड से अपना खाता बनाएँ। देश कोड अवश्य जोड़ें।","Previous month":"पिछला महीना","Next month":"अगला महीना","Scheduled booking on this date":"इस तारीख पर बुकिंग निर्धारित है","Booking details":"बुकिंग विवरण","Booking status":"बुकिंग स्थिति","Pending":"लंबित","Confirmed":"पुष्टि हो गई","Rejected":"अस्वीकार","Cancelled":"रद्द","Completed":"पूरी हुई","Search messages":"संदेश खोजें","Type a message...":"संदेश लिखें…","Reply":"जवाब दें","Forward":"फ़ॉरवर्ड करें","Report":"रिपोर्ट करें","Block user":"यूज़र को ब्लॉक करें","Online":"ऑनलाइन","Last seen":"अंतिम बार सक्रिय","No messages yet":"अभी कोई संदेश नहीं","Write a comment...":"कमेंट लिखें…","Create post":"पोस्ट बनाएँ","What's on your mind?":"आपके मन में क्या है?","Like":"पसंद करें","Comment":"कमेंट","Share":"शेयर करें","Edit":"संपादित करें","Delete post":"पोस्ट हटाएँ","Edit Profile":"प्रोफ़ाइल संपादित करें","Full Name":"पूरा नाम","Bio":"परिचय","Interests":"रुचियाँ","Looking For":"क्या खोज रहे हैं","Save Profile":"प्रोफ़ाइल सेव करें","Upload Photo":"फ़ोटो अपलोड करें","Change Photo":"फ़ोटो बदलें","Owner Dashboard":"ओनर डैशबोर्ड","Users":"यूज़र","Manage Users":"यूज़र प्रबंधित करें","Disable Account":"खाता बंद करें","Enable Account":"खाता चालू करें","Account Status":"खाते की स्थिति","Verification":"सत्यापन","Approve":"मंज़ूर करें","Reject":"अस्वीकार करें","Preparing your experience...":"आपका अनुभव तैयार किया जा रहा है…","meaningful moments.":"यादगार पल।","Safety-focused platform":"सुरक्षा को प्राथमिकता देने वाला प्लेटफ़ॉर्म","Community of adults 18+":"18+ वयस्कों का समुदाय","Simple booking experience":"आसान बुकिंग अनुभव","Create Login ID":"लॉगिन आईडी बनाएँ","3–30 characters. Use letters, numbers, dots or hyphens. This ID stays separate from your display name and mobile number.":"3–30 अक्षर। अक्षर, अंक, डॉट या हाइफ़न इस्तेमाल करें। यह आईडी आपके नाम और मोबाइल नंबर से अलग रहेगी।","Male":"पुरुष","Female":"महिला","Other":"अन्य","Prefer not to say":"बताना नहीं चाहते","Time Zone":"समय क्षेत्र","Select your city time zone":"अपने शहर का समय क्षेत्र चुनें","Choose the time zone used in your city so booking times are accurate.":"बुकिंग का समय सही दिखाने के लिए अपने शहर का समय क्षेत्र चुनें।","Login ID":"लॉगिन आईडी","Use your own Login ID and password. Your mobile number is not your account ID.":"अपनी लॉगिन आईडी और पासवर्ड इस्तेमाल करें। आपका मोबाइल नंबर अकाउंट आईडी नहीं है।","Recovery Email Address":"रिकवरी ईमेल पता","Mobile Number (optional, with country code)":"मोबाइल नंबर (वैकल्पिक, देश कोड सहित)","Verified Email Address":"सत्यापित ईमेल पता","New Password":"नया पासवर्ड","Confirm New Password":"नए पासवर्ड की पुष्टि करें","Login ID + Password":"लॉगिन आईडी + पासवर्ड","Account access uses your registered email and password.":"अकाउंट में प्रवेश के लिए आपका पंजीकृत ईमेल और पासवर्ड इस्तेमाल होता है।","TimeMate is under maintenance":"TimeMate का रखरखाव चल रहा है","We are making improvements. Please check back soon.":"हम सुधार कर रहे हैं। कृपया थोड़ी देर बाद फिर देखें।","Sign Out":"साइन आउट","All features":"सभी सुविधाएँ","Explore every section":"हर सेक्शन देखें","Current":"वर्तमान","Account & preferences":"अकाउंट और प्राथमिकताएँ","Settings & preferences":"सेटिंग्स और प्राथमिकताएँ","Enable notifications":"नोटिफ़िकेशन चालू करें","Log out":"लॉग आउट","TimeMate · Connect. Explore. Enjoy.":"TimeMate · जुड़ें। खोजें। आनंद लें।","TIMEMATE COMMUNITY":"TIMEMATE समुदाय","Your":"आपकी","Home Feed.":"होम फ़ीड।","Share a moment, meet people and discover the TimeMate community.":"अपने पल साझा करें, लोगों से मिलें और TimeMate समुदाय को जानें।","Music received from another app":"दूसरे ऐप से संगीत प्राप्त हुआ","Dismiss":"हटाएँ","Your browser does not support audio playback.":"आपका ब्राउज़र ऑडियो चलाने का समर्थन नहीं करता।","All countries":"सभी देश","Filter by activity":"गतिविधि के अनुसार फ़िल्टर करें","All activities":"सभी गतिविधियाँ","Explore Companions":"कम्पैनियन खोजें","Companion":"कम्पैनियन","/ hour":"/ घंटा","OWNER ONLY · USER RECORD":"केवल ओनर · यूज़र रिकॉर्ड","Full name":"पूरा नाम","Account type":"अकाउंट का प्रकार","Date of birth":"जन्म तिथि","Account status":"अकाउंट की स्थिति","Joined":"जुड़े","User ID":"यूज़र आईडी","Looking for":"क्या खोज रहे हैं","Request a Booking":"बुकिंग अनुरोध करें","Meeting Location":"मिलने का स्थान","Additional Notes":"अतिरिक्त जानकारी","Payments & Wallet":"भुगतान और वॉलेट","View verified customer payments, companion earnings, wallet activity and payout requests.":"सत्यापित ग्राहक भुगतान, कम्पैनियन की कमाई, वॉलेट गतिविधि और निकासी अनुरोध देखें।","Payment History":"भुगतान इतिहास","No verified payment records are available for this account yet.":"इस अकाउंट के लिए अभी कोई सत्यापित भुगतान रिकॉर्ड उपलब्ध नहीं है।","Companion Wallet & Payouts":"कम्पैनियन वॉलेट और निकासी","Your available balance comes from verified customer payments, less payout holds. Earnings are released after both sides confirm booking completion. Payouts are reviewed by the Owner. Never enter bank passwords, OTPs or card details.":"आपका उपलब्ध बैलेंस सत्यापित ग्राहक भुगतानों से बनता है, जिसमें लंबित निकासी रोकी जाती है। दोनों पक्षों द्वारा बुकिंग पूरी होने की पुष्टि के बाद कमाई जारी होती है। निकासी की समीक्षा ओनर करते हैं। बैंक पासवर्ड, OTP या कार्ड विवरण कभी दर्ज न करें।","Available wallet balance":"उपलब्ध वॉलेट बैलेंस","Eligible balance for payout request":"निकासी अनुरोध के लिए उपलब्ध बैलेंस","Pending booking earnings":"लंबित बुकिंग कमाई","Awaiting booking completion confirmation":"बुकिंग पूरी होने की पुष्टि का इंतज़ार","Requested amount (INR)":"अनुरोधित राशि (INR)","UPI ID (bank payouts will be enabled with RazorpayX)":"UPI आईडी (बैंक निकासी RazorpayX से उपलब्ध होगी)","Wallet Activity":"वॉलेट गतिविधि","Verified booking earnings will appear here after customer payment and completion.":"ग्राहक भुगतान और बुकिंग पूरी होने के बाद सत्यापित कमाई यहाँ दिखाई देगी।","My Payout Requests":"मेरे निकासी अनुरोध","No payout requests submitted yet.":"अभी तक कोई निकासी अनुरोध नहीं भेजा गया।","Meeting location:":"मिलने का स्थान:","Customer notes:":"ग्राहक की जानकारी:","Awaiting your completion confirmation":"आपकी पूर्णता पुष्टि का इंतज़ार","Waiting for the companion to mark this service complete.":"कम्पैनियन द्वारा सेवा पूरी चिह्नित करने का इंतज़ार।","Completion submitted · Waiting for customer confirmation":"पूर्णता भेज दी गई · ग्राहक की पुष्टि का इंतज़ार","Payment received:":"भुगतान प्राप्त हुआ:","YOUR COMMUNITY":"आपका समुदाय","Manage connection requests and people you have connected with.":"कनेक्शन अनुरोध और जुड़े हुए लोगों को प्रबंधित करें।","You have no new connection requests.":"आपके पास कोई नया कनेक्शन अनुरोध नहीं है।","Accepted connections will appear here.":"स्वीकार किए गए कनेक्शन यहाँ दिखाई देंगे।","No pending sent requests.":"भेजे गए कोई लंबित अनुरोध नहीं हैं।","Full Profile Access Requests":"पूरी प्रोफ़ाइल देखने के अनुरोध","No pending full-profile requests.":"पूरी प्रोफ़ाइल के कोई लंबित अनुरोध नहीं हैं।","Requests permission to view your full profile, posts and updates.":"आपकी पूरी प्रोफ़ाइल, पोस्ट और अपडेट देखने की अनुमति माँग रहे हैं।","Full profile access is active":"पूरी प्रोफ़ाइल की अनुमति सक्रिय है","You can revoke this member's access anytime.":"आप इस सदस्य की अनुमति कभी भी वापस ले सकते हैं।","Member Profile":"सदस्य की प्रोफ़ाइल","About":"परिचय","Posts & updates":"पोस्ट और अपडेट","Loading posts…":"पोस्ट लोड हो रही हैं…","No posts shared yet.":"अभी कोई पोस्ट साझा नहीं की गई।","Posts and updates are locked":"पोस्ट और अपडेट लॉक हैं","Ask this member for permission to view their complete profile and posts.":"इस सदस्य से उनकी पूरी प्रोफ़ाइल और पोस्ट देखने की अनुमति माँगें।","Access request pending":"अनुमति अनुरोध लंबित है","Request declined":"अनुरोध अस्वीकार किया गया","Private Messages":"निजी संदेश","People":"लोग","No active members found. Try another name or city.":"कोई सक्रिय सदस्य नहीं मिला। कोई दूसरा नाम या शहर खोजें।","Request sent":"अनुरोध भेज दिया गया","Chats":"चैट","No chats yet":"अभी कोई चैट नहीं","Search a member above and send a connection request. Chat starts after acceptance.":"ऊपर किसी सदस्य को खोजकर कनेक्शन अनुरोध भेजें। स्वीकार होने के बाद चैट शुरू होगी।","Your conversations":"आपकी बातचीत","Select a chat from the left, or search for a TimeMate member above to connect.":"बाईं ओर चैट चुनें या जुड़ने के लिए ऊपर TimeMate सदस्य खोजें।","Private chat":"निजी चैट","Block":"ब्लॉक करें","↗ Forwarded":"↗ फ़ॉरवर्ड किया गया","MESSAGE ACTIONS":"मैसेज विकल्प","Manage message":"मैसेज प्रबंधित करें","Choose what you want to do with this message.":"इस मैसेज के लिए कार्रवाई चुनें।","SELECTED MESSAGE":"चुना गया मैसेज","ADD A REACTION":"रिएक्शन जोड़ें","Edit message":"मैसेज संपादित करें","Correct a typo or update your text":"टाइपो सुधारें या अपना टेक्स्ट अपडेट करें","Send this text to a connection":"यह टेक्स्ट किसी कनेक्शन को भेजें","Reply to this message":"इस मैसेज का जवाब दें","Delete for me":"मेरे लिए हटाएँ","Remove it only from your chat":"इसे केवल अपनी चैट से हटाएँ","Delete for everyone":"सभी के लिए हटाएँ","Remove your message for both people":"अपना मैसेज दोनों लोगों की चैट से हटाएँ","Companion Profile Photo":"कम्पैनियन प्रोफ़ाइल फ़ोटो","No photo uploaded":"कोई फ़ोटो अपलोड नहीं की गई","Use a clear photo of yourself. JPG, PNG or WEBP, maximum 5 MB.":"अपनी साफ़ फ़ोटो इस्तेमाल करें। JPG, PNG या WEBP, अधिकतम 5 MB।","About You":"आपके बारे में","Your City":"आपका शहर","Activities You Offer":"आपकी उपलब्ध गतिविधियाँ","Hourly Rate":"प्रति घंटे की दर","Activities":"गतिविधियाँ","Submitted":"जमा किया गया","Identity Verification":"पहचान सत्यापन","Your document is private and visible only to you and the authorized Owner.":"आपका दस्तावेज़ निजी है और केवल आपको तथा अधिकृत ओनर को दिखाई देता है।","Latest submission:":"नवीनतम सबमिशन:","Accepted: JPG, PNG, WEBP or PDF · Maximum 10 MB":"स्वीकार्य: JPG, PNG, WEBP या PDF · अधिकतम 10 MB","Submit for Verification":"सत्यापन के लिए जमा करें","Your document is under Owner review. You can submit another document after this review is complete.":"आपका दस्तावेज़ ओनर की समीक्षा में है। समीक्षा पूरी होने के बाद आप दूसरा दस्तावेज़ जमा कर सकते हैं।","Your identity has been verified by TimeMate.":"TimeMate द्वारा आपकी पहचान सत्यापित की गई है।","Your last verification was rejected. Please submit a clear, valid document again.":"आपका पिछला सत्यापन अस्वीकार हुआ। कृपया दोबारा साफ़ और मान्य दस्तावेज़ जमा करें।","Tap your photo to view it. Edit option appears after opening.":"फ़ोटो देखने के लिए उस पर टैप करें। खोलने के बाद एडिट विकल्प दिखेगा।","Profile Photo":"प्रोफ़ाइल फ़ोटो","Your TimeMate display picture":"आपकी TimeMate डिस्प्ले फ़ोटो","Edit Profile Photo":"प्रोफ़ाइल फ़ोटो संपादित करें","Crop to a square, zoom in or out, and apply a filter.":"फ़ोटो को चौकोर काटें, ज़ूम करें और फ़िल्टर लगाएँ।","Photo ko preview ke andar ungli se pakadkar upar, niche, daye ya baye move karein.":"फ़ोटो को प्रीव्यू में उंगली से पकड़कर ऊपर, नीचे, दाएँ या बाएँ ले जाएँ।","Email Address (Optional)":"ईमेल पता (वैकल्पिक)","Account Mode":"अकाउंट मोड","You can change this choice anytime. Companion features remain subject to verification and approval.":"आप यह विकल्प कभी भी बदल सकते हैं। कम्पैनियन सुविधाओं के लिए सत्यापन और स्वीकृति लागू रहेगी।","Select the time zone for your city. This is used to display booking times correctly.":"अपने शहर का समय क्षेत्र चुनें। इससे बुकिंग का समय सही दिखेगा।","State / Region":"राज्य / क्षेत्र","Use for profile song":"प्रोफ़ाइल गीत के रूप में इस्तेमाल करें","Add a song link that represents you. It will be saved with your social profile.":"अपने व्यक्तित्व को दर्शाने वाला गीत लिंक जोड़ें। यह आपकी सोशल प्रोफ़ाइल में सेव होगा।","Song Title":"गीत का नाम","Song Link (HTTPS)":"गीत लिंक (HTTPS)","Or Upload Music From Your Device (maximum 15 MB)":"या अपने डिवाइस से संगीत अपलोड करें (अधिकतम 15 MB)","Manage your TimeMate account experience and display preferences. These choices are saved on this device.":"अपने TimeMate अकाउंट और डिस्प्ले प्राथमिकताएँ प्रबंधित करें। ये विकल्प इस डिवाइस पर सेव होंगे।","English":"अंग्रेज़ी","हिन्दी":"हिन्दी","Update your personal details, profile photo and profile song from your profile page.":"अपनी प्रोफ़ाइल से व्यक्तिगत जानकारी, फ़ोटो और प्रोफ़ाइल गीत अपडेट करें।","Your bookings, messages and account activity remain protected by your TimeMate account permissions.":"आपकी बुकिंग, संदेश और अकाउंट गतिविधि TimeMate की अनुमतियों से सुरक्षित रहती है।","Send a request to the TimeMate team and track replies from the Owner.":"TimeMate टीम को अनुरोध भेजें और ओनर के जवाब देखें।","General":"सामान्य","Account":"अकाउंट","Payment":"भुगतान","Safety":"सुरक्षा","Technical issue":"तकनीकी समस्या","You have not submitted any support tickets yet.":"आपने अभी तक कोई सहायता अनुरोध नहीं भेजा।","TimeMate Owner reply":"TimeMate ओनर का जवाब","Report unsafe behaviour or a concern about a companion. Share factual details; urgent danger should be reported to local emergency services.":"असुरक्षित व्यवहार या कम्पैनियन से जुड़ी चिंता की रिपोर्ट करें। तथ्य साझा करें; तत्काल खतरे में स्थानीय आपातकालीन सेवाओं से संपर्क करें।","Companion to report":"जिस कम्पैनियन की रिपोर्ट करनी है","Select a companion":"कम्पैनियन चुनें","Concern type":"समस्या का प्रकार","Harassment":"उत्पीड़न","Fake profile":"नकली प्रोफ़ाइल","Unsafe behaviour":"असुरक्षित व्यवहार","Scam or fraud":"धोखाधड़ी","Inappropriate content":"अनुचित सामग्री","Describe what happened":"बताएँ कि क्या हुआ","My Safety Reports":"मेरी सुरक्षा रिपोर्ट","You have not submitted any safety reports.":"आपने अभी तक कोई सुरक्षा रिपोर्ट नहीं भेजी।","Owner update":"ओनर अपडेट","Use device setting":"डिवाइस सेटिंग इस्तेमाल करें","Accent Colour":"एक्सेंट रंग","Font Size":"फ़ॉन्ट आकार","Small":"छोटा","Medium":"मध्यम","Large":"बड़ा","Layout Spacing":"लेआउट स्पेसिंग","Comfortable":"आरामदायक","Compact":"कॉम्पैक्ट","Display preferences apply across the TimeMate website on this device. They do not change other members' settings.":"डिस्प्ले प्राथमिकताएँ इस डिवाइस पर पूरी TimeMate वेबसाइट पर लागू होंगी। इससे दूसरे सदस्यों की सेटिंग नहीं बदलेगी।","TIMEMATE · FOUNDER CONTROL CENTER":"TIMEMATE · संस्थापक नियंत्रण केंद्र","Manage your platform, review activity and control your business from one place.":"अपने प्लेटफ़ॉर्म को प्रबंधित करें, गतिविधि देखें और एक ही जगह से व्यवसाय नियंत्रित करें।","Owner access":"ओनर एक्सेस","BUSINESS MANAGEMENT":"व्यवसाय प्रबंधन","Founder controls":"संस्थापक नियंत्रण","Financial settings and payout approvals are reserved for your Owner account.":"वित्तीय सेटिंग्स और निकासी स्वीकृति केवल आपके ओनर अकाउंट के लिए हैं।","BUSINESS OVERVIEW":"व्यवसाय का सारांश","Here is the current live activity available from your connected database.":"आपके जुड़े डेटाबेस में उपलब्ध वर्तमान गतिविधि यहाँ है।","Live database summary":"लाइव डेटाबेस सारांश","Total registered users":"कुल पंजीकृत यूज़र","Profiles currently loaded":"अभी लोड की गई प्रोफ़ाइलें","Companion applications":"कम्पैनियन आवेदन","Total bookings":"कुल बुकिंग","Booking records currently loaded":"अभी लोड किए गए बुकिंग रिकॉर्ड","Not connected":"कनेक्ट नहीं है","Payment engine setup pending · No fake revenue shown":"भुगतान सिस्टम सेटअप लंबित · नकली कमाई नहीं दिखाई जाती","Pending identity checks":"लंबित पहचान जाँच","Documents awaiting Owner review":"ओनर की समीक्षा का इंतज़ार करते दस्तावेज़","Open support tickets":"खुले सहायता अनुरोध","Member requests needing attention":"ध्यान देने योग्य सदस्य अनुरोध","Active safety reports":"सक्रिय सुरक्षा रिपोर्ट","Reports still under review":"समीक्षा में मौजूद रिपोर्ट","Pending payout requests":"लंबित निकासी अनुरोध","Manual requests awaiting review":"मैन्युअल समीक्षा के इंतज़ार में अनुरोध","Review new applications and account status.":"नए आवेदन और अकाउंट की स्थिति देखें।","No companion applications found.":"कोई कम्पैनियन आवेदन नहीं मिला।","Latest booking activity from the database.":"डेटाबेस की नवीनतम बुकिंग गतिविधि।","No booking records found.":"कोई बुकिंग रिकॉर्ड नहीं मिला।","Business systems status":"व्यवसाय सिस्टम की स्थिति","Owner tools currently available in this dashboard. Payment collection and automated transfers still require a payment provider integration.":"इस डैशबोर्ड में उपलब्ध ओनर टूल। भुगतान लेना और ऑटोमैटिक ट्रांसफर के लिए भुगतान प्रदाता इंटीग्रेशन अभी आवश्यक है।","Registered users":"पंजीकृत यूज़र","Profiles currently available in TimeMate.":"TimeMate में अभी उपलब्ध प्रोफ़ाइलें।","Name":"नाम","Account ID":"अकाउंट आईडी","Owner actions":"ओनर की कार्रवाइयाँ","Companion management":"कम्पैनियन प्रबंधन","Approve, reject or suspend companion applications.":"कम्पैनियन आवेदन स्वीकृत, अस्वीकार या निलंबित करें।","Applicant":"आवेदक","Hourly rate":"प्रति घंटे की दर","Status":"स्थिति","Identity verification queue":"पहचान सत्यापन कतार","Private documents submitted by companions for Owner review.":"ओनर की समीक्षा के लिए कम्पैनियन द्वारा जमा निजी दस्तावेज़।","No identity verification submissions yet.":"अभी तक कोई पहचान सत्यापन दस्तावेज़ जमा नहीं हुआ।","Booking management":"बुकिंग प्रबंधन","Current booking records. Payment status will be connected with the payment engine.":"वर्तमान बुकिंग रिकॉर्ड। भुगतान की स्थिति भुगतान सिस्टम से जोड़ी जाएगी।","Customer":"ग्राहक","Amount":"राशि","Date":"तारीख","Platform Settings":"प्लेटफ़ॉर्म सेटिंग्स","Control TimeMate website behaviour. Changes are saved securely to Supabase.":"TimeMate वेबसाइट का व्यवहार नियंत्रित करें। बदलाव सुरक्षित रूप से Supabase में सेव होते हैं।","Loading saved platform settings…":"सेव की गई प्लेटफ़ॉर्म सेटिंग्स लोड हो रही हैं…","General Website":"सामान्य वेबसाइट","Website Name":"वेबसाइट का नाम","Support Email":"सहायता ईमेल","Access & Availability":"एक्सेस और उपलब्धता","Community & Trust":"समुदाय और भरोसा","Display & Appearance":"डिस्प्ले और रूप-रंग","Primary Accent Colour":"मुख्य एक्सेंट रंग","Default Member Home Page":"सदस्य का डिफ़ॉल्ट होम पेज","These options control the appearance and first screen shown to members. Changes apply after saving and refreshing the website.":"ये विकल्प सदस्यों को दिखने वाले रूप और पहले पेज को नियंत्रित करते हैं। सेव और रिफ़्रेश करने के बाद बदलाव लागू होंगे।","Activities & Categories":"गतिविधियाँ और श्रेणियाँ","Manage the activities companions can select in their applications.":"कम्पैनियन अपने आवेदन में जो गतिविधियाँ चुन सकते हैं, उन्हें प्रबंधित करें।","How do I book a companion?":"मैं कम्पैनियन की बुकिंग कैसे करूँ?","Open my bookings":"मेरी बुकिंग खोलें","How do I update my profile?":"मैं अपनी प्रोफ़ाइल कैसे अपडेट करूँ?","TimeMate AI":"TimeMate AI","Your app guide":"आपका ऐप गाइड","Hello! I’m your TimeMate AI.":"नमस्ते! मैं आपका TimeMate AI हूँ।","Ask me how to use TimeMate. You can type or use the microphone.":"TimeMate इस्तेमाल करने के बारे में पूछें। आप टाइप कर सकते हैं या माइक्रोफ़ोन इस्तेमाल कर सकते हैं।","Thinking…":"सोच रहा हूँ…","AI answers may be imperfect. Sensitive actions always need confirmation.":"AI के जवाब हमेशा सही हों, यह ज़रूरी नहीं। संवेदनशील कार्रवाइयों के लिए पुष्टि आवश्यक है।","Ask TimeMate anything…":"TimeMate से कुछ भी पूछें…","Read this reply aloud":"यह जवाब बोलकर सुनें","Read latest reply aloud":"नवीनतम जवाब बोलकर सुनें","Stop speaking":"बोलना बंद करें","Close assistant":"असिस्टेंट बंद करें","Voice playback is not supported in this browser.":"इस ब्राउज़र में आवाज़ चलाने की सुविधा उपलब्ध नहीं है।","Voice input is not supported in this browser. Please use Chrome or type your message.":"इस ब्राउज़र में आवाज़ से लिखने की सुविधा नहीं है। Chrome इस्तेमाल करें या संदेश टाइप करें।","Voice message captured. Press Send when ready.":"आवाज़ से संदेश दर्ज हो गया। तैयार होने पर भेजें।","Microphone could not hear you. Check microphone permission and try again.":"माइक्रोफ़ोन आपकी आवाज़ नहीं सुन पाया। अनुमति जाँचें और फिर प्रयास करें।","Listening… Speak now.":"सुन रहा हूँ… अब बोलें।","Could not start the microphone. Please try again.":"माइक्रोफ़ोन शुरू नहीं हो सका। फिर प्रयास करें।","Please sign in to use your personal AI assistant.":"अपने AI असिस्टेंट का उपयोग करने के लिए साइन इन करें।","AI service is not connected yet. Please ask the TimeMate Owner to finish AI setup.":"AI सेवा अभी कनेक्ट नहीं है। TimeMate ओनर से AI सेटअप पूरा करने को कहें।","Send message":"संदेश भेजें","Open TimeMate AI Assistant":"TimeMate AI असिस्टेंट खोलें","AI Help":"AI सहायता","Add a new activity":"नई गतिविधि जोड़ें","Add Category":"श्रेणी जोड़ें","Maximum 40 categories. Category names are saved in the existing secure platform settings record.":"अधिकतम 40 श्रेणियाँ। श्रेणी के नाम मौजूदा सुरक्षित प्लेटफ़ॉर्म सेटिंग्स में सेव होते हैं।","Active activities":"सक्रिय गतिविधियाँ","Save Activity Categories":"गतिविधि श्रेणियाँ सेव करें","Review member requests, reply, set priority and track resolution.":"सदस्यों के अनुरोध देखें, जवाब दें, प्राथमिकता तय करें और समाधान की स्थिति ट्रैक करें।","Refresh tickets":"टिकट रीफ़्रेश करें","No support tickets have been submitted yet.":"अभी तक कोई सहायता टिकट जमा नहीं किया गया।","Low":"कम","Normal":"सामान्य","High":"उच्च","Urgent":"तत्काल","Open":"खुला","In progress":"प्रगति में","Resolved":"हल किया गया","Closed":"बंद","Previous Owner reply":"ओनर का पिछला जवाब","Reply to member":"सदस्य को जवाब दें","Send reply":"जवाब भेजें","Mark resolved":"हल हुआ चिह्नित करें","Revenue & Finance":"राजस्व और वित्त","Verified Razorpay payments, platform commission and companion earnings.":"सत्यापित Razorpay भुगतान, प्लेटफ़ॉर्म कमीशन और कम्पैनियन की कमाई।","Verified Razorpay payments":"सत्यापित Razorpay भुगतान","Snapshot rate saved per booking":"हर बुकिंग के लिए सेव की गई दर","Companion net earnings":"कम्पैनियन की शुद्ध कमाई","Net companion share after commission; available after completion":"कमीशन के बाद कम्पैनियन का हिस्सा; बुकिंग पूरी होने पर उपलब्ध","Current commission rate":"वर्तमान कमीशन दर","Applies to new payment orders":"नए भुगतान ऑर्डर पर लागू","Total booking value":"कुल बुकिंग मूल्य","Completed booking value":"पूरी हुई बुकिंग का मूल्य","Pending booking value":"लंबित बुकिंग का मूल्य","Confirmed booking value":"पुष्ट बुकिंग का मूल्य","Commission settings":"कमीशन सेटिंग्स","Change the rate for future payment orders only. Existing bookings keep their saved commission snapshot.":"यह दर केवल भविष्य के भुगतान ऑर्डर के लिए बदलें। मौजूदा बुकिंग की सेव की गई कमीशन दर नहीं बदलेगी।","Save commission":"कमीशन सेव करें","Booking status summary":"बुकिंग स्थिति सारांश","Payment & commission status":"भुगतान और कमीशन की स्थिति","These totals come from server-verified Razorpay payment records. Refunds are not yet automated; review refund requests separately before making manual gateway refunds.":"ये कुल आँकड़े सर्वर द्वारा सत्यापित Razorpay भुगतान रिकॉर्ड से आते हैं। रिफंड अभी ऑटोमैटिक नहीं हैं; मैन्युअल रिफंड से पहले अनुरोध अलग से जाँचें।","Collected payments":"प्राप्त भुगतान","Recorded refunds":"दर्ज रिफंड","Not integrated yet":"अभी इंटीग्रेट नहीं है","A customer payment is captured after booking confirmation. Companion funds remain pending until both parties confirm completion; only then are they available for payout.":"बुकिंग की पुष्टि के बाद ग्राहक का भुगतान लिया जाता है। दोनों पक्षों की पूर्णता पुष्टि तक कम्पैनियन की राशि लंबित रहती है; उसके बाद ही निकासी के लिए उपलब्ध होती है।","Recent booking ledger":"हाल की बुकिंग लेज़र","No booking records available.":"कोई बुकिंग रिकॉर्ड उपलब्ध नहीं है।","Booking date":"बुकिंग की तारीख","Companion Wallet Payouts":"कम्पैनियन वॉलेट निकासी","Review requests backed by reserved wallet funds. Complete supported transfer and save its reference.":"आरक्षित वॉलेट राशि से समर्थित अनुरोधों की समीक्षा करें। उपलब्ध ट्रांसफर पूरा करें और उसका रेफ़रेंस सेव करें।","Refresh payout requests":"निकासी अनुरोध रीफ़्रेश करें","Only verified wallet balances can be requested. Owner must complete the external transfer through an approved payout provider and record the transaction reference. Automated bank payouts are not enabled.":"केवल सत्यापित वॉलेट बैलेंस की निकासी माँगी जा सकती है। ओनर को स्वीकृत भुगतान प्रदाता के माध्यम से बाहरी ट्रांसफर पूरा करके ट्रांज़ैक्शन रेफ़रेंस दर्ज करना होगा। ऑटोमैटिक बैंक निकासी चालू नहीं है।","No payout requests have been submitted.":"कोई निकासी अनुरोध जमा नहीं किया गया।","Owner note":"ओनर नोट","External payment reference (required to mark paid)":"बाहरी भुगतान रेफ़रेंस (भुगतान चिह्नित करने के लिए आवश्यक)","Mark Paid":"भुगतान पूरा चिह्नित करें","Safety & Verification":"सुरक्षा और सत्यापन","Review identity checks and member safety reports. Use suspension controls carefully and investigate before taking action.":"पहचान जाँच और सदस्य सुरक्षा रिपोर्ट देखें। निलंबन नियंत्रण सावधानी से इस्तेमाल करें और कार्रवाई से पहले जाँच करें।","Refresh safety data":"सुरक्षा डेटा रीफ़्रेश करें","No identity verification submissions found.":"पहचान सत्यापन के कोई दस्तावेज़ नहीं मिले।","Member safety reports":"सदस्य सुरक्षा रिपोर्ट","No safety reports have been submitted.":"कोई सुरक्षा रिपोर्ट जमा नहीं की गई।","Priority":"प्राथमिकता","Investigating":"जाँच जारी","Dismissed":"खारिज किया गया","Internal Owner note":"आंतरिक ओनर नोट","Save Owner note":"ओनर नोट सेव करें","Countries &amp; Currencies":"देश और मुद्राएँ","Choose supported countries and the default country for new visitors.":"समर्थित देश और नए आगंतुकों के लिए डिफ़ॉल्ट देश चुनें।","Enable at least one country. Currency codes are assigned from this supported list.":"कम से कम एक देश चालू रखें। मुद्रा कोड इस समर्थित सूची से लिए जाते हैं।","Default country for new visitors":"नए आगंतुकों के लिए डिफ़ॉल्ट देश","Default currency:":"डिफ़ॉल्ट मुद्रा:",". Currency conversion and localized payment processing are not connected yet.":"। मुद्रा रूपांतरण और स्थानीय भुगतान प्रक्रिया अभी कनेक्ट नहीं हैं।","Connect. Explore. Enjoy.":"जुड़ें। खोजें। आनंद लें।","Adults 18+ only":"केवल 18+ वयस्क","Countries & Currencies":"देश और मुद्राएँ","Booking":"बुकिंग","TimeMate commission":"TimeMate कमीशन","Only verified wallet balances can be requested. Owner must complete the external transfer through an approved payout provider and record the transaction reference. Automated RazorpayX payouts require separate activation and credentials.":"केवल सत्यापित वॉलेट बैलेंस की निकासी माँगी जा सकती है। ओनर को स्वीकृत भुगतान प्रदाता से बाहरी ट्रांसफर पूरा करके ट्रांज़ैक्शन रेफ़रेंस दर्ज करना होगा। ऑटोमैटिक RazorpayX निकासी के लिए अलग सक्रियण और क्रेडेंशियल आवश्यक हैं।","TimeMate":"TimeMate","TimeMate.":"TimeMate.","pending":"लंबित","confirmed":"पुष्ट","rejected":"अस्वीकृत","cancelled":"रद्द","completed":"पूर्ण","approved":"स्वीकृत","suspended":"निलंबित","active":"सक्रिय","disabled":"बंद","inactive":"निष्क्रिय","verified":"सत्यापित","unverified":"असत्यापित","Customer / Member":"ग्राहक / सदस्य","No public about information added.":"कोई सार्वजनिक परिचय नहीं जोड़ा गया।","No interests added.":"कोई रुचि नहीं जोड़ी गई।","Not specified.":"निर्दिष्ट नहीं।","Connected member":"जुड़ा हुआ सदस्य","Member":"सदस्य","Loading":"लोड हो रहा है…","Retry":"फिर प्रयास करें","View ID":"आईडी देखें","Archive":"आर्काइव करें","Copy":"कॉपी करें","Unblock":"अनब्लॉक करें","Search members":"सदस्य खोजें","Search chats":"चैट खोजें","Search by name or city":"नाम या शहर से खोजें","No results found":"कोई परिणाम नहीं मिला","Email":"ईमेल","Phone":"फ़ोन","Account created. Your Login ID is ready.":"अकाउंट बन गया। आपकी लॉगिन आईडी तैयार है।","Account created. Verify your email, then sign in with your Login ID and password.":"अकाउंट बन गया। ईमेल सत्यापित करें, फिर लॉगिन आईडी और पासवर्ड से साइन इन करें।","Mobile account created. You can sign in using your mobile number and password.":"मोबाइल अकाउंट बन गया। आप मोबाइल नंबर और पासवर्ड से साइन इन कर सकते हैं।","Mobile account submitted. If phone confirmation is enabled in Supabase, verify the number once before password login.":"मोबाइल अकाउंट अनुरोध भेज दिया गया। यदि Supabase में फ़ोन पुष्टि चालू है, तो पासवर्ड से लॉगिन करने से पहले नंबर सत्यापित करें।","Email account created. Your TimeMate account is ready.":"ईमेल अकाउंट बन गया। आपका TimeMate अकाउंट तैयार है।","Signup submitted. Check your email and confirm the verification link before signing in.":"साइनअप अनुरोध भेज दिया गया। साइन इन करने से पहले ईमेल में सत्यापन लिंक खोलें।","OTP sent. Enter the 6-digit code to continue.":"OTP भेज दिया गया। आगे बढ़ने के लिए 6 अंकों का कोड दर्ज करें।","Please check your details and try again.":"कृपया अपनी जानकारी जाँचें और फिर प्रयास करें।","Profile updated successfully.":"प्रोफ़ाइल सफलतापूर्वक अपडेट हुई।","e.g. prasad.official":"उदाहरण: prasad.official","Enter your full name":"अपना पूरा नाम दर्ज करें","Enter your Login ID":"अपनी लॉगिन आईडी दर्ज करें","you@example.com":"you@example.com","+91 98765 43210":"+91 98765 43210","+1 555 123 4567":"+1 555 123 4567","Minimum 8 characters":"कम से कम 8 अक्षर","Enter the new password again":"नया पासवर्ड दोबारा दर्ज करें","Choose account method":"अकाउंट का तरीका चुनें","Open your account profile":"अपनी अकाउंट प्रोफ़ाइल खोलें","Enable push notifications on this device":"इस डिवाइस पर पुश नोटिफ़िकेशन चालू करें","Personal settings":"व्यक्तिगत सेटिंग्स","Open side navigation":"साइड नेविगेशन खोलें","Close navigation panel":"नेविगेशन पैनल बंद करें","All TimeMate features":"TimeMate की सभी सुविधाएँ","Close panel":"पैनल बंद करें","Home Feed is temporarily unavailable":"होम फ़ीड अस्थायी रूप से उपलब्ध नहीं है","What would you like to share with the TimeMate community?":"आप TimeMate समुदाय के साथ क्या साझा करना चाहेंगे?","Song title (optional)":"गीत का नाम (वैकल्पिक)","Song link (YouTube / Instagram / Facebook / direct HTTPS link)":"गीत लिंक (YouTube / Instagram / Facebook / HTTPS लिंक)","Your feed is waiting":"आपकी फ़ीड तैयार है","Edit your post":"अपनी पोस्ट संपादित करें","Search by name, city or interest...":"नाम, शहर या रुचि से खोजें…","No companions found":"कोई कम्पैनियन नहीं मिला","Add to favorites":"पसंदीदा में जोड़ें","User profile details":"यूज़र प्रोफ़ाइल विवरण","Close profile details":"प्रोफ़ाइल विवरण बंद करें","Enter agreed meeting place":"तय किया गया मिलने का स्थान दर्ज करें","Tell the companion about your plan...":"कम्पैनियन को अपनी योजना के बारे में बताएँ…","Enter amount":"राशि दर्ज करें","name@upi":"name@upi","Member profile preview":"सदस्य प्रोफ़ाइल प्रीव्यू","Close profile":"प्रोफ़ाइल बंद करें","Search people by name or city...":"नाम या शहर से लोगों को खोजें…","Clear search":"खोज साफ़ करें","Close":"बंद करें","Start your conversation":"अपनी बातचीत शुरू करें","Attach image, video, audio or document":"इमेज, वीडियो, ऑडियो या दस्तावेज़ जोड़ें","Write a message...":"संदेश लिखें…","Applications are paused":"आवेदन अस्थायी रूप से रुके हैं","Introduce yourself and describe the activities you enjoy...":"अपना परिचय दें और अपनी पसंदीदा गतिविधियाँ बताएँ…","Enter your city":"अपना शहर दर्ज करें","Enter your hourly rate":"अपनी प्रति घंटे की दर दर्ज करें","No application submitted":"कोई आवेदन जमा नहीं किया गया","View profile photo":"प्रोफ़ाइल फ़ोटो देखें","Profile photo":"प्रोफ़ाइल फ़ोटो","Close photo":"फ़ोटो बंद करें","Edit profile photo":"प्रोफ़ाइल फ़ोटो संपादित करें","Drag photo up, down, left or right":"फ़ोटो को ऊपर, नीचे, बाएँ या दाएँ खींचें","Photo position controls":"फ़ोटो की स्थिति के नियंत्रण","Move photo up":"फ़ोटो ऊपर ले जाएँ","Move photo left":"फ़ोटो बाएँ ले जाएँ","Move photo right":"फ़ोटो दाएँ ले जाएँ","Move photo down":"फ़ोटो नीचे ले जाएँ","State / Province / Region":"राज्य / प्रांत / क्षेत्र","Enter song name":"गीत का नाम दर्ज करें","YouTube, Instagram, Facebook or direct HTTPS song link":"YouTube, Instagram, Facebook या सीधा HTTPS गीत लिंक","How can we help?":"हम आपकी कैसे मदद कर सकते हैं?","Describe your issue or question…":"अपनी समस्या या प्रश्न बताएँ…","Include relevant details, dates or booking context. Avoid sharing passwords or payment credentials.":"ज़रूरी जानकारी, तारीख़ या बुकिंग का संदर्भ दें। पासवर्ड या भुगतान क्रेडेंशियल साझा न करें।","Choose accent colour":"एक्सेंट रंग चुनें","Owner access required":"ओनर एक्सेस आवश्यक","support@example.com":"support@example.com","Primary accent colour":"मुख्य एक्सेंट रंग","Example: Museum Visits":"उदाहरण: संग्रहालय भ्रमण","Write a helpful response…":"उपयोगी जवाब लिखें…","Add review note…":"समीक्षा नोट जोड़ें…","UTR / transaction reference":"UTR / ट्रांज़ैक्शन रेफ़रेंस","Record investigation notes or the action taken…":"जाँच नोट या की गई कार्रवाई दर्ज करें…","Main navigation":"मुख्य नेविगेशन","Please log in before enabling notifications.":"नोटिफ़िकेशन चालू करने से पहले कृपया लॉगिन करें।","TimeMate notifications are blocked in your browser. Open the site settings from the address bar, change Notifications to Allow, reload TimeMate, then tap Enable push again.":"आपके ब्राउज़र में TimeMate नोटिफ़िकेशन ब्लॉक हैं। एड्रेस बार से साइट सेटिंग्स खोलें, Notifications को Allow करें, TimeMate रीलोड करें और फिर Enable push दबाएँ।","Push notifications require a secure HTTPS connection. Open the official HTTPS TimeMate website and try again.":"पुश नोटिफ़िकेशन के लिए सुरक्षित HTTPS कनेक्शन आवश्यक है। TimeMate की आधिकारिक HTTPS वेबसाइट खोलकर फिर प्रयास करें।","New registrations are temporarily disabled by TimeMate.":"TimeMate पर नए रजिस्ट्रेशन अस्थायी रूप से बंद हैं।","Create a unique Login ID using 3–30 letters, numbers, dots or hyphens.":"3–30 अक्षरों, अंकों, डॉट या हाइफ़न से अलग लॉगिन आईडी बनाएँ।","Login ID must be 3–30 characters: letters, numbers, dot or hyphen.":"लॉगिन आईडी 3–30 अक्षरों की होनी चाहिए; अक्षर, अंक, डॉट या हाइफ़न इस्तेमाल करें।","Password must contain at least 8 characters.":"पासवर्ड में कम से कम 8 अक्षर होने चाहिए।","Enter a valid email address for account recovery.":"अकाउंट रिकवरी के लिए मान्य ईमेल पता दर्ज करें।","Enter mobile number with country code, or leave it blank.":"देश कोड सहित मोबाइल नंबर दर्ज करें या खाली छोड़ें।","Please enter a valid email address.":"कृपया मान्य ईमेल पता दर्ज करें।","Complete your name, date of birth (18+), city and gender.":"अपना नाम, जन्म तिथि (18+), शहर और लिंग की जानकारी पूरी करें।","New password must contain at least 8 characters.":"नए पासवर्ड में कम से कम 8 अक्षर होने चाहिए।","The new passwords do not match.":"नए पासवर्ड मेल नहीं खाते।","Enter your mobile number with country code, for example +919876543210.":"देश कोड सहित मोबाइल नंबर दर्ज करें, उदाहरण: +919876543210।","Please enter your full name.":"कृपया अपना पूरा नाम दर्ज करें।","TimeMate is available only for adults aged 18+.":"TimeMate केवल 18 वर्ष या उससे अधिक आयु के वयस्कों के लिए है।","Only the authorized Owner can change platform settings.":"केवल अधिकृत ओनर प्लेटफ़ॉर्म सेटिंग्स बदल सकते हैं।","Only the authorized Owner can manage activities.":"केवल अधिकृत ओनर गतिविधियाँ प्रबंधित कर सकते हैं।","Keep at least one activity category active.":"कम से कम एक गतिविधि श्रेणी चालू रखें।","Song title or link is too long.":"गीत का नाम या लिंक बहुत लंबा है।","Please upload a JPG, PNG or WEBP image.":"कृपया JPG, PNG या WEBP इमेज अपलोड करें।","Companion photo must be smaller than 5 MB.":"कम्पैनियन फ़ोटो 5 MB से छोटी होनी चाहिए।","Please sign in first.":"कृपया पहले साइन इन करें।","Please write a short introduction.":"कृपया अपना छोटा परिचय लिखें।","Please enter your city.":"कृपया अपना शहर दर्ज करें।","Please enter a valid hourly rate.":"कृपया प्रति घंटे की सही दर दर्ज करें।","Please select at least one activity.":"कम से कम एक गतिविधि चुनें।","Submit your companion application before verification.":"सत्यापन से पहले अपना कम्पैनियन आवेदन जमा करें।","Please select your identity document or verification photo.":"कृपया अपना पहचान दस्तावेज़ या सत्यापन फ़ोटो चुनें।","Upload a JPG, PNG, WEBP or PDF file.":"JPG, PNG, WEBP या PDF फ़ाइल अपलोड करें।","Verification file must be smaller than 10 MB.":"सत्यापन फ़ाइल 10 MB से छोटी होनी चाहिए।","Please sign in to make a booking.":"बुकिंग करने के लिए कृपया साइन इन करें।","International bookings and payments are not activated yet. Your global profile is saved, but booking will open after payment-provider approval for the relevant countries.":"अंतरराष्ट्रीय बुकिंग और भुगतान अभी सक्रिय नहीं हैं। आपकी वैश्विक प्रोफ़ाइल सेव है, लेकिन संबंधित देशों के लिए भुगतान प्रदाता की स्वीकृति के बाद बुकिंग शुरू होगी।","Please select valid booking dates and times.":"कृपया बुकिंग की सही तारीख़ और समय चुनें।","Please choose a future time range.":"कृपया भविष्य का समय चुनें।","Please enter a meeting location.":"कृपया मिलने का स्थान दर्ज करें।","Unable to calculate booking amount.":"बुकिंग की राशि की गणना नहीं हो सकी।","Invalid booking status.":"बुकिंग की स्थिति मान्य नहीं है।","Booking not found. Refresh your bookings and try again.":"बुकिंग नहीं मिली। अपनी बुकिंग रिफ़्रेश करके फिर प्रयास करें।","You cannot perform this action for this booking or its current status.":"आप इस बुकिंग या इसकी वर्तमान स्थिति पर यह कार्रवाई नहीं कर सकते।","This booking is not ready for completion confirmation.":"यह बुकिंग पूर्णता की पुष्टि के लिए तैयार नहीं है।","The customer must complete the confirmed-booking payment before you can submit completion.":"पूर्णता भेजने से पहले ग्राहक को पुष्ट बुकिंग का भुगतान करना होगा।","This booking is not waiting for your completion confirmation.":"यह बुकिंग आपकी पूर्णता पुष्टि का इंतज़ार नहीं कर रही।","Complete the booking payment before confirming service completion.":"सेवा पूरी होने की पुष्टि से पहले बुकिंग का भुगतान पूरा करें।","Please sign in to save favorites.":"पसंदीदा सेव करने के लिए कृपया साइन इन करें।","Search with at least 2 characters.":"कम से कम 2 अक्षरों से खोजें।","Connect with a member before forwarding a message.":"मैसेज फ़ॉरवर्ड करने से पहले सदस्य से कनेक्ट करें।","Please enter a valid member number.":"कृपया मान्य सदस्य नंबर दर्ज करें।","Message is too long. Maximum 3000 characters.":"मैसेज बहुत लंबा है। अधिकतम 3000 अक्षर।","Chat attachments must be 25 MB or smaller.":"चैट अटैचमेंट 25 MB या उससे छोटा होना चाहिए।","Message cannot be empty.":"मैसेज खाली नहीं हो सकता।","Post text cannot be empty.":"पोस्ट का टेक्स्ट खाली नहीं हो सकता।","Please select a JPG, PNG or WEBP image.":"कृपया JPG, PNG या WEBP इमेज चुनें।","Image size must be less than 5 MB.":"इमेज 5 MB से छोटी होनी चाहिए।","Admin access denied.":"एडमिन एक्सेस अस्वीकार किया गया।","Only an authorized admin can review applications.":"केवल अधिकृत एडमिन आवेदन की समीक्षा कर सकता है।","Invalid application status.":"आवेदन की स्थिति मान्य नहीं है।","Approve the latest identity verification before approving this companion. You can change this rule in Platform Settings.":"इस कम्पैनियन को स्वीकृत करने से पहले नवीनतम पहचान सत्यापन स्वीकृत करें। यह नियम Platform Settings में बदला जा सकता है।","Only an authorized Owner can review verification documents.":"केवल अधिकृत ओनर सत्यापन दस्तावेज़ देख सकते हैं।","Please enter a subject (at least 3 characters) and message (at least 10 characters).":"कृपया विषय (कम से कम 3 अक्षर) और संदेश (कम से कम 10 अक्षर) दर्ज करें।","Please select the companion you want to report.":"जिस कम्पैनियन की रिपोर्ट करनी है, उसे चुनें।","Please describe the safety concern in at least 10 characters.":"सुरक्षा संबंधी समस्या कम से कम 10 अक्षरों में बताएँ।","The selected report target is not valid.":"चुना गया रिपोर्ट लक्ष्य मान्य नहीं है।","An active companion profile is required to request a payout.":"निकासी अनुरोध के लिए सक्रिय कम्पैनियन प्रोफ़ाइल आवश्यक है।","Enter a valid payout amount greater than zero.":"शून्य से अधिक सही निकासी राशि दर्ज करें।","Enter a valid UPI ID, for example name@upi. Bank payouts will be enabled after RazorpayX setup.":"मान्य UPI आईडी दर्ज करें, उदाहरण: name@upi। बैंक निकासी RazorpayX सेटअप के बाद चालू होगी।","Only an authorized Owner can manage payouts.":"केवल अधिकृत ओनर निकासी प्रबंधित कर सकते हैं।","Enter the external payment reference before marking this request as paid.":"इस अनुरोध को भुगतान किया हुआ चिह्नित करने से पहले बाहरी भुगतान रेफ़रेंस दर्ज करें।","Unsupported payout action.":"निकासी की यह कार्रवाई समर्थित नहीं है।","Only an authorized Owner can manage safety reports.":"केवल अधिकृत ओनर सुरक्षा रिपोर्ट प्रबंधित कर सकते हैं।","Only an authorized Owner can manage support tickets.":"केवल अधिकृत ओनर सहायता टिकट प्रबंधित कर सकते हैं।","Only an authorized Owner can change account status.":"केवल अधिकृत ओनर अकाउंट की स्थिति बदल सकते हैं।","You cannot change the status of the Owner account currently in use.":"आप वर्तमान में इस्तेमाल हो रहे ओनर अकाउंट की स्थिति नहीं बदल सकते।","Only an authorized Owner can delete records.":"केवल अधिकृत ओनर रिकॉर्ड हटा सकते हैं।","You cannot delete the account you are currently using as Owner.":"आप उस अकाउंट को नहीं हटा सकते जिसे आप अभी ओनर के रूप में इस्तेमाल कर रहे हैं।","Commission must be between 0% and 50%.":"कमीशन 0% से 50% के बीच होना चाहिए।","At least one country must remain enabled.":"कम से कम एक देश चालू रहना चाहिए।","Push notifications are enabled on this device.":"इस डिवाइस पर पुश नोटिफ़िकेशन चालू हैं।","Choose a new password for your TimeMate account.":"अपने TimeMate अकाउंट के लिए नया पासवर्ड चुनें।","Welcome back to TimeMate.":"TimeMate में आपका स्वागत है।","If an account exists for this email, a password reset link has been sent. Please check your inbox and spam folder.":"यदि इस ईमेल से अकाउंट मौजूद है, तो पासवर्ड रीसेट लिंक भेज दिया गया है। इनबॉक्स और स्पैम फ़ोल्डर देखें।","Your password has been changed. Please sign in with your email address.":"आपका पासवर्ड बदल गया है। कृपया अपने ईमेल से साइन इन करें।","Mobile number verified. Welcome to TimeMate.":"मोबाइल नंबर सत्यापित हो गया। TimeMate में आपका स्वागत है।","You have signed out.":"आप साइन आउट हो गए हैं।","This email address is already verified.":"यह ईमेल पता पहले से सत्यापित है।","A verification link has been sent to your email. Open that email and confirm the link. You can continue using mobile OTP meanwhile.":"आपके ईमेल पर सत्यापन लिंक भेज दिया गया है। ईमेल खोलकर लिंक की पुष्टि करें। तब तक आप मोबाइल OTP इस्तेमाल कर सकते हैं।","Platform settings saved successfully.":"प्लेटफ़ॉर्म सेटिंग्स सफलतापूर्वक सेव हुईं।","Activity categories saved. They are now available in companion applications.":"गतिविधि श्रेणियाँ सेव हो गईं। अब वे कम्पैनियन आवेदन में उपलब्ध हैं।","Please use a secure HTTPS song link.":"कृपया सुरक्षित HTTPS गीत लिंक इस्तेमाल करें।","Profile song saved successfully.":"प्रोफ़ाइल गीत सफलतापूर्वक सेव हुआ।","Your companion application has been deleted.":"आपका कम्पैनियन आवेदन हटा दिया गया है।","Companion photo uploaded. Submit your application to save it.":"कम्पैनियन फ़ोटो अपलोड हो गई। इसे सेव करने के लिए आवेदन जमा करें।","Verification document submitted securely. The Owner will review it.":"सत्यापन दस्तावेज़ सुरक्षित रूप से जमा हो गया। ओनर इसकी समीक्षा करेंगे।","Booking request sent successfully.":"बुकिंग अनुरोध सफलतापूर्वक भेजा गया।","Payment verified successfully. Your receipt and booking payment record are now available.":"भुगतान सफलतापूर्वक सत्यापित हुआ। आपकी रसीद और बुकिंग भुगतान रिकॉर्ड उपलब्ध हैं।","Booking status updated.":"बुकिंग की स्थिति अपडेट हुई।","Completion submitted. Waiting for customer confirmation.":"पूर्णता अनुरोध भेज दिया गया। ग्राहक की पुष्टि का इंतज़ार है।","Booking completed successfully. Thank you for confirming.":"बुकिंग सफलतापूर्वक पूरी हुई। पुष्टि करने के लिए धन्यवाद।","All notifications marked as read.":"सभी नोटिफ़िकेशन पढ़े हुए चिह्नित किए गए।","Removed from favorites.":"पसंदीदा सूची से हटाया गया।","Added to favorites.":"पसंदीदा सूची में जोड़ा गया।","Connection request sent successfully.":"कनेक्शन अनुरोध सफलतापूर्वक भेजा गया।","Full profile access request sent.":"पूरी प्रोफ़ाइल देखने का अनुरोध भेज दिया गया।","Member blocked.":"सदस्य ब्लॉक कर दिया गया।","Report submitted to the safety team.":"रिपोर्ट सुरक्षा टीम को भेज दी गई।","Your post has been shared.":"आपकी पोस्ट साझा कर दी गई।","Your post has been updated.":"आपकी पोस्ट अपडेट कर दी गई।","Your post has been deleted.":"आपकी पोस्ट हटा दी गई।","Profile photo updated with your selected crop and filter.":"प्रोफ़ाइल फ़ोटो आपके चुने हुए क्रॉप और फ़िल्टर के साथ अपडेट हुई।","Your support ticket has been submitted. You can track its status below.":"आपका सहायता टिकट जमा हो गया। आप नीचे इसकी स्थिति देख सकते हैं।","Safety report submitted. The TimeMate Owner team will review it.":"सुरक्षा रिपोर्ट जमा हो गई। TimeMate ओनर टीम इसकी समीक्षा करेगी।","Payout request submitted against your available wallet balance. The Owner will review it.":"उपलब्ध वॉलेट बैलेंस के आधार पर निकासी अनुरोध जमा हो गया। ओनर इसकी समीक्षा करेंगे।","Safety report updated successfully.":"सुरक्षा रिपोर्ट सफलतापूर्वक अपडेट हुई।","Support ticket updated successfully.":"सहायता टिकट सफलतापूर्वक अपडेट हुआ।","Shared music added to your post draft.":"साझा संगीत आपकी पोस्ट के ड्राफ़्ट में जोड़ दिया गया।","Shared music added to your profile song draft.":"साझा संगीत आपकी प्रोफ़ाइल गीत के ड्राफ़्ट में जोड़ दिया गया।","Commission rate saved for new payment orders.":"नए भुगतान ऑर्डर के लिए कमीशन दर सेव हो गई।","Archived chats":"आर्काइव की गई चैट","Back to chats":"चैट पर वापस जाएँ","Archived":"आर्काइव","Unarchive":"आर्काइव से हटाएँ","No archived chats":"कोई आर्काइव चैट नहीं","Archived conversations will appear here.":"आर्काइव की गई बातचीत यहाँ दिखाई देगी।","conversations":"बातचीत","Unpin":"पिन हटाएँ","Pin":"पिन करें","Mute":"म्यूट करें","Unmute":"अनम्यूट करें","Connection chat":"कनेक्शन चैट","Confirmed booking":"पुष्ट बुकिंग","Booking member":"बुकिंग सदस्य","is typing…":"टाइप कर रहे हैं…","Remove":"हटाएँ","an earlier message":"पहले का संदेश","Searching…":"खोज रहे हैं…","Searching members…":"सदस्य खोज रहे हैं…","found":"मिले","City not added":"शहर नहीं जोड़ा गया","TimeMate member":"TimeMate सदस्य","Send a message to begin.":"शुरू करने के लिए संदेश भेजें।","Private chat with people you have connected with, or through confirmed bookings.":"उन लोगों के साथ निजी चैट जिनसे आप जुड़े हैं या जिनकी बुकिंग की पुष्टि हुई है।","This message was deleted.":"यह संदेश हटा दिया गया।","Replying to:":"जवाब दे रहे हैं:","This file type is not supported in chat.":"यह फ़ाइल प्रकार चैट में समर्थित नहीं है।","Device registered":"डिवाइस पंजीकृत","This device is registered for notifications. Actual delivery activates after the secure sender is configured.":"यह डिवाइस नोटिफ़िकेशन के लिए पंजीकृत है। वास्तविक डिलीवरी सुरक्षित sender सेटअप के बाद सक्रिय होगी।","Test push":"पुश टेस्ट","Please wait…":"कृपया प्रतीक्षा करें…","Test notification request queued. Check this device.":"टेस्ट नोटिफ़िकेशन अनुरोध भेजा गया। इस डिवाइस पर जाँचें।","Enable notifications on this device first.":"पहले इस डिवाइस पर नोटिफ़िकेशन चालू करें।","Please log in before testing push notifications.":"पुश नोटिफ़िकेशन टेस्ट करने से पहले लॉगिन करें।"};
 
   useEffect(() => {
     const root = document.getElementById('root') || document.body;
@@ -3995,7 +3995,7 @@ export default function App() {
                   : authMode === 'signup'
                     ? 'Join TimeMate and discover new experiences.'
                     : authMode === 'forgot'
-                      ? 'Enter your Username and registered verified email.'
+                      ? 'Enter your email and we will send a secure reset link.'
                       : 'Create a strong password you have not used before.'}
               </p>
             </div>
@@ -4015,35 +4015,2974 @@ export default function App() {
             <form onSubmit={handleAuth} className="tm-form">
               {authMode === 'signup' && (
                 <>
-                  <label>Username</label>
-                  <input className="tm-input" type="text" autoComplete="username" minLength={3} maxLength={30} placeholder="Create your Username" value={authForm.loginId} onChange={(e) => setAuthForm({ ...authForm, loginId: e.target.value.toLowerCase().replace(/\s/g, '') })} required />
-                  <small className="tm-form-hint">3–30 characters. Letters, numbers, dot, underscore or hyphen.</small>
+                  <label>Create Login ID</label>
+                  <input className="tm-input" type="text" autoComplete="username" minLength={3} maxLength={30} placeholder="e.g. prasad.official" value={authForm.loginId} onChange={(e) => setAuthForm({ ...authForm, loginId: e.target.value.toLowerCase().replace(/\\s/g, '') })} required />
+                  <small className="tm-form-hint">3–30 characters. Use letters, numbers, dots or hyphens. This ID stays separate from your display name and mobile number.</small>
+
+                  <label>Full Name</label>
+
+                  <input
+                    className="tm-input"
+                    type="text"
+                    placeholder="Enter your full name"
+                    value={authForm.fullName}
+                    onChange={(e) =>
+                      setAuthForm({
+                        ...authForm,
+                        fullName: e.target.value
+                      })
+                    }
+                    required
+                  />
+
+                  <label>How would you like to use TimeMate?</label>
+                  <select className="tm-input" value={authForm.accountMode} onChange={(e) => setAuthForm({ ...authForm, accountMode: e.target.value })} required>
+                    <option value="customer">Customer — Find and book companions</option>
+                    <option value="companion">Companion — Offer your time and services</option>
+                    <option value="both">Both — Use both experiences</option>
+                  </select>
+
+                  <label>Gender</label>
+                  <select className="tm-input" value={authForm.gender} onChange={(e) => setAuthForm({ ...authForm, gender: e.target.value })} required>
+                    <option value="">Select your gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                  </select>
+
+                  <label>Date of Birth</label>
+
+                  <input
+                    className="tm-input"
+                    type="date"
+                    value={authForm.dateOfBirth}
+                    onChange={(e) =>
+                      setAuthForm({
+                        ...authForm,
+                        dateOfBirth: e.target.value
+                      })
+                    }
+                    required
+                  />
+
+                  <label>Country</label>
+                  {countryOptions(authForm.countryCode, (e) => { const countryCode = e.target.value; setAuthForm((current) => ({ ...current, countryCode, timezone: countryTimezone(countryCode) || '' })); })}
+
+                  <label>Time Zone</label>
+                  <select className="tm-input" value={authForm.timezone || ''} onChange={(e) => setAuthForm((current) => ({ ...current, timezone: e.target.value }))} required>
+                    <option value="">Select your city time zone</option>
+                    {(COUNTRY_BY_CODE[authForm.countryCode]?.timezones || []).map((zone) => <option key={zone} value={zone}>{zone}</option>)}
+                  </select>
+                  <small className="tm-muted">Choose the time zone used in your city so booking times are accurate.</small>
+
+                  <label>City</label>
+
+                  <input
+                    className="tm-input"
+                    type="text"
+                    placeholder="Your city"
+                    value={authForm.city}
+                    onChange={(e) =>
+                      setAuthForm({
+                        ...authForm,
+                        city: e.target.value
+                      })
+                    }
+                    required
+                  />
                 </>
               )}
-              {authMode === 'login' && (
+
+              {authMode === 'login' && authMethod === 'login_id' && (
                 <>
-                  <label>Username</label>
-                  <input className="tm-input" type="text" autoComplete="username" placeholder="Enter your Username" value={authForm.loginId} onChange={(e) => setAuthForm({ ...authForm, loginId: e.target.value.toLowerCase() })} required />
+                  <label>Login ID</label>
+                  <input className="tm-input" type="text" autoComplete="username" placeholder="Enter your Login ID" value={authForm.loginId} onChange={(e) => setAuthForm({ ...authForm, loginId: e.target.value.toLowerCase() })} required />
                   <label>Password</label>
                   <input className="tm-input" type="password" autoComplete="current-password" minLength={8} placeholder="Enter your password" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
+                  <small className="tm-form-hint">Use your own Login ID and password. Your mobile number is not your account ID.</small>
                 </>
               )}
-              {authMode === 'signup' && (
+
+              {authMode === 'signup' && authMethod === 'login_id' && (
                 <>
+                  <label>Recovery Email Address</label>
+                  <input className="tm-input" type="email" autoComplete="email" placeholder="you@example.com" value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} required />
+                  <label>Mobile Number (optional, with country code)</label>
+                  <input className="tm-input" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" value={authForm.phone} onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })} />
+                  <label>Create Password (minimum 8 characters)</label>
+                  <input className="tm-input" type="password" autoComplete="new-password" minLength={8} placeholder="Create a strong password" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
+                </>
+              )}
+
+              {authMode === 'signup' && authMethod === 'mobile' && (
+                <>
+                  <label>Mobile Number (with country code)</label>
+                  <input className="tm-input" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" value={authForm.phone}
+                    onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })} required />
+                  <small className="tm-form-hint">Create your account with this mobile number and password. Use country code.</small>
+                  <small className="tm-form-hint">After your first sign-in, add and verify a recovery email in Profile settings. Password reset currently uses verified email; SMS password recovery is not enabled.</small>
+                  <label>Create Password (minimum 8 characters)</label>
+                  <input className="tm-input" type="password" autoComplete="new-password" minLength={8} placeholder="Create a strong password" value={authForm.password}
+                    onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
+                </>
+              )}
+
+              {authMode === 'login' && authMethod === 'mobile' && (
+                <>
+                  <label>Mobile Number</label>
+                  <input
+                    className="tm-input"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="+1 555 123 4567"
+                    value={authForm.phone}
+                    onChange={(e) => {
+                      setAuthForm({ ...authForm, phone: e.target.value });
+                      setOtpSent(false);
+                      setOtp('');
+                    }}
+                    required
+                    disabled={otpSent}
+                  />
+                  <small className="tm-form-hint">Use your registered, verified mobile number with country code. Sign in directly with your password — no OTP.</small>
+                  {authMode === 'login' && (
+                    <><label>Password</label><input className="tm-input" type="password" autoComplete="current-password" minLength={8} placeholder="Enter your password" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required /></>
+                  )}
+
+                </>
+              )}
+
+              {((authMode === 'login' || authMode === 'signup') && authMethod === 'email') && (
+                <>
+                  <label>Email Address</label>
+                  <input className="tm-input" type="email" autoComplete="email" placeholder="you@example.com" value={authForm.email}
+                    onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} required />
                   <label>Password (minimum 8 characters)</label>
-                  <input className="tm-input" type="password" autoComplete="new-password" minLength={8} maxLength={128} placeholder="Create your password" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
-                  <label>Gmail / Email (optional)</label>
-                  <input className="tm-input" type="email" autoComplete="email" placeholder="you@gmail.com (you can add later)" value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} />
-                  <small className="tm-form-hint">You can add or change this later in Profile. This email is not verified yet.</small>
+                  <input className="tm-input" type="password" autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'} minLength={8} placeholder="Create a strong password" value={authForm.password}
+                    onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
                 </>
               )}
-              {authMode === 'forgot' && (
+
+{authMode === 'forgot' && (
                 <>
-                  <label>Username</label>
-                  <input className="tm-input" type="text" autoComplete="username" placeholder="Your TimeMate Username" value={authForm.loginId} onChange={(e) => setAuthForm({ ...authForm, loginId: e.target.value.toLowerCase() })} required />
-                  <label>Registered verified Gmail / Email</label>
-                  <input className="tm-input" type="email" placeholder="you@gmail.com" value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} required />
-                  <small className="tm-form-hint">Secure email verification is required before password reset can be enabled.</small>
+                  <label>Verified Email Address</label>
+                  <input
+                    className="tm-input"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={authForm.email}
+                    onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
+                    required
+                  />
                 </>
               )}
+
+              {authMode === 'reset' && (
+                <>
+                  <label>New Password</label>
+                  <input
+                    className="tm-input"
+                    type="password"
+                    placeholder="Minimum 8 characters"
+                    minLength={8}
+                    value={authForm.password}
+                    onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
+                    required
+                  />
+                </>
+              )}
+
+              {authMode === 'reset' && (
+                <>
+                  <label>Confirm New Password</label>
+                  <input
+                    className="tm-input"
+                    type="password"
+                    placeholder="Enter the new password again"
+                    minLength={8}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                  />
+                </>
+              )}
+
+              <button
+                type="submit"
+                className="tm-btn tm-btn-primary tm-btn-full"
+                disabled={loading}
+              >
+                {loading
+                  ? 'Please wait...'
+                  : authMode === 'signup' && authMethod === 'mobile'
+                    ? 'Create Mobile Account'
+                  : authMode === 'signup' && authMethod === 'email'
+                    ? 'Create Email Account'
+                    : authMode === 'login' && authMethod === 'email'
+                      ? 'Sign In'
+                      : authMode === 'login' && authMethod === 'mobile' && mobileLoginMode === 'password'
+                      ? 'Login with Password'
+                    : authMode === 'login' && authMethod === 'mobile'
+                    ? 'Sign In with Mobile'
+                    : authMode === 'login' || authMode === 'signup'
+                        ? 'Sign In'
+                        : authMode === 'forgot'
+                          ? 'Send Reset Link'
+                          : 'Update Password'}
+
+                <ChevronRight size={18} />
+              </button>
+            </form>
+
+            {(authMode === 'login' || authMode === 'signup') && (
+              <div className="tm-auth-method-switch" role="group" aria-label="Choose account method">
+                <button type="button" className={authMethod === 'login_id' ? 'is-active' : ''} onClick={() => { setAuthMethod('login_id'); setOtpSent(false); setError(''); setSuccess(''); }}>Login ID + Password</button>
+                <button type="button" className={authMethod === 'email' ? 'is-active' : ''} onClick={() => { setAuthMethod('email'); setOtpSent(false); setError(''); setSuccess(''); }}>Email + Password</button>
+                <button type="button" className={authMethod === 'mobile' ? 'is-active' : ''} onClick={() => { setAuthMethod('mobile'); setOtpSent(false); setError(''); setSuccess(''); }}>Mobile + Password</button>
+              </div>
+            )}
+            {(authMode === 'login' || authMode === 'signup') && authMode === 'signup' && (
+              <div className="tm-auth-switch">
+                <span>Account access uses your registered email and password.</span>
+              </div>
+            )}
+
+            {authMode === 'login' && (
+              <div className="tm-auth-switch">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode('forgot');
+                    setError('');
+                    setSuccess('');
+                  }}
+                >
+                  Forgot password?
+                </button>
+              </div>
+            )}
+
+            {authMode !== 'reset' && (platformSettings.allow_new_signups || authMode !== 'login') && (
+              <div className="tm-auth-switch">
+                {authMode === 'signup'
+                  ? 'Already have an account?'
+                  : authMode === 'forgot'
+                    ? 'Remembered your password?'
+                    : "Don't have an account?"}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode(authMode === 'signup' ? 'login' : authMode === 'forgot' ? 'login' : 'signup');
+                    setAuthMethod('login_id');
+                    setError('');
+                    setSuccess('');
+                    setConfirmPassword('');
+                    setOtp('');
+                    setOtpSent(false);
+                  }}
+                >
+                  {authMode === 'signup' || authMode === 'forgot' ? 'Sign In' : 'Sign Up'}
+                </button>
+              </div>
+            )}
+
+            <p className="tm-auth-legal">
+              By continuing, you agree to use TimeMate responsibly.
+              TimeMate is intended for adults aged 18 and above.
+            </p>
+          </section>
+        </main>
+
+        <footer className="tm-footer">
+          © {new Date().getFullYear()} TimeMate. All rights reserved.
+        </footer>
+      </div>
+    );
+  }
+
+  /* ==========================================
+     NAVIGATION
+  ========================================== */
+
+  const navigation = [
+    { id: 'feed', label: uiText.feed, icon: Home },
+    { id: 'explore', label: uiText.explore, icon: Compass },
+    { id: 'connections', label: uiText.connections, icon: Users },
+    { id: 'bookings', label: uiText.bookings, icon: CalendarDays },
+    { id: 'payouts', label: 'Payments & Wallet', icon: Wallet },
+    { id: 'chat', label: uiText.chat, icon: MessageCircle },
+    ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: uiText.apply, icon: UserPlus }] : []),
+    { id: 'application', label: uiText.application, icon: ShieldCheck },
+    { id: 'profile', label: uiText.profile, icon: User },
+    { id: 'settings', label: uiText.settings, icon: Settings }
+  ];
+
+  if (isAdmin) {
+    navigation.push({
+      id: 'admin',
+      label: 'Admin Dashboard',
+      icon: Settings
+    });
+  }
+
+  const displayName =
+    profile?.full_name ||
+    user.user_metadata?.full_name ||
+    user.email ||
+    'TimeMate Member';
+
+  if (session && user && platformSettings.maintenance_mode && !isAdmin) {
+    return (
+      <div className="tm-page tm-auth-page tm-maintenance-screen">
+        <main className="tm-auth-main">
+          <section className="tm-auth-card">
+            <div className="tm-logo tm-logo-large">T</div>
+            <h1>TimeMate is under maintenance</h1>
+            <p>We are making improvements. Please check back soon.</p>
+            <button className="tm-btn tm-btn-primary tm-btn-full" onClick={logout}>Sign Out</button>
+          </section>
+        </main>
+      </div>
+    );
+  }
+
+  /* ==========================================
+     MAIN APPLICATION UI
+  ========================================== */
+
+  return (
+    <div
+      className={`tm-page tm-dashboard-page tm-theme-${personalDisplay.theme} tm-font-${personalDisplay.fontSize} tm-density-${personalDisplay.density}`}
+      style={{ '--tm-display-accent': personalDisplay.accent }}
+      data-display-theme={personalDisplay.theme}
+    >
+
+      <header className="tm-header tm-dashboard-header">
+        <div className="tm-brand tm-header-brand-account">
+          <div className="tm-logo"><img src="/icons/icon-192.svg" alt="TimeMate logo" /></div>
+          <span className="tm-brand-name">{platformSettings.site_name || 'TimeMate'}</span>
+          <button
+            type="button"
+            className="tm-header-current-user"
+            onClick={() => setActiveTab('profile')}
+            title="Open your account profile"
+            aria-label={`Open account profile for ${displayName}`}
+          >
+            <Avatar name={displayName} image={profile?.avatar_url} size="small" />
+            <span className="tm-header-current-user-copy">
+              <strong>{displayName}</strong>
+              <small>{(profile?.account_mode || user.user_metadata?.account_mode || 'customer') === 'companion' ? 'Companion ID' : 'Customer ID'}</small>
+            </span>
+            <ChevronDown size={14} />
+          </button>
+        </div>
+
+        <nav className="tm-desktop-nav">
+          {navigation.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <button
+                key={item.id}
+                className={
+                  activeTab === item.id
+                    ? 'tm-nav-link active'
+                    : 'tm-nav-link'
+                }
+                onClick={() => {
+                  setActiveTab(item.id);
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <Icon size={17} />
+                {item.label}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="tm-header-actions">
+          <button
+            className="tm-header-action-button"
+            title="Enable push notifications on this device"
+            onClick={enablePushNotifications}
+            disabled={pushBusy || pushEnabled}
+          >
+            <Bell size={17} />
+            <span>{pushBusy ? (uiLanguage === 'hi' ? 'चालू हो रहा है…' : 'Enabling…') : pushEnabled ? uiText.pushEnabled : uiText.enablePush}</span>
+          </button>
+
+          <button
+            className="tm-icon-btn"
+            title="Notifications"
+            onClick={() =>
+              setShowNotifications(!showNotifications)
+            }
+          >
+            <Bell size={19} />
+
+            {unreadNotifications > 0 && (
+              <span className="tm-notification-dot">
+                {unreadNotifications}
+              </span>
+            )}
+          </button>
+
+          <button
+            className="tm-header-action-button"
+            title="Personal settings"
+            aria-label="Personal settings"
+            onClick={() => setActiveTab('settings')}
+          >
+            <Settings size={18} /> <span>Settings</span>
+          </button>
+
+          <button
+            className="tm-header-action-button"
+            title="Logout"
+            onClick={logout}
+          >
+            <LogOut size={18} /> <span>Logout</span>
+          </button>
+
+          <TimeMateAIAssistant
+            compactTop
+            language={uiLanguage}
+            user={user}
+            onNavigate={setActiveTab}
+            onSearch={(query) => setSearchText(query)}
+          />
+
+          <button
+            type="button"
+            className="tm-icon-btn tm-mobile-menu-button"
+            title="Open side navigation"
+            aria-label="Open side navigation"
+            aria-expanded={gesturePanel === 'right'}
+            onClick={() => {
+              setGesturePanel(gesturePanel === 'right' ? null : 'right');
+              setMobileMenuOpen(false);
+            }}
+          >
+            <Menu size={20} />
+          </button>
+        </div>
+      </header>
+
+      {gesturePanel && (
+        <div className="tm-gesture-shell" onClick={() => setGesturePanel(null)}>
+          <button className="tm-gesture-backdrop" aria-label="Close navigation panel" />
+          <aside
+            className={`tm-gesture-panel tm-gesture-panel-${gesturePanel}`}
+            role="dialog"
+            aria-modal="true"
+            aria-label="All TimeMate features"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="tm-gesture-panel-head">
+              <div className="tm-gesture-brand">
+                <span className="tm-gesture-logo">T</span>
+                <div><strong>TimeMate</strong><small>All features</small></div>
+              </div>
+              <button type="button" className="tm-gesture-close" onClick={() => setGesturePanel(null)} aria-label="Close panel"><X size={20}/></button>
+            </div>
+            <div className="tm-gesture-panel-hint">Explore every section</div>
+            <div className="tm-gesture-links">
+              {navigation.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    type="button"
+                    key={item.id}
+                    className={activeTab === item.id ? 'is-active' : ''}
+                    onClick={() => { setActiveTab(item.id); setGesturePanel(null); }}
+                  >
+                    <span className="tm-gesture-link-icon"><Icon size={19}/></span>
+                    <span className="tm-gesture-link-label">{item.label}</span>
+                    {activeTab === item.id && <span className="tm-gesture-current">Current</span>}
+                    <ChevronRight size={16} className="tm-gesture-chevron"/>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="tm-gesture-panel-section-title">Account & preferences</div>
+            <div className="tm-gesture-account-actions">
+              <button type="button" onClick={() => { setGesturePanel(null); setActiveTab('settings'); }}>
+                <Settings size={18}/><span>Settings & preferences</span><ChevronRight size={16}/>
+              </button>
+              <button type="button" disabled={pushBusy || pushEnabled} onClick={() => { setGesturePanel(null); enablePushNotifications(); }}>
+                <Bell size={18}/><span>{pushEnabled ? 'Device registered' : 'Enable notifications'}</span><ChevronRight size={16}/>
+              </button>
+              <button type="button" className="tm-gesture-logout" onClick={() => { setGesturePanel(null); logout(); }}>
+                <LogOut size={18}/><span>Log out</span><ChevronRight size={16}/>
+              </button>
+            </div>
+            <div className="tm-gesture-panel-foot">TimeMate · Connect. Explore. Enjoy.</div>
+          </aside>
+        </div>
+      )}
+
+      {mobileMenuOpen && (
+        <div className="tm-mobile-menu">
+          {navigation.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setActiveTab(item.id);
+                  setMobileMenuOpen(false);
+                }}
+              >
+                <Icon size={18} />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {showNotifications && (
+        <div className="tm-notification-panel">
+          <div className="tm-panel-heading">
+            <h3>Notifications</h3>
+            <div className="tm-inline-actions">
+              <button className="tm-text-btn" type="button" disabled={pushBusy} onClick={pushEnabled ? sendTestPush : enablePushNotifications}>
+                {pushBusy ? 'Please wait…' : pushEnabled ? 'Test push' : 'Enable push'}
+              </button>
+              <button className="tm-text-btn" type="button" onClick={markAllNotificationsRead}>
+                Mark all read
+              </button>
+            </div>
+          </div>
+
+          {notifications.length === 0 ? (
+            <EmptyState
+              icon={Bell}
+              title="No notifications"
+              description="Your updates will appear here."
+            />
+          ) : (
+            notifications.map((item) => (
+              <button
+                key={item.id}
+                className="tm-notification-item"
+                onClick={() => markNotificationRead(item.id)}
+              >
+                <span>{item.title || item.message || 'New update'}</span>
+                <small>{formatDateTime(item.created_at)}</small>
+
+                {!item.is_read && (
+                  <span className="tm-unread-mark" />
+                )}
+              </button>
+            ))
+          )}
+        </div>
+      )}
+
+      <main className="tm-dashboard-wrap">
+
+        {error && (
+          <div className="tm-alert tm-alert-error">
+            <span>{error}</span>
+
+            <button onClick={() => setError('')}>
+              <X size={17} />
+            </button>
+          </div>
+        )}
+
+        {success && (
+          <div className="tm-alert tm-alert-success">
+            <span>{success}</span>
+
+            <button onClick={() => setSuccess('')}>
+              <X size={17} />
+            </button>
+          </div>
+        )}
+
+        {dataLoading && (
+          <div className="tm-loading-inline">
+            <div className="tm-loader" />
+            Loading your TimeMate data...
+          </div>
+        )}
+
+        {/* =================================
+            SOCIAL HOME FEED
+        ================================= */}
+        {activeTab === 'feed' && !platformSettings.public_feed_enabled && (
+          <section className="tm-content-card"><EmptyState icon={Home} title="Home Feed is temporarily unavailable" description="The TimeMate Owner has temporarily disabled the community feed." /></section>
+        )}
+
+        {activeTab === 'feed' && platformSettings.public_feed_enabled && (
+          <section className="tm-social-feed">
+            <div className="tm-welcome-section">
+              <div>
+                <span className="tm-eyebrow">TIMEMATE COMMUNITY</span>
+                <h1>Your <span>Home Feed.</span></h1>
+                <p>Share a moment, meet people and discover the TimeMate community.</p>
+              </div>
+              <button className="tm-btn tm-btn-secondary" onClick={loadSocialFeed}>
+                Refresh Feed
+              </button>
+            </div>
+
+            {sharedMusicNotice && (
+              <div className="tm-music-share-panel" role="status">
+                <div className="tm-music-share-copy">
+                  <strong><Music size={17} /> Music received from another app</strong>
+                  <p>{sharedMusicNotice}</p>
+                  {sharedMusicTitle && <small>{sharedMusicTitle}</small>}
+                </div>
+                {sharedMusicUrl && (
+                  <div className="tm-inline-actions">
+                    <button className="tm-btn tm-btn-primary tm-btn-small" type="button" onClick={() => { setSocialPostSongTitle(sharedMusicTitle); setSocialPostSongUrl(sharedMusicUrl); setSuccess('Shared music added to your post draft.'); }}>
+                      Add to this post
+                    </button>
+                    <button className="tm-btn tm-btn-secondary tm-btn-small" type="button" onClick={() => { setProfileSongTitle(sharedMusicTitle); setProfileSongUrl(sharedMusicUrl); setActiveTab('profile'); setSuccess('Shared music added to your profile song draft.'); }}>
+                      Add to profile
+                    </button>
+                  </div>
+                )}
+                <button className="tm-text-btn" type="button" onClick={() => { setSharedMusicNotice(''); setSharedMusicUrl(''); setSharedMusicTitle(''); }}>Dismiss</button>
+              </div>
+            )}
+
+            <form className="tm-social-compose" onSubmit={createSocialPost}>
+              <div className="tm-social-compose-top">
+                <Avatar name={displayName} image={profile?.avatar_url} />
+                <textarea
+                  value={socialPostDraft}
+                  onChange={(event) => setSocialPostDraft(event.target.value)}
+                  placeholder="What would you like to share with the TimeMate community?"
+                  maxLength={5000}
+                  rows={3}
+                />
+              </div>
+              <div className="tm-social-compose-bottom">
+                <label className="tm-btn tm-btn-secondary tm-upload-btn">
+                  <ImageIcon size={16} /> Add Photo / Video
+                  <input
+                    type="file"
+                    accept="image/*,video/mp4,video/webm,video/quicktime"
+                    hidden
+                    onChange={(event) => setSocialPostMediaFile(event.target.files?.[0] || null)}
+                  />
+                </label>
+                <small>{socialPostMediaFile ? socialPostMediaFile.name : 'Photos up to 10 MB · Videos up to 50 MB'}</small>
+                <label className="tm-btn tm-btn-secondary tm-upload-btn">
+                  <Music size={16} /> Add Song File
+                  <input type="file" accept="audio/*" hidden onChange={(event) => setSocialPostSongFile(event.target.files?.[0] || null)} />
+                </label>
+                <small>{socialPostSongFile ? socialPostSongFile.name : 'Audio up to 15 MB'}</small>
+                <input className="tm-input" type="text" maxLength={120} placeholder="Song title (optional)" value={socialPostSongTitle} onChange={(event) => setSocialPostSongTitle(event.target.value)} />
+                <input className="tm-input" type="url" maxLength={2048} placeholder="Song link (YouTube / Instagram / Facebook / direct HTTPS link)" value={socialPostSongUrl} onChange={(event) => setSocialPostSongUrl(event.target.value)} />
+                <button className="tm-btn tm-btn-primary" type="submit" disabled={!socialPostDraft.trim() && !socialPostMediaFile && !socialPostSongFile && !socialPostSongUrl}>
+                  Share Post <Send size={16} />
+                </button>
+              </div>
+            </form>
+
+            {socialFeedLoading && <div className="tm-loading-inline">Loading community posts...</div>}
+            {!socialFeedLoading && socialPosts.length === 0 && (
+              <EmptyState icon={Users} title="Your feed is waiting" description="Be the first to share something with the TimeMate community." />
+            )}
+            <div className="tm-social-post-list">
+              {socialPosts.map((post) => (
+                <article className="tm-social-post" key={post.id}>
+                  <div className="tm-social-post-author">
+                    <Avatar
+                      name={post.author?.full_name || post.author_name_snapshot}
+                      image={post.author?.avatar_url || post.author_avatar_url_snapshot}
+                    />
+                    <div>
+                      <strong>{post.author?.full_name || post.author_name_snapshot || 'TimeMate member'}</strong>
+                      <small>{formatDateTime(post.created_at)}</small>
+                    </div>
+                  </div>
+                  {post.author_id === user?.id && (
+                    <div className="tm-social-owner-actions">
+                      {editingSocialPostId === post.id ? (
+                        <>
+                          <textarea
+                            className="tm-input"
+                            value={editSocialPostDraft}
+                            onChange={(event) => setEditSocialPostDraft(event.target.value)}
+                            maxLength={5000}
+                            rows={3}
+                            aria-label="Edit your post"
+                          />
+                          <button type="button" className="tm-btn tm-btn-primary" onClick={() => saveSocialPostEdit(post.id)}>Save Edit</button>
+                          <button type="button" className="tm-btn tm-btn-secondary" onClick={() => { setEditingSocialPostId(null); setEditSocialPostDraft(''); }}>Cancel</button>
+                        </>
+                      ) : (
+                        <>
+                          <button type="button" className="tm-btn tm-btn-secondary" onClick={() => startEditSocialPost(post)}>Edit Post</button>
+                          <button type="button" className="tm-btn tm-btn-secondary" onClick={() => deleteSocialPost(post)}>Delete Post</button>
+                        </>
+                      )}
+                    </div>
+                  )}
+                  {editingSocialPostId !== post.id && post.body && <p className="tm-social-post-body">{post.body}</p>}
+                  {post.media_path && (() => {
+                    const mediaUrl = supabase.storage.from('timemate-social-media').getPublicUrl(post.media_path).data.publicUrl;
+                    const isVideo = /\.(mp4|webm|mov|m4v)$/i.test(post.media_path);
+                    return isVideo
+                      ? <video className="tm-social-post-media" src={mediaUrl} controls playsInline preload="metadata" />
+                      : <img className="tm-social-post-media" src={mediaUrl} alt="Community post" loading="lazy" />;
+                  })()}
+                  {post.song_audio_path && (
+                    <div className="tm-social-post-song">
+                      <strong><Music size={16} /> {post.song_title || 'Post song'}</strong>
+                      <audio controls preload="none" src={supabase.storage.from('timemate-social-media').getPublicUrl(post.song_audio_path).data.publicUrl}>Your browser does not support audio playback.</audio>
+                    </div>
+                  )}
+                  {post.song_url && (
+                    <a className="tm-btn tm-btn-secondary" href={post.song_url} target="_blank" rel="noopener noreferrer">
+                      <Music size={16} /> {post.song_title || 'Open song link'}
+                    </a>
+                  )}
+                  <div className="tm-social-post-actions">
+                    <button
+                      type="button"
+                      className={post.likes?.some((like) => like.user_id === user.id) ? 'liked' : ''}
+                      onClick={() => toggleSocialLike(post)}
+                    >
+                      <Heart size={17} /> {post.likes?.length || 0} Likes
+                    </button>
+                    <span><MessageCircle size={17} /> {post.comments?.length || 0} Comments</span>
+                  </div>
+                  {post.comments?.length > 0 && (
+                    <div className="tm-social-comments">
+                      {post.comments.map((comment) => (
+                        <div className="tm-social-comment" key={comment.id}>
+                          <div className="tm-social-comment-heading">
+                            <strong>{comment.author?.full_name || 'TimeMate member'}</strong>
+                            {comment.user_id === user?.id && (
+                              <button type="button" className="tm-social-comment-delete" onClick={() => deleteSocialComment(comment)} aria-label="Delete your comment">Delete</button>
+                            )}
+                          </div>
+                          <p>{comment.body}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {post.comments_enabled && platformSettings.comments_enabled && (
+                    <form className="tm-social-comment-form" onSubmit={(event) => addSocialComment(event, post.id)}>
+                      <input
+                        value={socialCommentDrafts[post.id] || ''}
+                        onChange={(event) => setSocialCommentDrafts((current) => ({ ...current, [post.id]: event.target.value }))}
+                        placeholder="Write a comment..."
+                        maxLength={2000}
+                      />
+                      <button type="submit" disabled={!(socialCommentDrafts[post.id] || '').trim()}>Comment</button>
+                    </form>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* =================================
+            EXPLORE PAGE
+        ================================= */}
+
+        {activeTab === 'explore' && (
+          <section>
+            <div className="tm-welcome-section">
+              <div>
+                <span className="tm-eyebrow">
+                  DISCOVER NEW EXPERIENCES
+                </span>
+
+                <h1>
+                  Find your next
+                  <span> TimeMate.</span>
+                </h1>
+
+                <p>
+                  Discover companions and plan
+                  meaningful activities together.
+                </p>
+              </div>
+
+              <button
+                className="tm-btn tm-btn-primary"
+                onClick={() => setActiveTab('apply')}
+              >
+                Become a Companion
+                <ChevronRight size={17} />
+              </button>
+            </div>
+
+            <div className="tm-search-bar">
+              <Search size={20} />
+
+              <input
+                type="search"
+                placeholder="Search by name, city or interest..."
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+              />
+
+              <button onClick={loadCompanions}>
+                Search
+              </button>
+            </div>
+
+            <div className="tm-explore-filters" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:10,marginTop:12}}>
+              <label className="tm-filter-field">
+                <span>Filter by country</span>
+                <select className="tm-input" value={selectedCountryFilter} onChange={(event) => setSelectedCountryFilter(event.target.value)}>
+                  <option value="all">All countries</option>
+                  {companionCountryOptions.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}
+                </select>
+              </label>
+              <label className="tm-filter-field">
+                <span>Filter by activity</span>
+                <select className="tm-input" value={selectedActivityFilter} onChange={(event) => setSelectedActivityFilter(event.target.value)}>
+                  <option value="all">All activities</option>
+                  {companionActivityOptions.map((activity) => <option key={activity} value={activity}>{activity}</option>)}
+                </select>
+              </label>
+              <div style={{display:'flex',alignItems:'end'}}>
+                <button
+                  type="button"
+                  className="tm-btn tm-btn-secondary tm-btn-small"
+                  onClick={() => {
+                    setSearchText('');
+                    setSelectedCountryFilter('all');
+                    setSelectedActivityFilter('all');
+                  }}
+                  disabled={!searchText && selectedCountryFilter === 'all' && selectedActivityFilter === 'all'}
+                >
+                  Clear filters
+                </button>
+              </div>
+            </div>
+
+            <div className="tm-section-heading">
+              <div>
+                <h2>Explore Companions</h2>
+                <p>
+                  {filteredCompanions.length} companions available
+                </p>
+              </div>
+            </div>
+
+            {filteredCompanions.length === 0 ? (
+              <EmptyState
+                icon={Users}
+                title="No companions found"
+                description="Try another search or check back later."
+              />
+            ) : (
+              <div className="tm-companion-grid">
+                {filteredCompanions.map((companion) => {
+                  const name =
+                    companion.profiles?.full_name ||
+                    'TimeMate Companion';
+
+                  const existingConnectionRequest = connectionRequests.find((item) =>
+                    item.sender_id === user?.id &&
+                    item.receiver_id === companion.user_id &&
+                    ['pending', 'accepted'].includes(item.status)
+                  );
+
+                  return (
+                    <article
+                      className="tm-companion-card"
+                      key={companion.id}
+                    >
+                      <div className="tm-companion-cover">
+                        <div className="tm-verified-label">
+                          <ShieldCheck size={15} />
+                          Approved
+                        </div>
+
+                        <Avatar
+                          name={name}
+                          image={companion.profile_photo_path ? supabase.storage.from('avatars').getPublicUrl(companion.profile_photo_path).data.publicUrl : companion.profiles?.avatar_url}
+                          size="large"
+                        />
+
+                        <button
+                          className="tm-favorite-btn"
+                          title="Add to favorites"
+                          onClick={() =>
+                            toggleFavorite(companion.id)
+                          }
+                        >
+                          <Heart size={18} />
+                        </button>
+                      </div>
+
+                      <div className="tm-companion-body">
+                        <h3>{name}</h3>
+
+                        <div className="tm-profile-type-line">
+                          <span className="tm-profile-type-badge">Companion</span>
+                          {companion.profiles?.gender && <span className="tm-profile-gender-badge">{companion.profiles.gender}</span>}
+                        </div>
+
+                        <p className="tm-location">
+                          <MapPin size={15} />
+                          {[companion.city || companion.profiles?.city, COUNTRY_BY_CODE[companion.country_code || companion.profiles?.country_code]?.name || companion.country_code].filter(Boolean).join(', ') || 'Location not provided'}
+                        </p>
+
+                        <p className="tm-companion-bio">
+                          {companion.bio ||
+                            'Discover activities and shared experiences.'}
+                        </p>
+
+                        <div className="tm-activity-tags">
+                          {(companion.activities || [])
+                            .slice(0, 3)
+                            .map((activity) => (
+                              <span key={activity}>
+                                {activity}
+                              </span>
+                            ))}
+                        </div>
+
+                        <div className="tm-companion-bottom">
+                          <div>
+                            <strong>
+                              {formatCurrency(companion.hourly_rate, companion.currency_code || 'INR')}
+                            </strong>
+                            <small> / hour</small>
+                          </div>
+
+                          <div className="tm-companion-card-actions">
+                            <button
+                              className="tm-btn tm-btn-secondary tm-btn-small"
+                              disabled={Boolean(existingConnectionRequest)}
+                              onClick={() => sendConnectionRequest(companion.user_id)}
+                            >
+                              {existingConnectionRequest?.status === 'accepted'
+                                ? 'Connected'
+                                : existingConnectionRequest?.status === 'pending'
+                                  ? 'Request Sent'
+                                  : 'Connect'}
+                            </button>
+                            <button
+                              className="tm-btn tm-btn-primary tm-btn-small"
+                              disabled={companion.is_available === false}
+                              onClick={() =>
+                                setSelectedCompanion(companion)
+                              }
+                            >
+                              {companion.is_available === false
+                                ? 'Unavailable'
+                                : 'Book Now'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        {selectedAdminUser && isAdmin && (
+          <div className="tm-modal-overlay" role="presentation" onClick={() => setSelectedAdminUser(null)}>
+            <div className="tm-modal tm-admin-user-detail-modal" role="dialog" aria-modal="true" aria-label="User profile details" onClick={(event) => event.stopPropagation()}>
+              <div className="tm-modal-heading">
+                <div>
+                  <span className="tm-owner-eyebrow">OWNER ONLY · USER RECORD</span>
+                  <h2>{selectedAdminUser.full_name || 'TimeMate Member'}</h2>
+                  <p>{adminApplications.some(item => item.user_id === selectedAdminUser.id) ? 'Companion account' : 'Customer / Member account'}</p>
+                </div>
+                <button className="tm-icon-btn" type="button" onClick={() => setSelectedAdminUser(null)} aria-label="Close profile details"><X size={20}/></button>
+              </div>
+              {selectedAdminUser.avatar_url && <img className="tm-admin-user-avatar" src={selectedAdminUser.avatar_url} alt="User profile" />}
+              <div className="tm-admin-user-detail-grid">
+                <div><small>Full name</small><strong>{selectedAdminUser.full_name || '—'}</strong></div>
+                <div><small>Account type</small><strong>{adminApplications.some(item => item.user_id === selectedAdminUser.id) ? 'Companion' : 'Customer / Member'}</strong></div>
+                <div><small>City</small><strong>{selectedAdminUser.city || '—'}</strong></div>
+                <div><small>Date of birth</small><strong>{selectedAdminUser.date_of_birth || '—'}</strong></div>
+                <div><small>Gender</small><strong>{selectedAdminUser.gender || '—'}</strong></div>
+                <div><small>Account status</small><strong>{selectedAdminUser.is_active === false ? 'Disabled' : 'Active'}</strong></div>
+                <div><small>Joined</small><strong>{formatDate(selectedAdminUser.created_at)}</strong></div>
+                <div><small>User ID</small><strong className="tm-admin-user-id">{selectedAdminUser.id}</strong></div>
+                <div className="tm-admin-user-detail-wide"><small>Bio</small><p>{selectedAdminUser.bio || 'No bio added.'}</p></div>
+                <div className="tm-admin-user-detail-wide"><small>Interests</small><p>{Array.isArray(selectedAdminUser.interests) && selectedAdminUser.interests.length ? selectedAdminUser.interests.join(', ') : 'Not provided'}</p></div>
+                <div className="tm-admin-user-detail-wide"><small>Looking for</small><p>{selectedAdminUser.looking_for || 'Not provided'}</p></div>
+                {adminApplications.filter(item => item.user_id === selectedAdminUser.id).map(item => (
+                  <div className="tm-admin-user-detail-wide" key={item.id}>
+                    <small>Companion details · {item.status || 'Application'}</small>
+                    <p>City: {item.city || '—'} · Hourly rate: {item.hourly_rate ? formatCurrency(item.hourly_rate) : '—'}</p>
+                    <p>Bio: {item.bio || 'Not provided'}</p>
+                    <p>Activities: {Array.isArray(item.activities) ? item.activities.join(', ') : 'Not provided'}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* =================================
+            BOOKING DIALOG
+        ================================= */}
+
+        {selectedCompanion && (
+          <div className="tm-modal-overlay">
+            <div className="tm-modal">
+              <div className="tm-modal-heading">
+                <div>
+                  <h2>Request a Booking</h2>
+                  <p>
+                    With{' '}
+                    {selectedCompanion.profiles?.full_name ||
+                      'TimeMate Companion'}
+                  </p>
+                </div>
+
+                <button
+                  className="tm-icon-btn"
+                  onClick={() => setSelectedCompanion(null)}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              <form
+                className="tm-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  createBooking(selectedCompanion);
+                }}
+              >
+                <label>Start Date & Time</label>
+
+                <input
+                  className="tm-input"
+                  type="datetime-local"
+                  value={bookingForm.startTime}
+                  min={new Date().toISOString().slice(0, 16)}
+                  onChange={(e) =>
+                    setBookingForm({
+                      ...bookingForm,
+                      startTime: e.target.value
+                    })
+                  }
+                  required
+                />
+
+                <label>End Date & Time</label>
+
+                <input
+                  className="tm-input"
+                  type="datetime-local"
+                  value={bookingForm.endTime}
+                  onChange={(e) =>
+                    setBookingForm({
+                      ...bookingForm,
+                      endTime: e.target.value
+                    })
+                  }
+                  required
+                />
+
+                <label>Meeting Location</label>
+
+                <input
+                  className="tm-input"
+                  type="text"
+                  placeholder="Enter agreed meeting place"
+                  value={bookingForm.location}
+                  onChange={(e) =>
+                    setBookingForm({
+                      ...bookingForm,
+                      location: e.target.value
+                    })
+                  }
+                  required
+                />
+
+                <label>Additional Notes</label>
+
+                <textarea
+                  className="tm-input"
+                  rows="3"
+                  placeholder="Tell the companion about your plan..."
+                  value={bookingForm.notes}
+                  onChange={(e) =>
+                    setBookingForm({
+                      ...bookingForm,
+                      notes: e.target.value
+                    })
+                  }
+                />
+
+                <p className="tm-muted">
+                  Estimated hourly rate:{' '}
+                  {formatCurrency(selectedCompanion.hourly_rate)}
+                </p>
+
+                <button
+                  type="submit"
+                  className="tm-btn tm-btn-primary tm-btn-full"
+                >
+                  Send Booking Request
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* =================================
+            PAYMENTS & WALLET PAGE
+        ================================= */}
+        {activeTab === 'payouts' && (
+          <section className="tm-content-card tm-personal-settings-page">
+            <div className="tm-section-heading">
+              <div>
+                <h1><Wallet size={23}/> Payments & Wallet</h1>
+                <p>View verified customer payments, companion earnings, wallet activity and payout requests.</p>
+              </div>
+              <button className="tm-btn tm-btn-secondary" type="button" onClick={async () => {
+                await loadMyPaymentRecords();
+                if (companionProfile?.id) await Promise.all([loadMyPayoutRequests(), loadWalletData()]);
+              }}>Refresh</button>
+            </div>
+
+            <section className="tm-personal-settings-group tm-member-support">
+              <h2>Payment History</h2>
+              {myPaymentRecords.length === 0 ? (
+                <p className="tm-owner-empty">No verified payment records are available for this account yet.</p>
+              ) : myPaymentRecords.map(record => {
+                const isCompanionRecord = record.companion_user_id === user.id;
+                return (
+                  <article className="tm-member-ticket" key={record.booking_id}>
+                    <div><strong>{formatCurrency(Number(record.gross_paise || 0) / 100)}</strong><StatusBadge status={record.payment_status}/></div>
+                    <small>{formatDate(record.paid_at)} · Booking {String(record.booking_id).slice(0,8)}</small>
+                    <p>Platform commission: {formatCurrency(Number(record.commission_paise || 0) / 100)} ({(Number(record.commission_bps || 0) / 100).toFixed(2)}%)</p>
+                    {isCompanionRecord && <p>Your net earning: {formatCurrency(Number(record.companion_net_paise || 0) / 100)}</p>}
+                    {record.razorpay_payment_id && <small>Payment ID: {record.razorpay_payment_id}</small>}
+                  </article>
+                );
+              })}
+            </section>
+
+            {companionProfile?.id && (
+              <>
+                <section className="tm-personal-settings-group tm-member-support">
+                  <h2>Companion Wallet & Payouts</h2>
+                  <p>Your available balance comes from verified customer payments, less payout holds. Earnings are released after both sides confirm booking completion. Payouts are reviewed by the Owner. Never enter bank passwords, OTPs or card details.</p>
+                  <div className="tm-owner-metrics">
+                    <article className="tm-owner-metric"><span>Available wallet balance</span><strong>{formatCurrency(walletBalancePaise / 100)}</strong><small>Eligible balance for payout request</small></article>
+                    <article className="tm-owner-metric"><span>Pending booking earnings</span><strong>{formatCurrency(walletPendingPaise / 100)}</strong><small>Awaiting booking completion confirmation</small></article>
+                  </div>
+                  <form className="tm-member-support-form" onSubmit={submitPayoutRequest}>
+                    <label>Requested amount (INR)</label>
+                    <input className="tm-input" type="number" min="1" step="0.01" required value={payoutForm.amount} onChange={event => setPayoutForm(current => ({...current,amount:event.target.value}))} placeholder="Enter amount"/>
+                    <label>UPI ID (bank payouts will be enabled with RazorpayX)</label>
+                    <input className="tm-input" maxLength="120" required value={payoutForm.payoutDestination} onChange={event => setPayoutForm(current => ({...current,payoutDestination:event.target.value}))} placeholder="name@upi"/>
+                    <button className="tm-btn tm-btn-primary" type="submit" disabled={payoutSubmitting}>{payoutSubmitting ? 'Submitting…' : 'Submit Payout Request'}</button>
+                  </form>
+                </section>
+
+                <section className="tm-personal-settings-group tm-member-support">
+                  <h2>Wallet Activity</h2>
+                  {walletLedger.length === 0 ? <p className="tm-owner-empty">Verified booking earnings will appear here after customer payment and completion.</p> : walletLedger.map(entry => (
+                    <article className="tm-member-ticket" key={entry.id}>
+                      <div><strong>{entry.entry_type.replaceAll('_',' ')}</strong><StatusBadge status={entry.entry_type}/></div>
+                      <small>{formatDate(entry.created_at)} · {entry.reference || 'TimeMate wallet'}</small>
+                      <p>{entry.amount_paise >= 0 ? '+' : ''}{formatCurrency(Number(entry.amount_paise) / 100)}</p>
+                    </article>
+                  ))}
+                </section>
+
+                <section className="tm-personal-settings-group tm-member-support">
+                  <h2>My Payout Requests</h2>
+                  {myPayoutRequests.length === 0 ? <p className="tm-owner-empty">No payout requests submitted yet.</p> : myPayoutRequests.map(request => (
+                    <article className="tm-member-ticket" key={request.id}>
+                      <div><strong>{formatCurrency(request.amount)}</strong><StatusBadge status={request.status}/></div>
+                      <small>{formatDate(request.created_at)}{request.payout_destination ? ' · '+request.payout_destination : ''}</small>
+                      {request.admin_note && <p>Owner note: {request.admin_note}</p>}
+                      {request.payment_reference && <p>Payment reference: {request.payment_reference}</p>}
+                    </article>
+                  ))}
+                </section>
+              </>
+            )}
+          </section>
+        )}
+
+        {/* =================================
+            BOOKINGS PAGE
+        ================================= */}
+
+        {activeTab === 'bookings' && (
+          <section>
+            <div className="tm-section-heading">
+              <div>
+                <h1>{uiText.bookings}</h1>
+                <p>{uiLanguage === 'hi' ? 'अपने कम्पैनियन अपॉइंटमेंट प्रबंधित करें।' : 'Manage your companion appointments.'}</p>
+              </div>
+
+              <button
+                className="tm-btn tm-btn-secondary"
+                onClick={loadBookings}
+              >
+                {uiText.refresh}
+              </button>
+            </div>
+
+            <BookingCalendarPanel bookings={bookings.filter((booking) => ['pending', 'confirmed'].includes(booking.status))} language={uiLanguage} />
+
+            {bookings.length === 0 ? (
+              <EmptyState
+                icon={CalendarDays}
+                title="No bookings yet"
+                description="Your booking requests will appear here."
+              />
+            ) : (
+              <div className="tm-list">
+                {bookings.map((booking) => {
+                  const isCustomer =
+                    booking.customer_id === user.id;
+
+                  const isCompanion =
+                    booking.companion_id === companionProfile?.id;
+
+                  return (
+                    <article
+                      className="tm-list-card"
+                      key={booking.id}
+                    >
+                      <div className="tm-list-card-main">
+                        <div className="tm-list-icon">
+                          <CalendarDays size={23} />
+                        </div>
+
+                        <div>
+                          <h3>
+                            {isCustomer
+                              ? 'Companion Booking'
+                              : 'Customer Booking'}
+                          </h3>
+
+                          <p>
+                            {formatDateTime(booking.start_time)}
+                          </p>
+
+                          <p className="tm-booking-detail">
+                            <MapPin size={14} />
+                            <strong>Meeting location:</strong>{' '}
+                            {booking.meeting_location || 'Not provided'}
+                          </p>
+
+                          {booking.notes && (
+                            <p className="tm-booking-detail">
+                              <strong>Customer notes:</strong>{' '}
+                              {booking.notes}
+                            </p>
+                          )}
+
+                          <strong>
+                            {formatCurrency(booking.total_amount)}
+                          </strong>
+                        </div>
+                      </div>
+
+                      <div className="tm-list-actions">
+                        <StatusBadge status={booking.status} />
+                        {booking.status === 'confirmed' && booking.companion_completed_at && !booking.customer_completed_at && (
+                          <p className="tm-booking-detail"><strong>Awaiting your completion confirmation</strong></p>
+                        )}
+                        {booking.status === 'confirmed' && !booking.companion_completed_at && isCustomer && (
+                          <p className="tm-booking-detail">Waiting for the companion to mark this service complete.</p>
+                        )}
+                        {booking.status === 'confirmed' && booking.companion_completed_at && !booking.customer_completed_at && isCompanion && (
+                          <p className="tm-booking-detail"><strong>Completion submitted · Waiting for customer confirmation</strong></p>
+                        )}
+
+                        {booking.status === 'pending' &&
+                          isCompanion && (
+                            <>
+                              <button
+                                className="tm-btn tm-btn-primary tm-btn-small"
+                                onClick={() =>
+                                  updateBookingStatus(
+                                    booking.id,
+                                    'confirmed'
+                                  )
+                                }
+                              >
+                                Accept
+                              </button>
+
+                              <button
+                                className="tm-btn tm-btn-danger tm-btn-small"
+                                onClick={() =>
+                                  updateBookingStatus(
+                                    booking.id,
+                                    'rejected'
+                                  )
+                                }
+                              >
+                                Reject
+                              </button>
+                            </>
+                          )}
+
+                        {isCustomer && ['pending', 'confirmed'].includes(booking.status) && (
+                          <button
+                            className="tm-btn tm-btn-secondary tm-btn-small"
+                            onClick={() => updateBookingStatus(booking.id, 'cancelled')}
+                          >
+                            Cancel booking
+                          </button>
+                        )}
+
+                        {booking.status === 'confirmed' && isCustomer && !booking.financial && (
+                          <button type="button" className="tm-btn tm-btn-primary tm-btn-small" disabled={payingBookingId === booking.id} onClick={() => payForBooking(booking)}>
+                            <Wallet size={15}/>{payingBookingId === booking.id ? 'Preparing payment…' : 'Pay now'}
+                          </button>
+                        )}
+                        {booking.financial && (
+                          <p className="tm-booking-detail"><strong>Payment received:</strong> {formatCurrency(Number(booking.financial.gross_paise) / 100)} · <StatusBadge status={booking.financial.payment_status}/></p>
+                        )}
+                        {booking.status === 'confirmed' && (
+                          <button
+                            className="tm-btn tm-btn-primary tm-btn-small"
+                            onClick={() =>
+                              openConversation(booking)
+                            }
+                          >
+                            <MessageCircle size={15} />
+                            Chat
+                          </button>
+                        )}
+
+                        {booking.status === 'confirmed' &&
+                          isCompanion && !booking.companion_completed_at && (
+                            <button
+                              className="tm-btn tm-btn-primary tm-btn-small"
+                              onClick={() => requestBookingCompletion(booking.id)}
+                            >
+                              Mark as Completed
+                            </button>
+                          )}
+
+                        {booking.status === 'confirmed' &&
+                          isCustomer && booking.companion_completed_at && !booking.customer_completed_at && (
+                            <button
+                              className="tm-btn tm-btn-primary tm-btn-small"
+                              onClick={() => confirmBookingCompletion(booking.id)}
+                            >
+                              Confirm Completion
+                            </button>
+                          )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* =================================
+            CHAT PAGE
+        ================================= */}
+
+        {activeTab === 'connections' && (
+          <section className="tm-content-section">
+            <div className="tm-section-heading">
+              <div>
+                <span className="tm-eyebrow">YOUR COMMUNITY</span>
+                <h2>{t('Connections','कनेक्शन')}</h2>
+                <p>Manage connection requests and people you have connected with.</p>
+              </div>
+              <button className="tm-btn tm-btn-secondary tm-btn-small" onClick={loadConnectionsData}>
+                Refresh
+              </button>
+            </div>
+
+            <div className="tm-panel">
+              <h3>{t('Incoming requests','आने वाले अनुरोध')}</h3>
+              {connectionRequests.filter((item) => item.receiver_id === user?.id && item.status === 'pending').length === 0 ? (
+                <p className="tm-muted">You have no new connection requests.</p>
+              ) : connectionRequests.filter((item) => item.receiver_id === user?.id && item.status === 'pending').map((item) => (
+                <div className="tm-list-row" key={item.id}>
+                  <div>
+                    <strong>{item.other_profile?.full_name || 'TimeMate member'}</strong>
+                    <div className="tm-profile-type-line">{item.other_profile?.gender && <span className="tm-profile-gender-badge">{item.other_profile.gender}</span>}<span className="tm-profile-type-badge">{item.other_profile?.account_type || 'Member'}</span></div>
+                    <p>{item.other_profile?.city || 'City not provided'} · Sent {new Date(item.created_at).toLocaleDateString(getAppLocale())}</p>
+                  </div>
+                  <div className="tm-inline-actions">
+                    <button className="tm-btn tm-btn-primary tm-btn-small" onClick={() => respondToConnectionRequest(item.id, 'accepted')}>Accept</button>
+                    <button className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => respondToConnectionRequest(item.id, 'rejected')}>Decline</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="tm-panel">
+              <h3>{t('My connections','मेरे कनेक्शन')} ({connections.length})</h3>
+              {connections.length === 0 ? (
+                <p className="tm-muted">Accepted connections will appear here.</p>
+              ) : connections.map((item) => (
+                <div className="tm-list-row" key={item.id}>
+                  <div>
+                    <strong>{item.other_profile?.full_name || 'TimeMate member'}</strong>
+                    <div className="tm-profile-type-line">{item.other_profile?.gender && <span className="tm-profile-gender-badge">{item.other_profile.gender}</span>}<span className="tm-profile-type-badge">{item.other_profile?.account_type || 'Member'}</span></div>
+                    <p>{item.other_profile?.city || 'City not provided'} · Connected {new Date(item.created_at).toLocaleDateString()}</p>
+                  </div>
+                  <div className="tm-inline-actions">
+                    <span className="tm-status-badge">Connected</span>
+                    <button className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => openMemberProfile(item.other_profile)}>View ID</button>
+                    <button className="tm-btn tm-btn-primary tm-btn-small" onClick={() => openConversation(item)}>Chat</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="tm-panel">
+              <h3>{t('Sent requests','भेजे गए अनुरोध')}</h3>
+              {connectionRequests.filter((item) => item.sender_id === user?.id && item.status === 'pending').length === 0 ? (
+                <p className="tm-muted">No pending sent requests.</p>
+              ) : connectionRequests.filter((item) => item.sender_id === user?.id && item.status === 'pending').map((item) => (
+                <div className="tm-list-row" key={item.id}>
+                  <div>
+                    <strong>{item.other_profile?.full_name || 'TimeMate member'}</strong>
+                    <div className="tm-profile-type-line">{item.other_profile?.gender && <span className="tm-profile-gender-badge">{item.other_profile.gender}</span>}<span className="tm-profile-type-badge">{item.other_profile?.account_type || 'Member'}</span></div>
+                    <p>{item.other_profile?.city || 'City not provided'} · Waiting for response</p>
+                  </div>
+                  <span className="tm-status-badge">Pending</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="tm-panel">
+              <h3>Full Profile Access Requests</h3>
+              {profileAccessRequests.filter((item) => item.profile_owner_id === user?.id && item.status === 'pending').length === 0 ? (
+                <p className="tm-muted">No pending full-profile requests.</p>
+              ) : profileAccessRequests.filter((item) => item.profile_owner_id === user?.id && item.status === 'pending').map((item) => (
+                <div className="tm-list-row" key={item.id}>
+                  <div><strong>{item.other_profile?.full_name || 'Connected member'}</strong><p>Requests permission to view your full profile, posts and updates.</p></div>
+                  <div className="tm-inline-actions">
+                    <button className="tm-btn tm-btn-primary tm-btn-small" onClick={() => respondToProfileAccessRequest(item.id, 'approved')}>Approve</button>
+                    <button className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => respondToProfileAccessRequest(item.id, 'rejected')}>Decline</button>
+                  </div>
+                </div>
+              ))}
+              {profileAccessRequests.filter((item) => item.profile_owner_id === user?.id && item.status === 'approved').map((item) => (
+                <div className="tm-list-row" key={item.id}>
+                  <div><strong>Full profile access is active</strong><p>You can revoke this member's access anytime.</p></div>
+                  <button className="tm-btn tm-btn-danger tm-btn-small" onClick={() => respondToProfileAccessRequest(item.id, 'revoked')}>Revoke</button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {selectedProfilePreview && (
+          <div className="tm-photo-viewer-backdrop" role="dialog" aria-modal="true" aria-label="Member profile preview">
+            <div className="tm-photo-viewer tm-member-preview">
+              <div className="tm-photo-viewer-heading">
+                <div><h3>Member Profile</h3><p>{selectedProfilePreview.is_full_access ? 'Full access approved' : 'Limited profile preview'}</p></div>
+                <button type="button" className="tm-photo-viewer-close" onClick={() => setSelectedProfilePreview(null)} aria-label="Close profile"><X size={20}/></button>
+              </div>
+              <div className="tm-member-preview-identity">
+                <Avatar name={selectedProfilePreview.full_name || 'TimeMate member'} image={selectedProfilePreview.avatar_url} size="large"/>
+                <div><h3>{selectedProfilePreview.full_name || 'TimeMate member'}</h3><p>{[selectedProfilePreview.city, selectedProfilePreview.region, selectedProfilePreview.country_code].filter(Boolean).join(', ') || 'Location not shared'}</p></div>
+              </div>
+              <div className="tm-member-preview-section"><strong>About</strong><p>{selectedProfilePreview.bio || 'No public about information added.'}</p></div>
+              {selectedProfilePreview.is_full_access ? (
+                <>
+                  <div className="tm-member-preview-section"><strong>Interests</strong><p>{(selectedProfilePreview.interests || []).join(' · ') || 'No interests added.'}</p></div>
+                  <div className="tm-member-preview-section"><strong>Looking for</strong><p>{selectedProfilePreview.looking_for || 'Not specified.'}</p></div>
+                  <div className="tm-member-preview-section"><strong>Posts & updates</strong>
+                    {selectedProfilePostsLoading ? <p>Loading posts…</p> : selectedProfilePosts.length ? selectedProfilePosts.map((post) => (
+                      <article className="tm-member-post" key={post.id}>
+                        {post.body && <p>{post.body}</p>}
+                        {post.song_title && <small>♪ {post.song_title}</small>}
+                        <time>{new Date(post.created_at).toLocaleString()}</time>
+                      </article>
+                    )) : <p>No posts shared yet.</p>}
+                  </div>
+                </>
+              ) : (
+                <div className="tm-member-preview-locked"><Lock size={18}/><div><strong>Posts and updates are locked</strong><p>Ask this member for permission to view their complete profile and posts.</p></div></div>
+              )}
+              {!selectedProfilePreview.is_full_access && (() => {
+                const access = profileAccessRequests.find((item) => item.requester_id === user?.id && item.profile_owner_id === selectedProfilePreview.id);
+                return access?.status === 'pending'
+                  ? <span className="tm-status-badge">Access request pending</span>
+                  : access?.status === 'rejected'
+                    ? <span className="tm-status-badge">Request declined</span>
+                    : <button type="button" className="tm-btn tm-btn-primary tm-btn-full" onClick={() => requestFullProfileAccess(selectedProfilePreview.id)}>Request Full Profile Access</button>;
+              })()}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'chat' && (
+          <section className="tm-chat-page">
+            <div className="tm-section-heading">
+              <div>
+                <h1>Private Messages</h1>
+                <p>
+                  Private chat with people you have connected with, or through confirmed bookings.
+                </p>
+              </div>
+            </div>
+
+            <form className="tm-chat-searchbar" onSubmit={searchChatUsers}>
+              <Search size={20}/>
+              <input type="search" value={chatSearchText} minLength={2} placeholder="Search people by name or city..." aria-label="Search TimeMate users"
+                onChange={(event) => { setChatSearchText(event.target.value); setChatSearchDone(false); }}/>
+              {chatSearchText && <button type="button" className="tm-chat-search-clear" onClick={() => { setChatSearchText(''); setChatSearchResults([]); setChatSearchDone(false); }} aria-label="Clear search"><X size={17}/></button>}
+              <button type="submit" className="tm-btn tm-btn-primary" disabled={chatSearchLoading || chatSearchText.trim().length < 2}>{chatSearchLoading ? 'Searching…' : 'Search'}</button>
+            </form>
+            {(chatSearchDone || chatSearchLoading) && (
+              <div className="tm-chat-search-results">
+                <div className="tm-chat-search-results-title"><strong>People</strong><span>{chatSearchLoading ? 'Searching members…' : chatSearchResults.length + ' found'}</span></div>
+                {!chatSearchLoading && chatSearchResults.length === 0 && <p className="tm-chat-search-empty">No active members found. Try another name or city.</p>}
+                {chatSearchResults.map((person) => (
+                  <div className="tm-chat-search-person" key={person.id}>
+                    <Avatar name={person.full_name} image={person.avatar_url} size="large"/>
+                    <div className="tm-chat-search-person-info"><strong>{person.full_name || 'TimeMate member'}</strong><span>{person.city || 'City not added'}</span></div>
+                    {person.connection_status === 'connected' ? <button type="button" className="tm-btn tm-btn-primary tm-btn-small" onClick={() => openConversation({ other_user_id: person.id })}>Message</button>
+                      : person.connection_status === 'sent' ? <span className="tm-chat-request-state">Request sent</span>
+                      : person.connection_status === 'received' ? <button type="button" className="tm-btn tm-btn-primary tm-btn-small" onClick={() => respondToConnectionRequest(person.request_id, 'accepted')}>Accept</button>
+                      : <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => sendConnectionRequest(person.id)}>Connect</button>}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="tm-chat-workspace">
+              <aside className={`tm-chat-sidebar ${selectedConversation ? 'tm-chat-sidebar-mobile-hidden' : ''}`}>
+                <div className="tm-chat-sidebar-heading">
+                  <div><strong>{showArchivedChats ? 'Archived chats' : 'Chats'}</strong><span>{visibleConnections.length + chatBookingContacts.length} conversations</span></div>
+                  <button type="button" className="tm-chat-archive-toggle" onClick={() => setShowArchivedChats((value) => !value)}>{showArchivedChats ? 'Back to chats' : 'Archived'}</button>
+                  <MessageCircle size={20}/>
+                </div>
+                <div className="tm-chat-sidebar-list">
+                  {visibleConnections.map((connection) => (
+                    <button type="button" className={`tm-chat-list-item ${selectedConversation?.other_profile?.id === connection.other_user_id ? 'is-active' : ''}`} key={`connection-${connection.id}`} onClick={() => openConversation(connection)}>
+                      <Avatar name={connection.other_profile?.full_name} image={connection.other_profile?.avatar_url} size="large"/>
+                      <span className="tm-chat-list-copy"><strong>{connection.other_profile?.full_name || 'Connected member'}</strong><small>{connection.other_profile?.city || 'Connection chat'}</small></span><ChevronRight size={16}/>
+                    </button>
+                  ))}
+                  {chatBookingContacts.map((booking) => (
+                    <button type="button" className="tm-chat-list-item" key={`booking-${booking.id}`} onClick={() => openConversation(booking)}>
+                      <Avatar name={booking.other_profile?.full_name} image={booking.other_profile?.avatar_url} size="large"/>
+                      <span className="tm-chat-list-copy"><strong>{booking.other_profile?.full_name || 'Booking member'}</strong><small>Confirmed booking · {booking.other_profile?.city || 'TimeMate'}</small></span><ChevronRight size={16}/>
+                    </button>
+                  ))}
+                  {visibleConnections.length === 0 && chatBookingContacts.length === 0 && <div className="tm-chat-sidebar-empty"><MessageCircle size={26}/><strong>{showArchivedChats ? 'No archived chats' : 'No chats yet'}</strong><span>{showArchivedChats ? 'Archived conversations will appear here.' : 'Search a member above and send a connection request. Chat starts after acceptance.'}</span></div>}
+                </div>
+              </aside>
+              <main className={`tm-chat-main ${selectedConversation ? 'tm-chat-main-mobile-active' : ''}`}>
+            {!selectedConversation ? (
+              <div className="tm-chat-welcome"><div className="tm-chat-welcome-icon"><MessageCircle size={34}/></div><h2>Your conversations</h2><p>Select a chat from the left, or search for a TimeMate member above to connect.</p></div>
+            ) : (
+              <div className="tm-chat-window">
+                <div className="tm-chat-header">
+                  <button
+                    className="tm-icon-btn tm-chat-back-mobile"
+                    onClick={() => {
+                      setSelectedConversation(null);
+                      setMessages([]);
+                    }}
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+
+                  <div className="tm-chat-person-avatar" aria-hidden="true">
+                    {selectedConversation.other_profile?.avatar_url ? (
+                      <img src={selectedConversation.other_profile.avatar_url} alt="" />
+                    ) : (
+                      <span>{getInitials(selectedConversation.other_profile?.full_name || 'TimeMate member')}</span>
+                    )}
+                  </div>
+                  <div className="tm-chat-person-details">
+                    <h3>{selectedConversation.other_profile?.full_name || 'TimeMate member'}</h3>
+                    <p><span className="tm-chat-online-dot" />{selectedConversation.other_profile?.city || 'TimeMate member'}</p>
+                  </div>
+                  <span className="tm-chat-private-label">Private chat</span>                  <div className="tm-chat-tools">
+                    <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => updateChatPreference('is_pinned', !chatPreferences.is_pinned)}>{chatPreferences.is_pinned ? 'Unpin' : 'Pin'}</button>
+                    <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => updateChatPreference('is_muted', !chatPreferences.is_muted)}>{chatPreferences.is_muted ? 'Unmute' : 'Mute'}</button>
+                    <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => updateChatPreference('is_archived', !chatPreferences.is_archived)}>{chatPreferences.is_archived ? 'Unarchive' : 'Archive'}</button>
+                    <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={reportChatPartner}>Report</button>
+                    <button type="button" className="tm-btn tm-btn-danger tm-btn-small" onClick={blockChatPartner}>Block</button>
+                  </div>
+                </div>
+
+                <div className="tm-chat-messages">
+                  {messages.map((message) => (
+                    <div
+                      key={message.id}
+                      className={
+                        message.sender_id === user.id
+                          ? 'tm-message tm-message-own'
+                          : 'tm-message tm-message-other'
+                      }
+                      onContextMenu={(event) => {
+                        event.preventDefault();
+                        setMessageActionTarget(message);
+                      }}
+                      onTouchStart={() => startMessageLongPress(message)}
+                      onTouchEnd={cancelMessageLongPress}
+                      onTouchMove={cancelMessageLongPress}
+                      onTouchCancel={cancelMessageLongPress}
+                      onMouseDown={() => startMessageLongPress(message)}
+                      onMouseUp={cancelMessageLongPress}
+                      onMouseLeave={cancelMessageLongPress}
+                    >
+                      {message.forwarded_from_message_id && <div className="tm-message-forwarded-label">↗ Forwarded</div>}
+                      {message.reply_to_message_id && <div className="tm-message-reply-preview">↪ Replying to {messages.find((item) => item.id === message.reply_to_message_id)?.message_text || 'an earlier message'}</div>}
+                      <p>{message.deleted_for_everyone ? 'This message was deleted.' : message.message_text}</p>
+                      {!message.deleted_for_everyone && message.signed_media_url && (
+                        message.message_type === 'image' ? <a href={message.signed_media_url} target="_blank" rel="noreferrer"><img className="tm-chat-attachment-image" src={message.signed_media_url} alt={message.media_name || 'Chat image'} loading="lazy"/></a>
+                        : message.message_type === 'video' ? <video className="tm-chat-attachment-video" src={message.signed_media_url} controls playsInline preload="metadata"/>
+                        : message.message_type === 'voice' ? <audio className="tm-chat-attachment-audio" src={message.signed_media_url} controls preload="none"/>
+                        : <a className="tm-chat-attachment-file" href={message.signed_media_url} target="_blank" rel="noreferrer"><Paperclip size={15}/>{message.media_name || 'Download attachment'}</a>
+                      )}
+                      {/*
+                        Reactions are intentionally hidden in the normal chat view.
+                        Long-press/right-click a message to open the message action sheet
+                        and choose a reaction there.
+                      */}
+                      <small>
+                        {formatDateTime(message.created_at)}
+                        {message.edited_at && !message.deleted_for_everyone ? ' · Edited' : ''}
+                        {!message.deleted_for_everyone && message.sender_id === user.id && ' · Edited anytime'}
+                        {message.sender_id === user.id && (message.receipts || []).some((receipt) => receipt.user_id !== user.id && receipt.read_at) ? ' · Read' : message.sender_id === user.id && (message.receipts || []).some((receipt) => receipt.user_id !== user.id && receipt.delivered_at) ? ' · Delivered' : ''}
+                      </small>
+                    </div>
+                  ))}
+
+                  {messageActionTarget && (
+                    <div className="tm-message-action-backdrop" onClick={() => setMessageActionTarget(null)}>
+                      <div className="tm-message-action-sheet" onClick={(event) => event.stopPropagation()}>
+                        <div className="tm-message-action-grabber" />
+                        <div className="tm-message-action-heading">
+                          <div>
+                            <span className="tm-message-action-eyebrow">MESSAGE ACTIONS</span>
+                            <h3>Manage message</h3>
+                            <p>Choose what you want to do with this message.</p>
+                          </div>
+                          <button className="tm-message-action-close" type="button" aria-label="Close" onClick={() => setMessageActionTarget(null)}><X size={19}/></button>
+                        </div>
+                        <div className="tm-message-action-preview">
+                          <span className="tm-message-action-preview-label">SELECTED MESSAGE</span>
+                          <p>{messageActionTarget.deleted_for_everyone ? 'This message was deleted.' : messageActionTarget.message_text}</p>
+                        </div>
+                        {!messageActionTarget.deleted_for_everyone && (
+                          <div className="tm-message-action-reactions">
+                            <span className="tm-message-action-preview-label">ADD A REACTION</span>
+                            <div className="tm-message-action-reaction-options">
+                              {['👍','❤️','😂','😮','👏'].map((reaction) => {
+                                const mine = (messageActionTarget.reactions || []).some((item) => item.user_id === user.id && item.reaction === reaction);
+                                const count = (messageActionTarget.reactions || []).filter((item) => item.reaction === reaction).length;
+                                return <button type="button" key={reaction} className={mine ? 'tm-reaction is-active' : 'tm-reaction'} aria-label={'React with ' + reaction} onClick={() => { toggleMessageReaction(messageActionTarget, reaction); setMessageActionTarget(null); }}>{reaction}{count > 0 ? ' ' + count : ''}</button>;
+                              })}
+                            </div>
+                          </div>
+                        )}
+                        <div className="tm-message-action-list">
+                          {messageActionTarget.sender_id === user.id && !messageActionTarget.deleted_for_everyone && (
+                            <button type="button" className="tm-message-action-option" onClick={() => handleMessageAction('edit', messageActionTarget)}>
+                              <span className="tm-message-action-icon tm-edit-icon"><Pencil size={19}/></span>
+                              <span className="tm-message-action-copy"><strong>Edit message</strong><small>Correct a typo or update your text</small></span>
+                              <ChevronRight size={18}/>
+                            </button>
+                          )}
+                          <button type="button" className="tm-message-action-option" onClick={() => forwardChatMessage(messageActionTarget)}>
+                            <span className="tm-message-action-icon"><Send size={19}/></span>
+                            <span className="tm-message-action-copy"><strong>Forward</strong><small>Send this text to a connection</small></span>
+                            <ChevronRight size={18}/>
+                          </button>
+                          <button type="button" className="tm-message-action-option" onClick={() => { setReplyToMessage(messageActionTarget); setMessageActionTarget(null); }}>
+                            <span className="tm-message-action-icon"><MessageCircle size={19}/></span>
+                            <span className="tm-message-action-copy"><strong>Reply</strong><small>Reply to this message</small></span>
+                            <ChevronRight size={18}/>
+                          </button>
+                          <button type="button" className="tm-message-action-option" onClick={() => handleMessageAction('delete_me', messageActionTarget)}>
+                            <span className="tm-message-action-icon tm-hide-icon"><Trash2 size={19}/></span>
+                            <span className="tm-message-action-copy"><strong>Delete for me</strong><small>Remove it only from your chat</small></span>
+                            <ChevronRight size={18}/>
+                          </button>
+                          {messageActionTarget.sender_id === user.id && !messageActionTarget.deleted_for_everyone && (
+                            <button type="button" className="tm-message-action-option tm-message-action-destructive" onClick={() => handleMessageAction('delete_everyone', messageActionTarget)}>
+                              <span className="tm-message-action-icon tm-delete-icon"><Trash size={19}/></span>
+                              <span className="tm-message-action-copy"><strong>Delete for everyone</strong><small>Remove your message for both people</small></span>
+                              <ChevronRight size={18}/>
+                            </button>
+                          )}
+                        </div>
+                        <button className="tm-message-action-cancel" type="button" onClick={() => setMessageActionTarget(null)}>Cancel</button>
+                      </div>
+                    </div>
+                  )}
+
+                  {messages.length === 0 && (
+                    <EmptyState
+                      icon={MessageCircle}
+                      title="Start your conversation"
+                      description="Send a message to begin."
+                    />
+                  )}
+                </div>
+
+                {chatTyping && <div className="tm-chat-typing-indicator">{selectedConversation.other_profile?.full_name || 'Member'} is typing…</div>}
+                {replyToMessage && <div className="tm-chat-replying"><span>Replying to: {(replyToMessage.message_text || '').slice(0,100)}</span><button type="button" onClick={() => setReplyToMessage(null)}>Cancel</button></div>}
+                {messageFile && <div className="tm-chat-file-pending"><span>{messageFile.name}</span><button type="button" onClick={() => { setMessageFile(null); if (messageFileInputRef.current) messageFileInputRef.current.value = ''; }}>Remove</button></div>}
+                <form
+                  className="tm-chat-input"
+                  onSubmit={sendMessage}
+                >
+                  <label className="tm-chat-attach-button" title="Attach image, video, audio or document">
+                    <Paperclip size={19}/>
+                    <input ref={messageFileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,audio/webm,audio/ogg,audio/mpeg,application/pdf,text/plain" hidden onChange={(event) => setMessageFile(event.target.files?.[0] || null)}/>
+                  </label>
+                  <input
+                    className="tm-input"
+                    type="text"
+                    placeholder="Write a message..."
+                    value={messageText}
+                    onChange={(e) => {
+                      setMessageText(e.target.value);
+                      updateTypingStatus(Boolean(e.target.value.trim()));
+                      if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
+                      typingTimerRef.current = setTimeout(() => updateTypingStatus(false), 1800);
+                    }}
+                  />
+
+                  <button
+                    type="submit"
+                    className="tm-btn tm-btn-primary"
+                    disabled={!messageText.trim() && !messageFile}
+                  >
+                    <Send size={18} />
+                  </button>
+                </form>
+              </div>
+            )}
+              </main>
+            </div>
+          </section>
+        )}
+
+        {/* =================================
+            BECOME A COMPANION
+        ================================= */}
+
+        {activeTab === 'apply' && !platformSettings.allow_companion_applications && (
+          <section className="tm-content-card"><EmptyState icon={UserPlus} title="Applications are paused" description="TimeMate is not accepting new companion applications right now." /></section>
+        )}
+
+        {activeTab === 'apply' && platformSettings.allow_companion_applications && (
+          <section className="tm-content-card">
+            <div className="tm-section-heading">
+              <div>
+                <h1>{t('Become a Companion','कम्पैनियन बनें')}</h1>
+                <p>
+                  Apply to join the TimeMate companion community.
+                </p>
+              </div>
+            </div>
+
+            {companionProfile && (
+              <div className="tm-alert tm-alert-info">
+                Your current application status:{' '}
+                <StatusBadge status={companionProfile.status} />
+              </div>
+            )}
+
+            <form
+              className="tm-form"
+              onSubmit={submitApplication}
+            >
+              <label>Companion Profile Photo</label>
+              <div className="tm-profile-photo-section">
+                {companionPhotoPath ? (
+                  <img
+                    src={supabase.storage.from('avatars').getPublicUrl(companionPhotoPath).data.publicUrl}
+                    alt="Companion profile preview"
+                    className="tm-companion-photo-preview"
+                  />
+                ) : (
+                  <div className="tm-companion-photo-placeholder"><ImageIcon size={28} /><span>No photo uploaded</span></div>
+                )}
+                <div>
+                  <p>Use a clear photo of yourself. JPG, PNG or WEBP, maximum 5 MB.</p>
+                  <label className="tm-btn tm-btn-secondary tm-upload-btn">
+                    <ImageIcon size={17} />
+                    {companionPhotoPath ? 'Change Photo' : 'Upload Photo'}
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadCompanionPhoto} hidden />
+                  </label>
+                </div>
+              </div>
+
+              <label>About You</label>
+
+              <textarea
+                className="tm-input"
+                rows="5"
+                maxLength="1000"
+                placeholder="Introduce yourself and describe the activities you enjoy..."
+                value={applicationForm.bio}
+                onChange={(e) =>
+                  setApplicationForm({
+                    ...applicationForm,
+                    bio: e.target.value
+                  })
+                }
+                required
+              />
+
+              <label>Your City</label>
+
+              <input
+                className="tm-input"
+                type="text"
+                placeholder="Enter your city"
+                value={applicationForm.city}
+                onChange={(e) =>
+                  setApplicationForm({
+                    ...applicationForm,
+                    city: e.target.value
+                  })
+                }
+                required
+              />
+
+              <label>Hourly Rate ({countryCurrency(profile?.country_code || profileForm.countryCode)})</label>
+
+              <input
+                className="tm-input"
+                type="number"
+                min="1"
+                placeholder="Enter your hourly rate"
+                value={applicationForm.hourlyRate}
+                onChange={(e) =>
+                  setApplicationForm({
+                    ...applicationForm,
+                    hourlyRate: e.target.value
+                  })
+                }
+                required
+              />
+
+              <label>Activities You Offer</label>
+
+              <div className="tm-checkbox-grid">
+                {(platformSettings.activity_categories?.length ? platformSettings.activity_categories : ACTIVITIES).map((activity) => (
+                  <label
+                    className="tm-checkbox-option"
+                    key={activity}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={applicationForm.activities.includes(
+                        activity
+                      )}
+                      onChange={(e) => {
+                        setApplicationForm((previous) => ({
+                          ...previous,
+                          activities: e.target.checked
+                            ? [...previous.activities, activity]
+                            : previous.activities.filter(
+                                (item) => item !== activity
+                              )
+                        }));
+                      }}
+                    />
+
+                    {activity}
+                  </label>
+                ))}
+              </div>
+
+              <button
+                className="tm-btn tm-btn-primary"
+                type="submit"
+              >
+                Submit Application
+                <ChevronRight size={18} />
+              </button>
+            </form>
+          </section>
+        )}
+
+        {/* =================================
+            APPLICATION STATUS
+        ================================= */}
+
+        {activeTab === 'application' && (
+          <section className="tm-content-card">
+            <h1>{t('My Companion Application','मेरा कम्पैनियन आवेदन')}</h1>
+
+            {!companionProfile ? (
+              <EmptyState
+                icon={ShieldCheck}
+                title="No application submitted"
+                description="Apply to become a TimeMate companion."
+              />
+            ) : (
+              <div className="tm-application-details">
+                <div className="tm-application-status">
+                  <ShieldCheck size={35} />
+
+                  <div>
+                    <h2>
+                      {String(companionProfile.status || 'pending')
+                        .replaceAll('_', ' ')
+                        .replace(/^\w/, (letter) => letter.toUpperCase())}
+                    </h2>
+
+                    <p>
+                      Your application status is shown here.
+                    </p>
+                  </div>
+
+                  <StatusBadge
+                    status={companionProfile.status}
+                  />
+                </div>
+
+                {companionProfile.profile_photo_path && (
+                  <div className="tm-companion-status-photo-wrap">
+                    <img
+                      src={supabase.storage.from('avatars').getPublicUrl(companionProfile.profile_photo_path).data.publicUrl}
+                      alt="Your companion profile"
+                      className="tm-companion-photo-preview"
+                    />
+                  </div>
+                )}
+
+                <div className="tm-detail-row">
+                  <strong>City</strong>
+                  <span>{companionProfile.city}</span>
+                </div>
+
+                <div className="tm-detail-row">
+                  <strong>Hourly Rate</strong>
+                  <span>
+                    {formatCurrency(
+                      companionProfile.hourly_rate
+                    )}
+                  </span>
+                </div>
+
+                <div className="tm-detail-row">
+                  <strong>About</strong>
+                  <span>{companionProfile.bio}</span>
+                </div>
+
+                <div className="tm-detail-row">
+                  <strong>Activities</strong>
+                  <span>
+                    {(companionProfile.activities || []).join(', ')}
+                  </span>
+                </div>
+
+                <div className="tm-detail-row">
+                  <strong>Submitted</strong>
+                  <span>
+                    {formatDate(companionProfile.created_at)}
+                  </span>
+                </div>
+
+                <div className="tm-verification-panel">
+                  <div className="tm-verification-heading">
+                    <ShieldCheck size={22} />
+                    <div><h3>Identity Verification</h3><p>Your document is private and visible only to you and the authorized Owner.</p></div>
+                    <StatusBadge status={companionProfile.verification_status || 'unverified'} />
+                  </div>
+                  {myVerification && (
+                    <p className="tm-verification-note">Latest submission: <strong>{myVerification.status}</strong> · {formatDate(myVerification.submitted_at)}</p>
+                  )}
+                  {companionProfile.verification_status !== 'verified' && myVerification?.status !== 'pending' && (
+                    <div className="tm-verification-upload">
+                      <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(event) => setVerificationFile(event.target.files?.[0] || null)} />
+                      <small>Accepted: JPG, PNG, WEBP or PDF · Maximum 10 MB</small>
+                      <button className="tm-btn tm-btn-primary" type="button" onClick={submitCompanionVerification} disabled={!verificationFile}>Submit for Verification</button>
+                    </div>
+                  )}
+                  {myVerification?.status === 'pending' && <p className="tm-verification-note">Your document is under Owner review. You can submit another document after this review is complete.</p>}
+                  {companionProfile.verification_status === 'verified' && <p className="tm-verification-success">Your identity has been verified by TimeMate.</p>}
+                  {companionProfile.verification_status === 'rejected' && <p className="tm-verification-note">Your last verification was rejected. Please submit a clear, valid document again.</p>}
+                </div>
+
+                <button
+                  className="tm-btn tm-btn-secondary"
+                  onClick={() => setActiveTab('apply')}
+                >
+                  Edit Application
+                </button>
+
+                <button
+                  className="tm-btn tm-btn-danger"
+                  onClick={deleteMyApplication}
+                >
+                  Delete My Application
+                </button>
+
+                <button
+                  className="tm-btn tm-btn-secondary"
+                  onClick={toggleAvailability}
+                >
+                  {companionProfile.is_available
+                    ? 'Set Unavailable'
+                    : 'Set Available'}
+                </button>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* =================================
+            PROFILE PAGE
+        ================================= */}
+
+        {activeTab === 'profile' && (
+          <section className="tm-content-card">
+            <div className="tm-section-heading">
+              <div>
+                <h1>{t('My Profile','मेरी प्रोफ़ाइल')}</h1>
+                <p>Manage your personal information.</p>
+              </div>
+            </div>
+
+            <div className="tm-profile-photo-section">
+              <button
+                type="button"
+                className="tm-profile-avatar-edit-trigger"
+                onClick={() => setShowProfilePhotoViewer(true)}
+                aria-label="View profile photo"
+                title="View profile photo"
+              >
+                <Avatar
+                  name={displayName}
+                  image={profile?.avatar_url}
+                  size="large"
+                />
+              </button>
+
+              <div className="tm-profile-photo-details">
+                <h3>{displayName}</h3>
+                <p>{user.email}</p>
+                <span className="tm-profile-photo-tip">Tap your photo to view it. Edit option appears after opening.</span>
+              </div>
+            </div>
+
+            <input
+              ref={profilePhotoInputRef}
+              className="tm-hidden-photo-input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={uploadProfilePhoto}
+              hidden
+            />
+
+            {showProfilePhotoViewer && (
+              <div className="tm-photo-viewer-backdrop" role="dialog" aria-modal="true" aria-label="Profile photo">
+                <div className="tm-photo-viewer">
+                  <div className="tm-photo-viewer-heading">
+                    <div><h3>Profile Photo</h3><p>Your TimeMate display picture</p></div>
+                    <button type="button" className="tm-photo-viewer-close" onClick={() => setShowProfilePhotoViewer(false)} aria-label="Close photo"><X size={20} /></button>
+                  </div>
+                  <div className="tm-photo-viewer-image">
+                    {profile?.avatar_url
+                      ? <img src={profile.avatar_url} alt={displayName + ' profile photo'} />
+                      : <Avatar name={displayName} size="large" />}
+                  </div>
+                  <button type="button" className="tm-btn tm-btn-primary tm-photo-viewer-edit" onClick={() => { setShowProfilePhotoViewer(false); profilePhotoInputRef.current?.click(); }}>
+                    <ImageIcon size={17} /> Edit photo
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {profilePhotoDraft && (
+              <div className="tm-photo-editor" role="dialog" aria-modal="true" aria-label="Edit profile photo">
+                <div className="tm-photo-editor-heading"><div><h3>Edit Profile Photo</h3><p>Crop to a square, zoom in or out, and apply a filter.</p></div><button type="button" className="tm-text-btn" onClick={closeProfilePhotoEditor} disabled={profilePhotoSaving}><X size={20} /></button></div>
+                <div className="tm-photo-editor-preview" onPointerDown={startProfilePhotoDrag} onPointerMove={moveProfilePhoto} onPointerUp={() => { photoDragRef.current = null; }} onPointerCancel={() => { photoDragRef.current = null; }} title="Drag photo up, down, left or right">
+                  <img src={profilePhotoDraft.previewUrl} alt="Profile photo preview" draggable="false" style={{ filter: ({none:'none',warm:'sepia(0.22) saturate(1.2)',cool:'saturate(0.85) hue-rotate(12deg)',mono:'grayscale(1)',vintage:'sepia(0.45) contrast(1.08)',bright:'brightness(1.15) saturate(1.08)',soft:'brightness(1.06) contrast(0.9) saturate(0.9)'}[profilePhotoFilter]), transform: 'translate(' + profilePhotoOffset.x + 'px, ' + profilePhotoOffset.y + 'px) scale(' + profilePhotoZoom + ')' }} />
+                </div>
+                <small className="tm-photo-editor-hint">Photo ko preview ke andar ungli se pakadkar upar, niche, daye ya baye move karein.</small>
+                <div className="tm-photo-position-controls" aria-label="Photo position controls">
+                  <button type="button" onClick={() => nudgeProfilePhoto(0,-12)} aria-label="Move photo up">↑</button>
+                  <div><button type="button" onClick={() => nudgeProfilePhoto(-12,0)} aria-label="Move photo left">←</button><button type="button" onClick={() => setProfilePhotoOffset({x:0,y:0})}>Center</button><button type="button" onClick={() => nudgeProfilePhoto(12,0)} aria-label="Move photo right">→</button></div>
+                  <button type="button" onClick={() => nudgeProfilePhoto(0,12)} aria-label="Move photo down">↓</button>
+                </div>
+                <label>Photo Size / Zoom: {Math.round(profilePhotoZoom * 100)}%</label>
+                <input className="tm-input" type="range" min="1" max="2.5" step="0.05" value={profilePhotoZoom} onChange={(e) => changeProfilePhotoZoom(Number(e.target.value))} />
+                <div className="tm-photo-editor-actions"><button type="button" className="tm-btn tm-btn-secondary" onClick={() => { setProfilePhotoZoom(1); setProfilePhotoOffset({x:0,y:0}); setProfilePhotoFilter('none'); }}>Reset Photo</button></div>
+                <label>Photo Filters</label>
+                <div className="tm-photo-filter-grid">{[['none','Original'],['warm','Warm'],['cool','Cool'],['mono','Black & White'],['vintage','Vintage'],['bright','Bright'],['soft','Soft']].map(([value,label]) => <button key={value} type="button" className={'tm-photo-filter-btn' + (profilePhotoFilter === value ? ' is-active' : '')} onClick={() => setProfilePhotoFilter(value)}>{label}</button>)}</div>
+                <div className="tm-photo-editor-actions"><button type="button" className="tm-btn tm-btn-secondary" onClick={closeProfilePhotoEditor} disabled={profilePhotoSaving}>Cancel</button><button type="button" className="tm-btn tm-btn-primary" onClick={saveEditedProfilePhoto} disabled={profilePhotoSaving}>{profilePhotoSaving ? 'Saving...' : 'Save Profile Photo'}</button></div>
+              </div>
+            )}
+
+            <form className="tm-form" onSubmit={saveAccountEmail}>
+              <label>Email Address (Optional)</label>
+              <input
+                className="tm-input"
+                type="email"
+                name="optionalEmail"
+                defaultValue={user.email || ''}
+                placeholder="you@example.com"
+                autoComplete="email"
+              />
+              <small className="tm-form-hint">
+                {user.email_confirmed_at
+                  ? 'Your email address is verified.'
+                  : user.email
+                    ? 'Your email is not verified yet. You can resend verification by submitting it again.'
+                    : 'Email is optional. Add it now or later and verify it from your inbox.'}
+              </small>
+              <button className="tm-btn tm-btn-secondary" type="submit" disabled={loading}>
+                {loading ? 'Please wait...' : user.email_confirmed_at ? 'Update Email' : 'Add / Verify Email'}
+              </button>
+            </form>
+
+            <form className="tm-form" onSubmit={saveProfile}>
+              <label>Full Name</label>
+
+              <input
+                className="tm-input"
+                type="text"
+                value={profileForm.fullName}
+                onChange={(e) =>
+                  setProfileForm({
+                    ...profileForm,
+                    fullName: e.target.value
+                  })
+                }
+                required
+              />
+
+              <label>Date of Birth</label>
+
+              <input
+                className="tm-input"
+                type="date"
+                value={profileForm.dateOfBirth}
+                onChange={(e) =>
+                  setProfileForm({
+                    ...profileForm,
+                    dateOfBirth: e.target.value
+                  })
+                }
+              />
+
+              <label>Account Mode</label>
+              <select className="tm-input" value={profileForm.accountMode} onChange={(e) => setProfileForm({ ...profileForm, accountMode: e.target.value })} required>
+                <option value="customer">Customer — Find and book companions</option>
+                <option value="companion">Companion — Offer your time and services</option>
+                <option value="both">Both — Use both experiences</option>
+              </select>
+              <small className="tm-form-hint">You can change this choice anytime. Companion features remain subject to verification and approval.</small>
+
+              <label>Gender</label>
+              <select className="tm-input" value={profileForm.gender} onChange={(e) => setProfileForm({ ...profileForm, gender: e.target.value })}>
+                <option value="">Select your gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+                <option value="Prefer not to say">Prefer not to say</option>
+              </select>
+
+              <label>Country</label>
+              {countryOptions(profileForm.countryCode, (e) => { const countryCode = e.target.value; setProfileForm((current) => ({ ...current, countryCode, timezone: countryTimezone(countryCode) || '' })); })}
+              <label>Time Zone</label>
+              <select className="tm-input" value={profileForm.timezone || ''} onChange={(e) => setProfileForm({ ...profileForm, timezone: e.target.value })} required>
+                <option value="">Select your city time zone</option>
+                {(COUNTRY_BY_CODE[profileForm.countryCode]?.timezones || []).map((zone) => <option key={zone} value={zone}>{zone}</option>)}
+              </select>
+              <small className="tm-muted">Select the time zone for your city. This is used to display booking times correctly.</small>
+
+              <label>State / Region</label>
+              <input className="tm-input" type="text" value={profileForm.region} onChange={(e) => setProfileForm({ ...profileForm, region: e.target.value })} placeholder="State / Province / Region" />
+
+              <label>City</label>
+
+              <input
+                className="tm-input"
+                type="text"
+                value={profileForm.city}
+                onChange={(e) =>
+                  setProfileForm({
+                    ...profileForm,
+                    city: e.target.value
+                  })
+                }
+              />
+
+              <button
+                className="tm-btn tm-btn-primary"
+                type="submit"
+              >
+                Save Profile
+              </button>
+            </form>
+
+            {sharedMusicNotice && sharedMusicUrl && (
+              <div className="tm-music-share-panel" role="status">
+                <div className="tm-music-share-copy">
+                  <strong><Music size={17} /> Music received from another app</strong>
+                  <p>{sharedMusicNotice}</p>
+                  {sharedMusicTitle && <small>{sharedMusicTitle}</small>}
+                </div>
+                <button className="tm-btn tm-btn-primary tm-btn-small" type="button" onClick={() => { setProfileSongTitle(sharedMusicTitle); setProfileSongUrl(sharedMusicUrl); setSuccess('Shared music added to your profile song draft.'); }}>Use for profile song</button>
+                <button className="tm-text-btn" type="button" onClick={() => { setSharedMusicNotice(''); setSharedMusicUrl(''); setSharedMusicTitle(''); }}>Dismiss</button>
+              </div>
+            )}
+
+            <form className="tm-form tm-profile-song-form" onSubmit={saveProfileSong}>
+              <div className="tm-section-heading">
+                <div>
+                  <h2>{t('Profile Song','प्रोफ़ाइल गीत')}</h2>
+                  <p>Add a song link that represents you. It will be saved with your social profile.</p>
+                </div>
+              </div>
+
+              <label>Song Title</label>
+              <input
+                className="tm-input"
+                type="text"
+                maxLength={120}
+                placeholder="Enter song name"
+                value={profileSongTitle}
+                onChange={(event) => setProfileSongTitle(event.target.value)}
+              />
+
+              <label>Song Link (HTTPS)</label>
+              <input
+                className="tm-input"
+                type="url"
+                maxLength={2048}
+                placeholder="YouTube, Instagram, Facebook or direct HTTPS song link"
+                value={profileSongUrl}
+                onChange={(event) => setProfileSongUrl(event.target.value)}
+              />
+
+              <label>Or Upload Music From Your Device (maximum 15 MB)</label>
+              <input className="tm-input" type="file" accept="audio/*" onChange={(event) => setProfileSongAudioFile(event.target.files?.[0] || null)} />
+              {profileSongAudioFile && <small>Selected: {profileSongAudioFile.name}</small>}
+              {profileSongAudioPath && (
+                <audio className="tm-profile-song-player" controls preload="none" src={supabase.storage.from('timemate-social-media').getPublicUrl(profileSongAudioPath).data.publicUrl}>
+                  Your browser does not support audio playback.
+                </audio>
+              )}
+              {profileSongUrl && (
+                <a className="tm-btn tm-btn-secondary" href={profileSongUrl} target="_blank" rel="noopener noreferrer">
+                  <Music size={16} /> Open Song Link
+                </a>
+              )}
+
+              <button className="tm-btn tm-btn-primary" type="submit" disabled={profileSongLoading}>
+                {profileSongLoading ? 'Saving...' : 'Save Profile Song'}
+              </button>
+            </form>
+          </section>
+        )}
+
+        {/* =================================
+            PERSONAL SETTINGS
+        ================================= */}
+        {activeTab === 'settings' && (
+          <section className="tm-content-card tm-personal-settings-page">
+            <div className="tm-section-heading">
+              <div>
+                <h1><Settings size={23} /> Personal Settings</h1>
+                <p>Manage your TimeMate account experience and display preferences. These choices are saved on this device.</p>
+              </div>
+            </div>
+
+
+            <section className="tm-personal-settings-group tm-language-settings">
+              <h2>{t('App Language','ऐप की भाषा')}</h2>
+              <p>{t('Choose your language. The selection applies across TimeMate and is saved to your account.','अपनी भाषा चुनें। यह चयन पूरे TimeMate ऐप पर लागू होगा और आपके खाते में सेव रहेगा।')}</p>
+              <label htmlFor="timemate-language-select">{t('Language','भाषा')}</label>
+              <select id="timemate-language-select" className="tm-input" value={uiLanguage} onChange={(event) => setAppLanguage(event.target.value)}>
+                <option value="en">English</option><option value="hi">हिन्दी</option>
+              </select>
+            </section>
+            <section className="tm-personal-settings-group">
+              <h2>Account & Website Activity</h2>
+              <p>Update your personal details, profile photo and profile song from your profile page.</p>
+              <button className="tm-btn tm-btn-secondary" type="button" onClick={() => setActiveTab('profile')}>
+                <User size={17} /> Open My Profile
+              </button>
+              <div className="tm-personal-activity-note">
+                <ShieldCheck size={18} />
+                <span>Your bookings, messages and account activity remain protected by your TimeMate account permissions.</span>
+              </div>
+            </section>
+
+            <section className="tm-personal-settings-group tm-member-support">
+              <h2>{t('Support Center','सहायता केंद्र')}</h2>
+              <p>Send a request to the TimeMate team and track replies from the Owner.</p>
+              <form className="tm-member-support-form" onSubmit={submitSupportTicket}>
+                <label>Subject</label>
+                <input className="tm-input" maxLength="150" required minLength="3" placeholder="How can we help?" value={supportForm.subject} onChange={event => setSupportForm(current => ({...current,subject:event.target.value}))}/>
+                <label>Category</label>
+                <select className="tm-input" value={supportForm.category} onChange={event => setSupportForm(current => ({...current,category:event.target.value}))}>
+                  <option value="general">General</option><option value="account">Account</option><option value="booking">Booking</option><option value="payment">Payment</option><option value="safety">Safety</option><option value="technical">Technical issue</option>
+                </select>
+                <label>Message</label>
+                <textarea className="tm-input" rows="4" maxLength="5000" minLength="10" required placeholder="Describe your issue or question…" value={supportForm.message} onChange={event => setSupportForm(current => ({...current,message:event.target.value}))}/>
+                <button className="tm-btn tm-btn-primary" type="submit" disabled={supportSubmitting}>{supportSubmitting ? 'Submitting…' : 'Submit Support Ticket'}</button>
+              </form>
+              <h3 className="tm-member-support-history-title">My Support Requests</h3>
+              {mySupportTickets.length === 0 ? <p className="tm-owner-empty">You have not submitted any support tickets yet.</p> : mySupportTickets.map(ticket => (
+                <article className="tm-member-ticket" key={ticket.id}>
+                  <div><strong>{ticket.subject}</strong><StatusBadge status={ticket.status}/></div>
+                  <small>{ticket.category} · {formatDate(ticket.created_at)} · Priority: {ticket.priority}</small>
+                  <p>{ticket.message}</p>
+                  {ticket.admin_reply && <div className="tm-support-admin-reply"><strong>TimeMate Owner reply</strong><p>{ticket.admin_reply}</p></div>}
+                </article>
+              ))}
+            </section>
+
+            <section className="tm-personal-settings-group tm-member-support">
+              <h2>{t('Safety & Report a Concern','सुरक्षा और शिकायत')}</h2>
+              <p>Report unsafe behaviour or a concern about a companion. Share factual details; urgent danger should be reported to local emergency services.</p>
+              <form className="tm-member-support-form" onSubmit={submitSafetyReport}>
+                <label>Companion to report</label>
+                <select className="tm-input" required value={safetyForm.companionId} onChange={event => setSafetyForm(current => ({...current,companionId:event.target.value}))}>
+                  <option value="">Select a companion</option>
+                  {companions.filter(item => item.user_id !== user?.id).map(item => (
+                    <option key={item.id} value={item.id}>{item.profiles?.full_name || item.full_name || 'TimeMate companion'}{item.city ? ' · '+item.city : ''}</option>
+                  ))}
+                </select>
+                <label>Concern type</label>
+                <select className="tm-input" value={safetyForm.category} onChange={event => setSafetyForm(current => ({...current,category:event.target.value}))}>
+                  <option value="harassment">Harassment</option><option value="fake_profile">Fake profile</option><option value="unsafe_behavior">Unsafe behaviour</option><option value="scam_or_fraud">Scam or fraud</option><option value="inappropriate_content">Inappropriate content</option><option value="other">Other</option>
+                </select>
+                <label>Describe what happened</label>
+                <textarea className="tm-input" rows="4" minLength="10" maxLength="5000" required value={safetyForm.description} onChange={event => setSafetyForm(current => ({...current,description:event.target.value}))} placeholder="Include relevant details, dates or booking context. Avoid sharing passwords or payment credentials."/>
+                <button className="tm-btn tm-btn-primary" type="submit" disabled={safetySubmitting || companions.length === 0}>{safetySubmitting ? 'Submitting report…' : 'Submit Safety Report'}</button>
+              </form>
+              <h3 className="tm-member-support-history-title">My Safety Reports</h3>
+              {mySafetyReports.length === 0 ? <p className="tm-owner-empty">You have not submitted any safety reports.</p> : mySafetyReports.map(report => (
+                <article className="tm-member-ticket" key={report.id}>
+                  <div><strong>{report.category.replaceAll('_',' ')}</strong><StatusBadge status={report.status}/></div>
+                  <small>{formatDate(report.created_at)} · Priority: {report.priority}</small>
+                  <p>{report.description}</p>
+                  {report.admin_note && <div className="tm-support-admin-reply"><strong>Owner update</strong><p>{report.admin_note}</p></div>}
+                </article>
+              ))}
+            </section>
+
+            <section className="tm-personal-settings-group">
+              <h2>{t('Display Settings','डिस्प्ले सेटिंग्स')}</h2>
+              <label>Website Theme</label>
+              <select className="tm-input" value={personalDisplay.theme} onChange={(event) => updatePersonalDisplay('theme', event.target.value)}>
+                <option value="system">Use device setting</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+
+              <label>Accent Colour</label>
+              <div className="tm-display-color-control">
+                <input type="color" aria-label="Choose accent colour" value={personalDisplay.accent} onChange={(event) => updatePersonalDisplay('accent', event.target.value)} />
+                <span>{personalDisplay.accent}</span>
+              </div>
+
+              <label>Font Size</label>
+              <select className="tm-input" value={personalDisplay.fontSize} onChange={(event) => updatePersonalDisplay('fontSize', event.target.value)}>
+                <option value="small">Small</option>
+                <option value="medium">Medium</option>
+                <option value="large">Large</option>
+              </select>
+
+              <label>Layout Spacing</label>
+              <select className="tm-input" value={personalDisplay.density} onChange={(event) => updatePersonalDisplay('density', event.target.value)}>
+                <option value="comfortable">Comfortable</option>
+                <option value="compact">Compact</option>
+              </select>
+              <p className="tm-display-settings-note">Display preferences apply across the TimeMate website on this device. They do not change other members' settings.</p>
+              <button className="tm-btn tm-btn-secondary" type="button" onClick={() => setPersonalDisplay({ theme: 'dark', accent: '#6d5dfc', fontSize: 'medium', density: 'comfortable' })}>
+                Reset Display Settings
+              </button>
+            </section>
+          </section>
+        )}
+
+        {/* =================================
+            OWNER / SUPER ADMIN CONTROL CENTER
+        ================================= */}
+        {activeTab === 'admin' && (
+          <section className="tm-owner-dashboard">
+            {!isAdmin ? (
+              <EmptyState
+                icon={ShieldCheck}
+                title="Owner access required"
+                description="This control center is restricted to your authorized Founder account."
+              />
+            ) : (
+              <>
+                <div className="tm-owner-topbar">
+                  <div>
+                    <span className="tm-owner-eyebrow">TIMEMATE · FOUNDER CONTROL CENTER</span>
+                    <h1>Owner Dashboard</h1>
+                    <p>Manage your platform, review activity and control your business from one place.</p>
+                  </div>
+                  <div className="tm-owner-top-actions">
+                    <span className="tm-owner-secure"><ShieldCheck size={15}/> Owner access</span>
+                    <button className="tm-btn tm-btn-secondary" onClick={loadAdminData} disabled={dataLoading}>
+                      <Activity size={16}/> {dataLoading ? 'Refreshing…' : 'Refresh data'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="tm-owner-layout">
+                  <aside className="tm-owner-sidebar">
+                    <div className="tm-owner-side-label">BUSINESS MANAGEMENT</div>
+                    {[
+                      ['overview','Overview','Home'],
+                      ['users','Users','Users'],
+                      ['companions','Companions','Companions'],
+                      ['bookings','Bookings','Bookings'],
+                      ['finance','Revenue & Finance','Finance'],
+                      ['payouts','Payouts','Payouts'],
+                      ['countries','Countries & Currencies','Global'],
+                      ['activities','Activities & Categories','Activities'],
+                      ['safety','Safety & Verification','Safety'],
+                      ['support','Support Center','Support'],
+                      ['settings','Platform Settings','Settings']
+                    ].map(([id,label,shortLabel]) => (
+                      <button key={id} className={ownerSection === id ? 'tm-owner-side-link active' : 'tm-owner-side-link'} onClick={() => setOwnerSection(id)}>
+                        <span className="tm-owner-side-dot" />
+                        <span>{label}</span>
+
+                      </button>
+                    ))}
+                    <div className="tm-owner-side-note">
+                      <ShieldCheck size={17}/>
+                      <strong>Founder controls</strong>
+                      <span>Financial settings and payout approvals are reserved for your Owner account.</span>
+                    </div>
+                  </aside>
+
+                  <div className="tm-owner-content">
+                    {ownerSection === 'overview' && (
+                      <>
+                        <div className="tm-owner-welcome">
+                          <div><span>BUSINESS OVERVIEW</span><h2>{t('Welcome back, Founder','वापसी पर स्वागत है, ओनर')}</h2><p>Here is the current live activity available from your connected database.</p></div>
+                          <div className="tm-owner-live"><i/> Live database summary</div>
+                        </div>
+                        <div className="tm-owner-metrics">
+                          <article className="tm-owner-metric"><span>Total registered users</span><strong>{adminUsers.length}</strong><small>Profiles currently loaded</small></article>
+                          <article className="tm-owner-metric"><span>Companion applications</span><strong>{adminApplications.length}</strong><small>{adminApplications.filter(x => x.status === 'pending').length} awaiting review</small></article>
+                          <article className="tm-owner-metric"><span>Total bookings</span><strong>{adminBookings.length}</strong><small>Booking records currently loaded</small></article>
+                          <article className="tm-owner-metric tm-owner-metric-finance"><span>TimeMate commission</span><strong>Not connected</strong><small>Payment engine setup pending · No fake revenue shown</small></article>
+                        </div>
+                        <div className="tm-owner-metrics tm-owner-action-metrics">
+                          <article className="tm-owner-metric"><span>Pending identity checks</span><strong>{adminVerifications.filter(item => item.status === 'pending').length}</strong><small>Documents awaiting Owner review</small></article>
+                          <article className="tm-owner-metric"><span>Open support tickets</span><strong>{adminSupportTickets.filter(ticket => !['resolved','closed'].includes(ticket.status)).length}</strong><small>Member requests needing attention</small></article>
+                          <article className="tm-owner-metric"><span>Active safety reports</span><strong>{adminSafetyReports.filter(report => ['open','investigating'].includes(report.status)).length}</strong><small>Reports still under review</small></article>
+                          <article className="tm-owner-metric"><span>Pending payout requests</span><strong>{adminPayoutRequests.filter(item => item.status === 'pending').length}</strong><small>Manual requests awaiting review</small></article>
+                        </div>
+                        <div className="tm-owner-grid-two">
+                          <article className="tm-owner-panel">
+                            <div className="tm-owner-panel-heading"><div><h3>{t('Companion applications','कम्पैनियन आवेदन')}</h3><p>Review new applications and account status.</p></div><button onClick={() => setOwnerSection('companions')}>View all →</button></div>
+                            {adminApplications.length === 0 ? <p className="tm-owner-empty">No companion applications found.</p> : adminApplications.slice(0,5).map(item => <div className="tm-owner-list-row" key={item.id}><div><strong>{adminUsers.find(u => u.id === item.user_id)?.full_name || 'TimeMate member'}</strong><small>{item.city || 'City not set'} · {formatCurrency(item.hourly_rate)}/hour</small></div><StatusBadge status={item.status}/></div>)}
+                          </article>
+                          <article className="tm-owner-panel">
+                            <div className="tm-owner-panel-heading"><div><h3>{t('Recent bookings','हाल की बुकिंग')}</h3><p>Latest booking activity from the database.</p></div><button onClick={() => setOwnerSection('bookings')}>View all →</button></div>
+                            {adminBookings.length === 0 ? <p className="tm-owner-empty">No booking records found.</p> : adminBookings.slice(0,5).map(item => <div className="tm-owner-list-row" key={item.id}><div><strong>{formatCurrency(item.total_amount)}</strong><small>{formatDate(item.created_at)}</small></div><StatusBadge status={item.status}/></div>)}
+                          </article>
+                        </div>
+                        <article className="tm-owner-panel tm-owner-setup-panel">
+                          <div className="tm-owner-panel-heading"><div><h3>Business systems status</h3><p>Owner tools currently available in this dashboard. Payment collection and automated transfers still require a payment provider integration.</p></div></div>
+                          <div className="tm-owner-setup-grid">
+                            {[
+                              ['Companion payouts','Request review workflow available','Ready'],
+                              ['Country / currency setup','Owner configuration available','Ready'],
+                              ['Activity management','Category configuration available','Ready'],
+                              ['Identity verification','Document review workflow available','Ready'],
+                              ['Support & disputes','Support tickets and safety reports available','Ready'],
+                              ['Payment collection','No payment gateway connected','Setup required']
+                            ].map(([label,description,status]) => <div key={label}><span className="tm-owner-pending-dot"/><strong>{label}</strong><small>{description} · {status}</small></div>)}
+                          </div>
+                        </article>
+                      </>
+                    )}
+
+                    {ownerSection === 'users' && (
+                      <article className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Registered users</h2><p>Profiles currently available in TimeMate.</p></div><span className="tm-owner-count">{adminUsers.length} users</span></div>
+                        <div className="tm-owner-table-wrap"><table><thead><tr><th>Name</th><th>Account type</th><th>City</th><th>Joined</th><th>Account ID</th><th>Owner actions</th></tr></thead><tbody>{adminUsers.map(item => { const companion = adminApplications.find(application => application.user_id === item.id); return <tr key={item.id}><td>{item.full_name || 'Member'}</td><td>{companion ? 'Companion' : 'Customer / Member'}</td><td>{item.city || companion?.city || '—'}</td><td>{formatDate(item.created_at)}</td><td>{String(item.id).slice(0,12)}…</td><td><div className="tm-owner-row-actions"><button type="button" onClick={() => setSelectedAdminUser(item)}>View profile</button><button type="button" disabled={item.id === user?.id} onClick={() => setAdminUserStatus(item, item.is_active === false)}>{item.is_active === false ? 'Enable account' : 'Disable account'}</button><button className="danger" disabled={item.id === user?.id} onClick={() => deleteAdminRecord('delete_user', item.id, 'user account')}>Delete account</button></div></td></tr>; })}</tbody></table></div>
+                      </article>
+                    )}
+
+                    {ownerSection === 'companions' && (
+                      <article className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Companion management</h2><p>Approve, reject or suspend companion applications.</p></div><span className="tm-owner-count">{adminApplications.length} applications</span></div>
+                        <div className="tm-owner-table-wrap"><table><thead><tr><th>Applicant</th><th>City</th><th>Hourly rate</th><th>Status</th><th>Owner actions</th></tr></thead><tbody>{adminApplications.map(item => <tr key={item.id}><td>{adminUsers.find(u => u.id === item.user_id)?.full_name || String(item.user_id).slice(0,12)}</td><td>{item.city || '—'}</td><td>{formatCurrency(item.hourly_rate)}</td><td><StatusBadge status={item.status}/></td><td><div className="tm-owner-row-actions">{item.status !== 'approved' && <button onClick={() => updateApplicationStatus(item.id,'approved')}>Approve</button>}{item.status !== 'rejected' && <button className="danger" onClick={() => updateApplicationStatus(item.id,'rejected')}>Reject</button>}{item.status === 'approved' && <button className="danger" onClick={() => updateApplicationStatus(item.id,'suspended')}>Suspend</button>}<button className="danger" onClick={() => deleteAdminRecord('delete_application', item.id, 'companion application')}>Delete application</button></div></td></tr>)}</tbody></table></div>
+                      </article>
+                    )}
+
+                    {ownerSection === 'companions' && (
+                      <article className="tm-owner-panel tm-verification-admin-panel">
+                        <div className="tm-owner-panel-heading"><div><h2>Identity verification queue</h2><p>Private documents submitted by companions for Owner review.</p></div><span className="tm-owner-count">{adminVerifications.filter(item => item.status === 'pending').length} pending</span></div>
+                        {adminVerifications.length === 0 ? <p className="tm-owner-empty">No identity verification submissions yet.</p> : adminVerifications.map(item => {
+                          const applicant = adminUsers.find(person => person.id === item.user_id);
+                          const companion = adminApplications.find(person => person.id === item.companion_id);
+                          return <div className="tm-verification-admin-row" key={item.id}>
+                            <div><strong>{applicant?.full_name || 'TimeMate member'}</strong><small>{companion?.city || 'City not set'} · Submitted {formatDate(item.submitted_at)}</small><StatusBadge status={item.status} /></div>
+                            <div className="tm-owner-row-actions"><button onClick={() => openVerificationDocument(item.file_path)}>View document</button>{item.status === 'pending' && <><button onClick={() => reviewCompanionVerification(item, 'approved')}>Verify</button><button className="danger" onClick={() => reviewCompanionVerification(item, 'rejected')}>Reject</button></>}</div>
+                          </div>;
+                        })}
+                      </article>
+                    )}
+
+                    {ownerSection === 'bookings' && (
+                      <article className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Booking management</h2><p>Current booking records. Payment status will be connected with the payment engine.</p></div><span className="tm-owner-count">{adminBookings.length} bookings</span></div>
+                        <div className="tm-owner-table-wrap"><table><thead><tr><th>Booking</th><th>Customer</th><th>Companion</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>{adminBookings.map(item => <tr key={item.id}><td>{String(item.id).slice(0,10)}…</td><td>{String(item.customer_id || '—').slice(0,10)}…</td><td>{String(item.companion_id || '—').slice(0,10)}…</td><td>{formatCurrency(item.total_amount)}</td><td><StatusBadge status={item.status}/></td><td>{formatDate(item.created_at)}</td></tr>)}</tbody></table></div>
+                      </article>
+                    )}
+
+                    {ownerSection === 'settings' && (
+                      <article className="tm-owner-panel tm-platform-settings-panel">
+                        <div className="tm-owner-panel-heading">
+                          <div><h2>Platform Settings</h2><p>Control TimeMate website behaviour. Changes are saved securely to Supabase.</p></div>
+                          <span className="tm-owner-count">{platformSettingsLoaded ? 'Settings loaded' : 'Loading settings…'}</span>
+                        </div>
+
+                        {!platformSettingsLoaded ? (
+                          <p className="tm-owner-empty">Loading saved platform settings…</p>
+                        ) : (
+                          <form className="tm-platform-settings-form" onSubmit={savePlatformSettings}>
+                            <section className="tm-platform-settings-group">
+                              <h3>General Website</h3>
+                              <label>Website Name</label>
+                              <input className="tm-input" maxLength={80} value={platformSettings.site_name} onChange={(event) => updatePlatformSetting('site_name', event.target.value)} />
+                              <label>Support Email</label>
+                              <input className="tm-input" type="email" maxLength={254} placeholder="support@example.com" value={platformSettings.support_email} onChange={(event) => updatePlatformSetting('support_email', event.target.value)} />
+                            </section>
+
+                            <section className="tm-platform-settings-group">
+                              <h3>Access & Availability</h3>
+                              {[
+                                ['allow_new_signups','Allow new user registrations','When disabled, new account creation is blocked.'],
+                                ['maintenance_mode','Maintenance mode','Temporarily restricts the member experience. Owner access remains available.'],
+                                ['allow_companion_applications','Allow companion applications','Show the application option and accept new companion applications.']
+                              ].map(([key,label,description]) => (
+                                <label className="tm-platform-setting-row" key={key}>
+                                  <span><strong>{label}</strong><small>{description}</small></span>
+                                  <input type="checkbox" checked={Boolean(platformSettings[key])} onChange={(event) => updatePlatformSetting(key, event.target.checked)} />
+                                </label>
+                              ))}
+                            </section>
+
+                            <section className="tm-platform-settings-group">
+                              <h3>Community & Trust</h3>
+                              {[
+                                ['require_companion_verification','Require identity verification','A companion application cannot be approved until its verification is approved.'],
+                                ['public_feed_enabled','Enable public Home Feed','Turn the community feed on or off for members.'],
+                                ['comments_enabled','Allow comments','Members cannot add new comments when this is disabled.']
+                              ].map(([key,label,description]) => (
+                                <label className="tm-platform-setting-row" key={key}>
+                                  <span><strong>{label}</strong><small>{description}</small></span>
+                                  <input type="checkbox" checked={Boolean(platformSettings[key])} onChange={(event) => updatePlatformSetting(key, event.target.checked)} />
+                                </label>
+                              ))}
+                            </section>
+
+                            <section className="tm-platform-settings-group">
+                              <h3>Display & Appearance</h3>
+                              <label>Website Theme</label>
+                              <select className="tm-input" value={platformSettings.display_theme || 'dark'} onChange={(event) => updatePlatformSetting('display_theme', event.target.value)}>
+                                <option value="dark">Dark</option>
+                                <option value="light">Light</option>
+                                <option value="system">Use device setting</option>
+                              </select>
+                              <label>Primary Accent Colour</label>
+                              <div className="tm-display-color-control">
+                                <input type="color" aria-label="Primary accent colour" value={platformSettings.display_accent || '#6d5dfc'} onChange={(event) => updatePlatformSetting('display_accent', event.target.value)} />
+                                <span>{platformSettings.display_accent || '#6d5dfc'}</span>
+                              </div>
+                              <label>Font Size</label>
+                              <select className="tm-input" value={platformSettings.display_font_size || 'medium'} onChange={(event) => updatePlatformSetting('display_font_size', event.target.value)}>
+                                <option value="small">Small</option>
+                                <option value="medium">Medium</option>
+                                <option value="large">Large</option>
+                              </select>
+                              <label>Layout Spacing</label>
+                              <select className="tm-input" value={platformSettings.display_density || 'comfortable'} onChange={(event) => updatePlatformSetting('display_density', event.target.value)}>
+                                <option value="comfortable">Comfortable</option>
+                                <option value="compact">Compact</option>
+                              </select>
+                              <label>Default Member Home Page</label>
+                              <select className="tm-input" value={platformSettings.display_home || 'explore'} onChange={(event) => updatePlatformSetting('display_home', event.target.value)}>
+                                <option value="explore">Explore Companions</option>
+                                <option value="feed">Home Feed</option>
+                              </select>
+                              <p className="tm-display-settings-note">These options control the appearance and first screen shown to members. Changes apply after saving and refreshing the website.</p>
+                            </section>
+
+                            <button className="tm-btn tm-btn-primary" type="submit" disabled={platformSettingsSaving || !isAdmin}>
+                              {platformSettingsSaving ? 'Saving settings…' : 'Save All Settings'}
+                            </button>
+                          </form>
+                        )}
+                      </article>
+                    )}
+
+                    {ownerSection === 'activities' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading"><div><h2>Activities & Categories</h2><p>Manage the activities companions can select in their applications.</p></div><span className="tm-owner-count">{(platformSettings.activity_categories || ACTIVITIES).length} categories</span></div>
+                        <form className="tm-platform-settings-form" onSubmit={saveActivityCategories}>
+                          <section className="tm-platform-settings-group">
+                            <h3>Add a new activity</h3>
+                            <div className="tm-owner-row-actions">
+                              <input className="tm-input" value={activityDraft} maxLength="60" placeholder="Example: Museum Visits" onChange={(event) => setActivityDraft(event.target.value)} />
+                              <button className="tm-btn tm-btn-primary tm-btn-small" type="button" disabled={!activityDraft.trim() || (platformSettings.activity_categories || ACTIVITIES).length >= 40} onClick={() => {
+                                const value = activityDraft.trim();
+                                const current = platformSettings.activity_categories || ACTIVITIES;
+                                if (value && !current.some((item) => item.toLowerCase() === value.toLowerCase())) {
+                                  updatePlatformSetting('activity_categories', [...current, value]);
+                                  setActivityDraft('');
+                                }
+                              }}>Add Category</button>
+                            </div>
+                            <p className="tm-display-settings-note">Maximum 40 categories. Category names are saved in the existing secure platform settings record.</p>
+                          </section>
+                          <section className="tm-platform-settings-group">
+                            <h3>Active activities</h3>
+                            {(platformSettings.activity_categories || ACTIVITIES).map((activity) => (
+                              <div className="tm-owner-list-row" key={activity}>
+                                <strong>{activity}</strong>
+                                <button className="tm-btn tm-btn-danger tm-btn-small" type="button" disabled={(platformSettings.activity_categories || ACTIVITIES).length <= 1} onClick={() => updatePlatformSetting('activity_categories', (platformSettings.activity_categories || ACTIVITIES).filter((item) => item !== activity))}>Remove</button>
+                              </div>
+                            ))}
+                          </section>
+                          <button className="tm-btn tm-btn-primary" type="submit" disabled={platformSettingsSaving || !isAdmin}>Save Activity Categories</button>
+                        </form>
+                      </article>
+                    )}
+
+                    {ownerSection === 'support' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading">
+                          <div><h2>Support Center</h2><p>Review member requests, reply, set priority and track resolution.</p></div>
+                          <span className="tm-owner-count">{adminSupportTickets.filter(ticket => !['resolved','closed'].includes(ticket.status)).length} open tickets</span>
+                        </div>
+                        <div className="tm-owner-row-actions" style={{marginBottom:14}}>
+                          <button type="button" onClick={loadAdminData}>Refresh tickets</button>
+                        </div>
+                        {adminSupportTickets.length === 0 ? (
+                          <p className="tm-owner-empty">No support tickets have been submitted yet.</p>
+                        ) : adminSupportTickets.map(ticket => {
+                          const member = adminUsers.find(item => item.id === ticket.user_id);
+                          return (
+                            <section className="tm-support-ticket" key={ticket.id}>
+                              <div className="tm-owner-panel-heading">
+                                <div>
+                                  <h3>{ticket.subject}</h3>
+                                  <p>{member?.full_name || 'TimeMate member'} · {ticket.category} · {formatDate(ticket.created_at)}</p>
+                                </div>
+                                <StatusBadge status={ticket.status}/>
+                              </div>
+                              <p className="tm-support-ticket-message">{ticket.message}</p>
+                              <div className="tm-support-ticket-controls">
+                                <label>Priority
+                                  <select className="tm-input" value={ticket.priority} onChange={event => updateSupportTicket(ticket.id,{priority:event.target.value})}>
+                                    <option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option>
+                                  </select>
+                                </label>
+                                <label>Status
+                                  <select className="tm-input" value={ticket.status} onChange={event => updateSupportTicket(ticket.id,{status:event.target.value})}>
+                                    <option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option><option value="closed">Closed</option>
+                                  </select>
+                                </label>
+                              </div>
+                              {ticket.admin_reply && <div className="tm-support-admin-reply"><strong>Previous Owner reply</strong><p>{ticket.admin_reply}</p></div>}
+                              <label className="tm-support-reply-label">Reply to member</label>
+                              <textarea className="tm-input tm-support-reply-input" rows="3" maxLength="5000" placeholder="Write a helpful response…" value={supportReplyDrafts[ticket.id] ?? ticket.admin_reply ?? ''} onChange={event => setSupportReplyDrafts(current => ({...current,[ticket.id]:event.target.value}))}/>
+                              <div className="tm-owner-row-actions">
+                                <button type="button" disabled={!String(supportReplyDrafts[ticket.id] ?? ticket.admin_reply ?? '').trim()} onClick={() => updateSupportTicket(ticket.id,{admin_reply:String(supportReplyDrafts[ticket.id] ?? ticket.admin_reply ?? '').trim(),status:'in_progress'})}>Send reply</button>
+                                <button type="button" className="danger" onClick={() => updateSupportTicket(ticket.id,{status:'resolved'})}>Mark resolved</button>
+                              </div>
+                            </section>
+                          );
+                        })}
+                      </article>
+                    )}
+
+                    {ownerSection === 'finance' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading">
+                          <div><h2>Revenue & Finance</h2><p>Verified Razorpay payments, platform commission and companion earnings.</p></div>
+                          <span className="tm-owner-count">{adminFinancials.length} paid bookings</span>
+                        </div>
+                        {(() => {
+                          const amountOf = item => Math.max(0, Number(item.total_amount) || 0);
+                          const totalBookingValue = adminBookings.reduce((sum, item) => sum + amountOf(item), 0);
+                          const completedValue = adminBookings.filter(item => item.status === 'completed').reduce((sum, item) => sum + amountOf(item), 0);
+                          const pendingValue = adminBookings.filter(item => item.status === 'pending').reduce((sum, item) => sum + amountOf(item), 0);
+                          const confirmedValue = adminBookings.filter(item => item.status === 'confirmed').reduce((sum, item) => sum + amountOf(item), 0);
+                          const settledFinancials = adminFinancials.filter(item => item.payment_status === 'paid');
+                          const paidGross = settledFinancials.reduce((sum, item) => sum + Number(item.gross_paise || 0), 0) / 100;
+                          const commissionTotal = settledFinancials.reduce((sum, item) => sum + Number(item.commission_paise || 0), 0) / 100;
+                          const companionNetTotal = settledFinancials.reduce((sum, item) => sum + Number(item.companion_net_paise || 0), 0) / 100;
+                          return (
+                            <>
+                              <div className="tm-owner-metrics">
+                                <article className="tm-owner-metric"><span>Verified Razorpay payments</span><strong>{formatCurrency(paidGross)}</strong><small>{adminFinancials.length} paid booking transactions</small></article>
+                                <article className="tm-owner-metric"><span>TimeMate commission</span><strong>{formatCurrency(commissionTotal)}</strong><small>Snapshot rate saved per booking</small></article>
+                                <article className="tm-owner-metric"><span>Companion net earnings</span><strong>{formatCurrency(companionNetTotal)}</strong><small>Net companion share after commission; available after completion</small></article>
+                                <article className="tm-owner-metric"><span>Current commission rate</span><strong>{(commissionBps / 100).toFixed(2)}%</strong><small>Applies to new payment orders</small></article>
+                                <article className="tm-owner-metric"><span>Total booking value</span><strong>{formatCurrency(totalBookingValue)}</strong><small>{adminBookings.length} booking records · all statuses</small></article>
+                                <article className="tm-owner-metric"><span>Completed booking value</span><strong>{formatCurrency(completedValue)}</strong><small>{adminBookings.filter(item => item.status === 'completed').length} completed bookings · not verified as paid</small></article>
+                                <article className="tm-owner-metric"><span>Pending booking value</span><strong>{formatCurrency(pendingValue)}</strong><small>{adminBookings.filter(item => item.status === 'pending').length} awaiting response</small></article>
+                                <article className="tm-owner-metric"><span>Confirmed booking value</span><strong>{formatCurrency(confirmedValue)}</strong><small>{adminBookings.filter(item => item.status === 'confirmed').length} confirmed bookings</small></article>
+                              </div>
+                              <section className="tm-platform-settings-group">
+                                <h3>Commission settings</h3>
+                                <p>Change the rate for future payment orders only. Existing bookings keep their saved commission snapshot.</p>
+                                <div className="tm-owner-row-actions"><input className="tm-input" style={{maxWidth:150}} type="number" min="0" max="50" step="0.5" value={commissionDraft} onChange={event => setCommissionDraft(event.target.value)}/><button type="button" onClick={async () => { const rate=Number(commissionDraft); if(!isAdmin || !Number.isFinite(rate) || rate<0 || rate>50){setError('Commission must be between 0% and 50%.');return;} const {error:saveError}=await supabase.from('timemate_commission_settings').update({commission_bps:Math.round(rate*100),updated_by:user.id,updated_at:new Date().toISOString()}).eq('id',1); if(saveError){setError(getErrorMessage(saveError));return;} setCommissionBps(Math.round(rate*100));setSuccess('Commission rate saved for new payment orders.'); }}>Save commission</button></div>
+                              </section>
+                              <div className="tm-owner-grid-two">
+                                <section className="tm-platform-settings-group">
+                                  <h3>Booking status summary</h3>
+                                  {['pending','confirmed','completed','rejected','cancelled'].map(status => {
+                                    const rows = adminBookings.filter(item => item.status === status);
+                                    const value = rows.reduce((sum,item) => sum + amountOf(item),0);
+                                    return <div className="tm-owner-list-row" key={status}><div><strong>{status.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase())}</strong><small>{rows.length} bookings</small></div><strong>{formatCurrency(value)}</strong></div>;
+                                  })}
+                                </section>
+                                <section className="tm-platform-settings-group">
+                                  <h3>Payment & commission status</h3>
+                                  <p className="tm-display-settings-note">These totals come from server-verified Razorpay payment records. Refunds are not yet automated; review refund requests separately before making manual gateway refunds.</p>
+                                  <div className="tm-owner-list-row"><strong>Collected payments</strong><span>{formatCurrency(paidGross)}</span></div>
+                                  <div className="tm-owner-list-row"><strong>Recorded refunds</strong><span>Not integrated yet</span></div>
+                                  <div className="tm-owner-list-row"><strong>TimeMate commission</strong><span>{formatCurrency(commissionTotal)}</span></div>
+                                  <div className="tm-owner-list-row"><strong>Companion net earnings</strong><span>{formatCurrency(companionNetTotal)}</span></div>
+                                  <p className="tm-display-settings-note">A customer payment is captured after booking confirmation. Companion funds remain pending until both parties confirm completion; only then are they available for payout.</p>
+                                </section>
+                              </div>
+                              <section className="tm-platform-settings-group">
+                                <h3>Recent booking ledger</h3>
+                                {adminBookings.length === 0 ? <p className="tm-owner-empty">No booking records available.</p> : <div className="tm-owner-table-wrap"><table><thead><tr><th>Booking</th><th>Booking date</th><th>Amount</th><th>Status</th></tr></thead><tbody>{adminBookings.slice(0,30).map(item => <tr key={item.id}><td>{String(item.id).slice(0,8)}…</td><td>{formatDate(item.created_at)}</td><td>{formatCurrency(amountOf(item))}</td><td><StatusBadge status={item.status}/></td></tr>)}</tbody></table></div>}
+                              </section>
+                            </>
+                          );
+                        })()}
+                      </article>
+                    )}
+
+                    {ownerSection === 'payouts' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading"><div><h2>Companion Wallet Payouts</h2><p>Review requests backed by reserved wallet funds. Complete supported transfer and save its reference.</p></div><span className="tm-owner-count">{adminPayoutRequests.filter(item => item.status === 'pending').length} pending</span></div>
+                        <div className="tm-owner-row-actions" style={{marginBottom:14}}><button type="button" onClick={loadAdminData} disabled={dataLoading}>Refresh payout requests</button></div>
+                        <p className="tm-display-settings-note">Only verified wallet balances can be requested. Owner must complete the external transfer through an approved payout provider and record the transaction reference. Automated RazorpayX payouts require separate activation and credentials.</p>
+                        {adminPayoutRequests.length === 0 ? <p className="tm-owner-empty">No payout requests have been submitted.</p> : adminPayoutRequests.map(request => {
+                          const member = adminUsers.find(item => item.id === request.user_id);
+                          const draft = payoutDrafts[request.id] || {};
+                          const note = draft.note ?? request.admin_note ?? '';
+                          const reference = draft.reference ?? request.payment_reference ?? '';
+                          return (
+                            <section className="tm-support-ticket" key={request.id}>
+                              <div className="tm-owner-panel-heading"><div><h3>{formatCurrency(request.amount)}</h3><p>{member?.full_name || 'Companion'} · {request.payout_destination || 'Destination not provided'} · {formatDate(request.created_at)}</p></div><StatusBadge status={request.status}/></div>
+                              <label className="tm-support-reply-label">Owner note</label>
+                              <textarea className="tm-input tm-support-reply-input" rows="2" maxLength="2000" value={note} onChange={event => setPayoutDrafts(current => ({...current,[request.id]:{...current[request.id],note:event.target.value}}))} placeholder="Add review note…"/>
+                              <label className="tm-support-reply-label">External payment reference (required to mark paid)</label>
+                              <input className="tm-input" maxLength="180" value={reference} onChange={event => setPayoutDrafts(current => ({...current,[request.id]:{...current[request.id],reference:event.target.value}}))} placeholder="UTR / transaction reference"/>
+                              <div className="tm-owner-row-actions">
+                                <button type="button" disabled={request.status === 'paid'} onClick={() => updatePayoutRequest(request.id,{status:'approved',admin_note:note,payment_reference:reference})}>Approve</button>
+                                <button type="button" className="danger" disabled={request.status === 'paid'} onClick={() => updatePayoutRequest(request.id,{status:'rejected',admin_note:note,payment_reference:reference})}>Reject</button>
+                                <button type="button" disabled={!['approved','processing'].includes(request.status) || !reference.trim()} onClick={() => updatePayoutRequest(request.id,{status:'paid',admin_note:note,payment_reference:reference})}>Mark Paid</button>
+                              </div>
+                            </section>
+                          );
+                        })}
+                      </article>
+                    )}
+
+                    {ownerSection === 'safety' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading">
+                          <div><h2>Safety & Verification</h2><p>Review identity checks and member safety reports. Use suspension controls carefully and investigate before taking action.</p></div>
+                          <span className="tm-owner-count">{adminSafetyReports.filter(report => ['open','investigating'].includes(report.status)).length} active reports</span>
+                        </div>
+                        <div className="tm-owner-row-actions" style={{marginBottom:14}}>
+                          <button type="button" onClick={loadAdminData}>Refresh safety data</button>
+                        </div>
+                        <section className="tm-platform-settings-group">
+                          <h3>{t('Identity verification queue','पहचान सत्यापन सूची')}</h3>
+                          {adminVerifications.length === 0 ? <p className="tm-owner-empty">No identity verification submissions found.</p> : adminVerifications.map(item => {
+                            const companion = adminApplications.find(app => app.id === item.companion_id);
+                            const member = adminUsers.find(person => person.id === item.user_id);
+                            return (
+                              <div className="tm-owner-list-row" key={item.id}>
+                                <div><strong>{member?.full_name || 'Companion member'}</strong><small>{companion?.city || 'City not set'} · Submitted {formatDate(item.submitted_at)}</small><StatusBadge status={item.status}/></div>
+                                <div className="tm-owner-row-actions">
+                                  <button type="button" onClick={() => openVerificationDocument(item.file_path)}>View document</button>
+                                  {item.status === 'pending' && <><button type="button" onClick={() => reviewCompanionVerification(item,'approved')}>Verify</button><button type="button" className="danger" onClick={() => reviewCompanionVerification(item,'rejected')}>Reject</button></>}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </section>
+                        <section className="tm-platform-settings-group">
+                          <h3>Member safety reports</h3>
+                          {adminSafetyReports.length === 0 ? <p className="tm-owner-empty">No safety reports have been submitted.</p> : adminSafetyReports.map(report => {
+                            const reporter = adminUsers.find(person => person.id === report.reporter_id);
+                            const target = adminUsers.find(person => person.id === report.reported_user_id);
+                            const draft = safetyReportDrafts[report.id] ?? report.admin_note ?? '';
+                            return (
+                              <section className="tm-support-ticket" key={report.id}>
+                                <div className="tm-owner-panel-heading"><div><h3>{report.category.replaceAll('_',' ')}</h3><p>Reported by {reporter?.full_name || 'Member'} · About {target?.full_name || 'Companion'} · {formatDate(report.created_at)}</p></div><StatusBadge status={report.status}/></div>
+                                <p className="tm-support-ticket-message">{report.description}</p>
+                                <div className="tm-support-ticket-controls">
+                                  <label>Priority<select className="tm-input" value={report.priority} onChange={event => updateSafetyReport(report.id,{priority:event.target.value})}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
+                                  <label>Status<select className="tm-input" value={report.status} onChange={event => updateSafetyReport(report.id,{status:event.target.value})}><option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option></select></label>
+                                </div>
+                                <label className="tm-support-reply-label">Internal Owner note</label>
+                                <textarea className="tm-input tm-support-reply-input" rows="3" maxLength="5000" placeholder="Record investigation notes or the action taken…" value={draft} onChange={event => setSafetyReportDrafts(current => ({...current,[report.id]:event.target.value}))}/>
+                                <div className="tm-owner-row-actions"><button type="button" onClick={() => updateSafetyReport(report.id,{admin_note:String(draft).trim() || null})}>Save Owner note</button></div>
+                              </section>
+                            );
+                          })}
+                        </section>
+                      </article>
+                    )}
+
+                    {ownerSection === 'countries' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading">
+                          <div>
+                            <h2>Countries &amp; Currencies</h2>
+                            <p>Choose supported countries and the default country for new visitors.</p>
+                          </div>
+                          <span className="tm-owner-count">{(platformSettings.enabled_countries || ['IN']).length} enabled</span>
+                        </div>
+                        <section className="tm-platform-settings-group">
+                          <h3>{t('Supported countries','समर्थित देश')}</h3>
+                          <p>Enable at least one country. Currency codes are assigned from this supported list.</p>
+                          {GLOBAL_COUNTRIES.map((country) => {
+                            const enabled = (platformSettings.enabled_countries || ['IN']).includes(country.code);
+                            return (
+                              <label key={country.code} className="tm-owner-list-row" style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
+                                <input
+                                  type="checkbox"
+                                  checked={enabled}
+                                  onChange={(event) => {
+                                    const current = platformSettings.enabled_countries || ['IN'];
+                                    const next = event.target.checked
+                                      ? [...new Set([...current, country.code])]
+                                      : current.filter((code) => code !== country.code);
+                                    if (!next.length) {
+                                      setError('At least one country must remain enabled.');
+                                      return;
+                                    }
+                                    updatePlatformSetting('enabled_countries', next);
+                                    if (!next.includes(platformSettings.default_country)) {
+                                      const nextDefault = next[0];
+                                      updatePlatformSetting('default_country', nextDefault);
+                                      updatePlatformSetting('default_currency', countryCurrency(nextDefault));
+                                    }
+                                  }}
+                                />
+                                <span style={{ flex:  1 }}>
+                                  <strong>{country.name}</strong>
+                                  <small>{country.code} · {country.currency} ({country.symbol})</small>
+                                </span>
+                                <StatusBadge status={enabled ? 'active' : 'disabled'} />
+                              </label>
+                            );
+                          })}
+                        </section>
+                        <section className="tm-platform-settings-group">
+                          <h3>{t('Default country & currency','डिफ़ॉल्ट देश और मुद्रा')}</h3>
+                          <label>Default country for new visitors</label>
+                          <select
+                            className="tm-input"
+                            value={platformSettings.default_country || 'IN'}
+                            onChange={(event) => {
+                              const code = event.target.value;
+                              updatePlatformSetting('default_country', code);
+                              updatePlatformSetting('default_currency', ({ IN: 'INR', US: 'USD', GB: 'GBP', CA: 'CAD', AU: 'AUD', AE: 'AED', SG: 'SGD' })[code]);
+                            }}
+                          >
+                            {GLOBAL_COUNTRIES.filter((country) => (platformSettings.enabled_countries || ['IN']).includes(country.code))
+                              .map((country) => <option key={country.code} value={country.code}>{country.name} — {country.currency}</option>)}
+                          </select>
+                          <p>Default currency: <strong>{platformSettings.default_currency || 'INR'}</strong>. Currency conversion and localized payment processing are not connected yet.</p>
+                        </section>
+                        <div className="tm-owner-row-actions">
+                          <button
+                            className="tm-btn tm-btn-primary"
+                            type="button"
+                            disabled={platformSettingsSaving}
+                            onClick={() => savePlatformSettings({ preventDefault: () => {} })}
+                          >
+                            {platformSettingsSaving ? 'Saving…' : 'Save Countries & Currencies'}
+                          </button>
+                        </div>
+                      </article>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
+          </section>
+        )}
+      </main>
+
+      <footer className="tm-footer tm-dashboard-footer">
+        <span>© {new Date().getFullYear()} TimeMate</span>
+        <span>Connect. Explore. Enjoy.</span>
+        <span>Adults 18+ only</span>
+        {platformSettings.support_email && <span><a href={`mailto:${platformSettings.support_email}`}>Support: {platformSettings.support_email}</a></span>}
+      </footer>
+
+      {createPortal(
+        <div className="tm-dock-portal">
+        <nav className="tm-mobile-dock" aria-label="Main navigation">
+          {[
+            { id: 'feed', icon: Home, label: 'Feed' },
+            { id: 'explore', icon: Compass, label: 'Explore' },
+            { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
+            { id: 'payouts', icon: Wallet, label: 'Wallet' },
+            { id: 'chat', icon: MessageCircle, label: 'Chat' },
+            { id: 'profile', icon: User, label: 'Profile' }
+          ].map((item) => {
+            const Icon = item.icon;
+  
+            return (
+              <button
+                key={item.id}
+                className={
+                  activeTab === item.id ? 'active' : ''
+                }
+                onClick={() => { setActiveTab(item.id); setGesturePanel(null); }}
+                aria-current={activeTab === item.id ? 'page' : undefined}
+              >
+                <Icon size={20} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+        </div>,
+        document.body
+      )}
+
+    </div>
+  );
+      }
 
