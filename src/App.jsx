@@ -59,6 +59,27 @@ import TimeMateAIAssistant from './TimeMateAIAssistant.jsx';
 const APP_NAME = 'TimeMate';
 const MINIMUM_AGE = 18;
 
+// Language choices are stored as BCP-47 base language codes.
+// English and Hindi have reviewed UI dictionaries; other languages safely fall back to English.
+const APP_LANGUAGES = [
+  { code: 'en', label: 'English' }, { code: 'hi', label: 'हिन्दी' },
+  { code: 'bn', label: 'বাংলা' }, { code: 'ta', label: 'தமிழ்' },
+  { code: 'te', label: 'తెలుగు' }, { code: 'mr', label: 'मराठी' },
+  { code: 'gu', label: 'ગુજરાતી' }, { code: 'pa', label: 'ਪੰਜਾਬੀ' },
+  { code: 'ur', label: 'اردو' }, { code: 'ar', label: 'العربية' },
+  { code: 'fr', label: 'Français' }, { code: 'es', label: 'Español' },
+  { code: 'pt', label: 'Português' }, { code: 'de', label: 'Deutsch' },
+  { code: 'it', label: 'Italiano' }, { code: 'nl', label: 'Nederlands' },
+  { code: 'ru', label: 'Русский' }, { code: 'uk', label: 'Українська' },
+  { code: 'tr', label: 'Türkçe' }, { code: 'zh', label: '中文' },
+  { code: 'ja', label: '日本語' }, { code: 'ko', label: '한국어' },
+  { code: 'id', label: 'Bahasa Indonesia' }, { code: 'ms', label: 'Bahasa Melayu' },
+  { code: 'th', label: 'ไทย' }, { code: 'vi', label: 'Tiếng Việt' },
+  { code: 'sw', label: 'Kiswahili' }, { code: 'fa', label: 'فارسی' },
+  { code: 'he', label: 'עברית' }, { code: 'pl', label: 'Polski' },
+  { code: 'ro', label: 'Română' }, { code: 'el', label: 'Ελληνικά' }
+];
+
 const GLOBAL_COUNTRIES = GLOBAL_COUNTRIES_DATA.map((country) => ({
   ...country,
   timezone: country.timezones?.length === 1 ? country.timezones[0] : null
@@ -128,7 +149,11 @@ function ageFromDate(dateOfBirth) {
 
 function getAppLocale() {
   try {
-    if (typeof localStorage !== 'undefined' && localStorage.getItem('timemate-ui-language') === 'hi') return 'hi-IN';
+    const selectedLanguage = typeof localStorage !== 'undefined' ? localStorage.getItem('timemate-ui-language') : null;
+    const localeAliases = { en: 'en-IN', hi: 'hi-IN', pt: 'pt-BR', zh: 'zh-CN', ar: 'ar', fa: 'fa', he: 'he' };
+    if (selectedLanguage && APP_LANGUAGES.some((language) => language.code === selectedLanguage)) {
+      return localeAliases[selectedLanguage] || selectedLanguage;
+    }
     return typeof navigator !== 'undefined' && navigator.language ? navigator.language : 'en-IN';
   } catch {
     return 'en-IN';
@@ -414,7 +439,12 @@ export default function App() {
   const [supportForm, setSupportForm] = useState({ subject: '', category: 'general', message: '' });
   const [supportSubmitting, setSupportSubmitting] = useState(false);
 
-  const [uiLanguage, setUiLanguage] = useState(() => { try { return localStorage.getItem('timemate-ui-language') === 'hi' ? 'hi' : 'en'; } catch { return 'en'; } });
+  const [uiLanguage, setUiLanguage] = useState(() => {
+    try {
+      const saved = localStorage.getItem('timemate-ui-language');
+      return APP_LANGUAGES.some((language) => language.code === saved) ? saved : 'en';
+    } catch { return 'en'; }
+  });
   const [activeTab, setActiveTab] = useState('feed');
   const [ownerSection, setOwnerSection] = useState('overview');
 
@@ -852,7 +882,7 @@ export default function App() {
   }, [user?.id, pushEnabled]);
 
   function setAppLanguage(language) {
-    const next = language === 'hi' ? 'hi' : 'en';
+    const next = APP_LANGUAGES.some((item) => item.code === language) ? language : 'en';
     setUiLanguage(next);
     try { localStorage.setItem('timemate-ui-language', next); } catch { /* storage may be unavailable */ }
     if (user?.id) {
@@ -1062,7 +1092,7 @@ export default function App() {
     }
 
     setProfile(profileData);
-    if (profileData?.preferred_language === 'hi' || profileData?.preferred_language === 'en') {
+    if (APP_LANGUAGES.some((language) => language.code === profileData?.preferred_language)) {
       setUiLanguage(profileData.preferred_language);
       try { localStorage.setItem('timemate-ui-language', profileData.preferred_language); } catch { /* ignore */ }
     }
@@ -6307,8 +6337,15 @@ export default function App() {
               <p>{t('Choose your language. The selection applies across TimeMate and is saved to your account.','अपनी भाषा चुनें। यह चयन पूरे TimeMate ऐप पर लागू होगा और आपके खाते में सेव रहेगा।')}</p>
               <label htmlFor="timemate-language-select">{t('Language','भाषा')}</label>
               <select id="timemate-language-select" className="tm-input" value={uiLanguage} onChange={(event) => setAppLanguage(event.target.value)}>
-                <option value="en">English</option><option value="hi">हिन्दी</option>
+                {APP_LANGUAGES.map((language) => <option key={language.code} value={language.code}>{language.label}</option>)}
               </select>
+              <p className="tm-muted-note" role="status">
+                {uiLanguage === 'hi'
+                  ? 'हिन्दी और English के अनुवाद उपलब्ध हैं। अन्य भाषाओं में अभी English fallback दिखाई देगा।'
+                  : uiLanguage === 'en'
+                    ? 'Reviewed translations are currently available in English and Hindi. Other language choices are saved, with English shown until their translation packs are reviewed and added.'
+                    : 'Your language preference is saved. This interface currently falls back to English until a reviewed translation pack for this language is added.'}
+              </p>
             </section>
             <section className="tm-personal-settings-group">
               <h2>Account & Website Activity</h2>
