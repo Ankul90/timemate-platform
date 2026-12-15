@@ -93,6 +93,12 @@ function countryTimezone(code) {
   if (country.timezones?.includes(deviceTimezone)) return deviceTimezone;
   return country.timezones?.length === 1 ? country.timezones[0] : null;
 }
+function defaultCountryTimezone(code) {
+  return COUNTRY_BY_CODE[code]?.timezones?.[0] || null;
+}
+function isValidCountryTimezone(code, timezone) {
+  return Boolean(timezone && COUNTRY_BY_CODE[code]?.timezones?.includes(timezone));
+}
 function countryOptions(selectedCode, onChange, required = true) {
   return <select className="tm-input" value={selectedCode || 'IN'} onChange={onChange} required={required}>
     {GLOBAL_COUNTRIES.map((country) => <option key={country.code} value={country.code}>{country.name} ({country.code}) · {country.currency}</option>)}
@@ -1077,11 +1083,46 @@ export default function App() {
 
     let profileData = data || null;
     const signupGender = user?.user_metadata?.gender;
-    const signupCountry = user?.user_metadata?.country_code || 'IN';
-    if (profileData && COUNTRY_BY_CODE[signupCountry] && (profileData.country_code !== signupCountry || !profileData.preferred_currency || !profileData.timezone)) {
-      const country = COUNTRY_BY_CODE[signupCountry];
-      const { error: countrySyncError } = await supabase.from('profiles').update({ country_code: signupCountry, preferred_currency: country.currency, ...(countryTimezone(signupCountry) ? { timezone: countryTimezone(signupCountry) } : {}), preferred_language: user?.user_metadata?.preferred_language || 'en', updated_at: new Date().toISOString() }).eq('id', user.id);
-      if (!countrySyncError) profileData = { ...profileData, country_code: signupCountry, preferred_currency: country.currency, timezone: countryTimezone(signupCountry) || profileData.timezone };
+    const signupCountry = COUNTRY_BY_CODE[user?.user_metadata?.country_code]
+      ? user.user_metadata.country_code
+      : 'IN';
+    // Never replace a user's saved country with signup metadata on profile refresh.
+    // Only repair invalid legacy values, and derive currency/timezone from the saved country.
+    if (profileData) {
+      const savedCountry = COUNTRY_BY_CODE[profileData.country_code]
+        ? profileData.country_code
+        : signupCountry;
+      const country = COUNTRY_BY_CODE[savedCountry];
+      const repairedTimezone = isValidCountryTimezone(savedCountry, profileData.timezone)
+        ? profileData.timezone
+        : defaultCountryTimezone(savedCountry);
+      const repairedLanguage = APP_LANGUAGES.some((language) => language.code === profileData.preferred_language)
+        ? profileData.preferred_language
+        : (APP_LANGUAGES.some((language) => language.code === user?.user_metadata?.preferred_language)
+          ? user.user_metadata.preferred_language
+          : 'en');
+      if (
+        profileData.country_code !== savedCountry ||
+        profileData.preferred_currency !== country.currency ||
+        profileData.timezone !== repairedTimezone ||
+        profileData.preferred_language !== repairedLanguage
+      ) {
+        const { error: countrySyncError } = await supabase.from('profiles').update({
+          country_code: savedCountry,
+          preferred_currency: country.currency,
+          timezone: repairedTimezone,
+          preferred_language: repairedLanguage,
+          updated_at: new Date().toISOString()
+        }).eq('id', user.id);
+        if (countrySyncError) throw countrySyncError;
+        profileData = {
+          ...profileData,
+          country_code: savedCountry,
+          preferred_currency: country.currency,
+          timezone: repairedTimezone,
+          preferred_language: repairedLanguage
+        };
+      }
     }
     if (profileData && !profileData.gender && signupGender) {
       const { error: genderSyncError } = await supabase
@@ -1103,7 +1144,12 @@ export default function App() {
         city: profileData.city || '',
         region: profileData.region || '',
         countryCode: profileData.country_code || user?.user_metadata?.country_code || 'IN',
-        timezone: profileData.timezone || countryTimezone(profileData.country_code || user?.user_metadata?.country_code || 'IN') || '',
+        timezone: isValidCountryTimezone(
+          profileData.country_code || user?.user_metadata?.country_code || 'IN',
+          profileData.timezone
+        )
+          ? profileData.timezone
+          : defaultCountryTimezone(profileData.country_code || user?.user_metadata?.country_code || 'IN') || '',
         dateOfBirth: profileData.date_of_birth || '',
         gender: profileData.gender || '',
         accountMode: ['customer', 'companion', 'both'].includes(profileData.account_mode) ? profileData.account_mode : 'customer'
@@ -1630,6 +1676,14 @@ export default function App() {
       setError('TimeMate is available only for adults aged 18+.');
       return;
     }
+    if (!COUNTRY_BY_CODE[profileForm.countryCode]) {
+      setError('Please select a valid country.');
+      return;
+    }
+    if (!isValidCountryTimezone(profileForm.countryCode, profileForm.timezone)) {
+      setError('Please select a valid time zone for your selected country.');
+      return;
+    }
 
     try {
       const { error: updateError } = await supabase
@@ -1651,8 +1705,12 @@ export default function App() {
       if (updateError) throw updateError;
 
       await loadProfile();
+      if (companionProfile?.user_id === user.id) {
+        await loadMyApplication();
+        await loadCompanions();
+      }
 
-      setSuccess('Profile updated successfully.');
+      setSuccess('Profile updated successfully. If your country changed, review your companion hourly rate before enabling availability again.');
     } catch (err) {
       setError(getErrorMessage(err));
     }
