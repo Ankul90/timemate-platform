@@ -4034,7 +4034,7 @@ export default function App() {
                   <input className="tm-input" type="password" autoComplete="new-password" minLength={8} maxLength={128} placeholder="Create your password" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
                   <label>Gmail / Email (optional)</label>
                   <input className="tm-input" type="email" autoComplete="email" placeholder="you@gmail.com (you can add later)" value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} />
-                  <small className="tm-form-hint">You can add or change this later in Profile. This email is not verified yet.</small>
+                  <small className="tm-form-hint">This email is saved as unverified. It cannot be used for password recovery until verified.</small>
                 </>
               )}
               {authMode === 'forgot' && (
