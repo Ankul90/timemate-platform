@@ -1480,7 +1480,17 @@ export default function App() {
             ? { action: 'login_email', email: loginEmail, loginId: emailLoginNeedsUsername ? loginId : undefined, password }
             : { action: 'login', loginId, password };
         const { data, error: authError } = await supabase.functions.invoke('timemate-login-id-auth', { body: payload });
-        if (authError) throw authError;
+        if (authError) {
+          let serverMessage = '';
+          try {
+            const response = authError.context;
+            if (response && typeof response.clone === 'function') {
+              const errorBody = await response.clone().json();
+              serverMessage = errorBody?.error || errorBody?.message || '';
+            }
+          } catch { /* Keep the original network error when no JSON body is available. */ }
+          throw new Error(serverMessage || authError.message || 'Sign-in failed. Please try again.');
+        }
         if (data?.requiresUsername) { setEmailLoginNeedsUsername(true); setError(data.error); return; }
         if (data?.error) throw new Error(data.error);
         if (!data?.session) { setSuccess(data?.message || 'Account created. Sign in with your Username and password.'); if (authMode === 'signup') setAuthMode('login'); return; }
