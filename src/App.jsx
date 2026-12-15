@@ -3991,7 +3991,7 @@ export default function App() {
 
               <p>
                 {authMode === 'login'
-                  ? 'Sign in with your email or registered mobile number and password.'
+                  ? 'Sign in with your Username and password.'
                   : authMode === 'signup'
                     ? 'Join TimeMate and discover new experiences.'
                     : authMode === 'forgot'
@@ -4096,7 +4096,7 @@ export default function App() {
                     : authMode === 'login' || authMode === 'signup'
                         ? (authMode === 'signup' ? 'Create Account' : 'Sign In')
                         : authMode === 'forgot'
-                          ? 'Send Reset Link'
+                          ? 'Continue'
                           : 'Update Password'}
 
                 <ChevronRight size={18} />
