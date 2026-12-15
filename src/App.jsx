@@ -3982,7 +3982,7 @@ export default function App() {
                 </div>
               </div>
               <div className="tm-public-hero-visual tm-luxury-visual">
-                <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=90" alt="A couple sharing an elegant celebration together"/>
+                <img src="/images/timemate-hero.svg" alt="Two people connecting over coffee in a welcoming TimeMate café"/>
                 <div className="tm-luxury-image-caption"><span><Heart size={16}/></span><div><strong>Time well spent.</strong><small>Make every introduction meaningful.</small></div></div>
               </div>
             </section>
@@ -4432,13 +4432,12 @@ export default function App() {
                   <button
                     type="button"
                     key={item.id}
-                    className={activeTab === item.id ? 'is-active' : ''}
+                    className={activeTab === item.id ? 'tm-rail-link active tm-drawer-nav-link' : 'tm-rail-link tm-drawer-nav-link'}
                     onClick={() => { setActiveTab(item.id); setGesturePanel(null); }}
                   >
-                    <span className="tm-gesture-link-icon"><Icon size={19}/></span>
-                    <span className="tm-gesture-link-label">{item.label}</span>
-                    {activeTab === item.id && <span className="tm-gesture-current">Current</span>}
-                    <ChevronRight size={16} className="tm-gesture-chevron"/>
+                    <Icon size={19}/>
+                    <span>{item.label}</span>
+                    {activeTab === item.id && <small>Current</small>}
                   </button>
                 );
               })}
