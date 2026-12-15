@@ -896,26 +896,16 @@ export default function App() {
     };
 
     translateElement(root);
+    // Observe only newly inserted UI. Watching every text/attribute mutation
+    // causes repeated DOM work during React renders and can freeze slower devices.
     const observer = new MutationObserver((records) => {
       records.forEach((record) => {
-        if (record.type === 'characterData') {
-          translateText(record.target);
-          return;
-        }
-        if (record.type === 'attributes') {
-          const value = record.target.getAttribute(record.attributeName);
-          if (value && activeDictionary[value]) record.target.setAttribute(record.attributeName, activeDictionary[value]);
-          return;
-        }
         record.addedNodes.forEach(translateAddedNode);
       });
     });
     observer.observe(root, {
       childList: true,
-      subtree: true,
-      characterData: true,
-      attributes: true,
-      attributeFilter: ['placeholder', 'title', 'aria-label']
+      subtree: true
     });
     return () => observer.disconnect();
   }, [uiLanguage]);
