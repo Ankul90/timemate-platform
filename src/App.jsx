@@ -4340,6 +4340,7 @@ export default function App() {
                   <input className="tm-input" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91 98765 43210" value={authForm.phone}
                     onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })} required />
                   <small className="tm-form-hint">Create your account with this mobile number and password. Use country code.</small>
+                  <small className="tm-form-hint">After your first sign-in, add and verify a recovery email in Profile settings. Password reset currently uses verified email; SMS password recovery is not enabled.</small>
                   <label>Create Password (minimum 8 characters)</label>
                   <input className="tm-input" type="password" autoComplete="new-password" minLength={8} placeholder="Create a strong password" value={authForm.password}
                     onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
