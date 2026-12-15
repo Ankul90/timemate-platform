@@ -7633,3 +7633,90 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
 #root .tm-social-post-author-button > span:last-child {display:grid;gap:4px;min-width:0;}
 #root .tm-social-post-author-button strong {color:inherit;}
 #root .tm-social-post-author-button:hover strong {color:#8b78ee;}
+
+
+/* Compact mobile navigation drawer: half-screen width with stronger labels. */
+@media (max-width: 900px) {
+  #root aside.tm-gesture-panel.tm-gesture-panel-right {
+    width: min(55vw, 300px) !important;
+    min-width: min(55vw, 300px) !important;
+    max-width: 55vw !important;
+    box-sizing: border-box !important;
+    padding: calc(9px + env(safe-area-inset-top, 0px)) 10px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 18px 0 0 18px !important;
+  }
+
+  #root .tm-gesture-panel-head {
+    gap: 8px !important;
+    padding-bottom: 10px !important;
+  }
+
+  #root .tm-gesture-brand strong {
+    font-size: 17px !important;
+    font-weight: 800 !important;
+  }
+
+  #root .tm-gesture-brand small {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+  }
+
+  #root .tm-gesture-panel-hint {
+    padding: 10px 5px 7px !important;
+    font-size: 9px !important;
+    letter-spacing: 1px !important;
+  }
+
+  #root .tm-gesture-links {
+    gap: 2px !important;
+    padding: 0 0 8px !important;
+  }
+
+  #root .tm-gesture-links button.tm-drawer-nav-link {
+    min-height: 40px !important;
+    gap: 8px !important;
+    padding: 7px 8px !important;
+    margin: 1px 0 !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+  }
+
+  #root .tm-gesture-links button.tm-drawer-nav-link > svg {
+    flex-basis: 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  #root .tm-gesture-links button.tm-drawer-nav-link > span {
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+    font-weight: 800 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  #root .tm-gesture-panel-section-title {
+    margin: 5px 4px !important;
+    padding-top: 8px !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+  }
+
+  #root .tm-gesture-account-actions {
+    gap: 5px !important;
+    padding-bottom: 8px !important;
+  }
+
+  #root .tm-gesture-account-actions button {
+    min-height: 40px !important;
+    gap: 7px !important;
+    padding: 7px 8px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+  }
+
+  #root .tm-gesture-panel-foot {
+    padding-top: 7px !important;
+    font-size: 10px !important;
+  }
+}
