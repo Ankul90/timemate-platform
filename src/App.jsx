@@ -3681,7 +3681,7 @@ export default function App() {
     if (!spec) { setStaffSectionData([]); return; }
     setStaffSectionLoading(true); setError('');
     try {
-      const { data, error: queryError } = await supabase.from(spec[0]).select(spec[1]).order('created_at',{ascending:false}).limit(50);
+      const { data, error: queryError } = await supabase.from(spec[0]).select(spec[1]).limit(50);
       if (queryError) throw queryError;
       setStaffSectionData(data || []);
     } catch (err) { setError(getErrorMessage(err)); setStaffSectionData([]); }
