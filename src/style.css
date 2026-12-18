@@ -7795,3 +7795,17 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
 #root .tm-dashboard-page :where(.tm-ai-panel,.tm-ai-messages,.tm-ai-composer,.tm-ai-quick-prompts button,.tm-ai-assistant span){background:#101827!important;color:#f2f5ff!important;border-color:#35445d!important}
 #root .tm-dashboard-page :where(.tm-ai-notice){background:#29243a!important;color:#e6ddff!important}
 #root .tm-dashboard-page :where(.tm-ai-footer){background:#101827!important;color:#9eacc2!important}
+
+
+/* Interactive account phone-link controls */
+.tm-account-phone-action{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;width:100%;padding:12px;border:1px solid #52627c;border-radius:12px;background:#172236;color:#f2f5ff;text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease}
+.tm-account-phone-action:hover,.tm-account-phone-action:focus-visible{background:#202d46;border-color:#9485ff;outline:2px solid rgba(148,133,255,.22);outline-offset:2px}
+.tm-account-phone-action>span:first-child{display:flex;flex-direction:column;gap:5px;min-width:0}
+.tm-account-phone-action>span:last-child{display:flex;align-items:center;gap:6px;flex:0 0 auto;color:#c9c0ff;font-size:12px;font-weight:800}
+.tm-account-phone-editor{margin:12px 0 18px;padding:16px;border:1px solid #52627c;border-radius:14px;background:#0d1728;color:#f2f5ff}
+.tm-account-phone-editor-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tm-account-phone-editor-heading button{display:grid;place-items:center;width:36px;height:36px;border:1px solid #52627c;border-radius:9px;background:#172236;color:#fff;cursor:pointer}
+.tm-account-phone-editor form{display:grid;gap:10px;margin-top:12px}
+.tm-account-phone-editor p{margin:0;color:#b9c6da;font-size:13px;line-height:1.5}
+.tm-account-phone-editor label{font-size:13px;font-weight:700;color:#e8edfa}
+.tm-account-phone-editor .tm-btn{width:100%;justify-content:center}
