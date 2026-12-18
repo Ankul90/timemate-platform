@@ -485,6 +485,10 @@ export default function App() {
   const [staffDraft, setStaffDraft] = useState({ userId: '', displayRole: 'Support Executive', department: 'Customer Support', permissions: [] });
   const [staffSaving, setStaffSaving] = useState(false);
   const [isStaff, setIsStaff] = useState(false);
+  const [staffPermissions, setStaffPermissions] = useState([]);
+  const [staffSection, setStaffSection] = useState('overview');
+  const [staffSectionData, setStaffSectionData] = useState([]);
+  const [staffSectionLoading, setStaffSectionLoading] = useState(false);
   const [staffCanManageWork, setStaffCanManageWork] = useState(false);
   const [myAdminTasks, setMyAdminTasks] = useState([]);
   const [adminTasks, setAdminTasks] = useState([]);
@@ -1144,14 +1148,15 @@ export default function App() {
     (async () => {
       const { data, error: staffError } = await supabase.from('timemate_admin_staff').select('user_id,is_active,display_role,department').eq('user_id', user.id).maybeSingle();
       if (cancelled) return;
-      if (staffError) { console.warn('Staff access check:', staffError.message); setIsStaff(false); return; }
+      if (staffError) { console.warn('Staff access check:', staffError.message); setIsStaff(false); setStaffPermissions([]); return; }
       const active = Boolean(data?.is_active);
       const { data: permissions, error: permissionError } = await supabase.from('timemate_admin_staff_permissions').select('permission_key').eq('user_id', user.id);
       if (cancelled) return;
       if (permissionError) { console.warn('Staff permissions:', permissionError.message); setIsStaff(false); return; }
       const permissionKeys = (permissions || []).map(item => item.permission_key);
       const canViewWork = permissionKeys.includes('work.view') || permissionKeys.includes('work.manage');
-      setIsStaff(active && canViewWork);
+      setStaffPermissions(active ? permissionKeys : []);
+      setIsStaff(active && permissionKeys.length > 0);
       setStaffCanManageWork(active && permissionKeys.includes('work.manage'));
       if (active && canViewWork) {
         const { data: tasks, error: taskError } = await supabase.from('timemate_admin_tasks').select('*').order('due_at', { ascending: true });
@@ -1163,10 +1168,11 @@ export default function App() {
   }, [user?.id]);
 
   useEffect(() => {
+    if (activeTab === 'my-work' && isStaff && staffSection) loadStaffSection(staffSection);
     if (activeTab === 'admin' && isAdmin && ownerSection === 'staff') loadAdminStaff().catch(err => setError(getErrorMessage(err)));
     if (activeTab === 'admin' && isAdmin && ownerSection === 'work') loadAdminTasks().catch(err => setError(getErrorMessage(err)));
     if (activeTab === 'my-work' && isStaff) loadMyAdminTasks().catch(err => setError(getErrorMessage(err)));
-  }, [activeTab, isAdmin, isStaff, ownerSection, adminUsers.length]);
+  }, [activeTab, isAdmin, isStaff, ownerSection, adminUsers.length, staffSection, staffPermissions.join('|')]);
 
   const loadProfile = useCallback(async () => {
     if (!user?.id) return null;
@@ -3642,6 +3648,46 @@ export default function App() {
     if (taskError) throw taskError;
     setAdminTasks(data || []);
   }
+  async function loadStaffSection(section) {
+    if (!isStaff || !section) return;
+    const sectionPermissions = {
+      users: ['users.view','users.manage'], companions: ['companions.view','companions.manage'],
+      bookings: ['bookings.view','bookings.manage'], chats: ['chats.view','chats.manage'],
+      finance: ['finance.view','finance.manage'], payouts: ['payouts.view','payouts.manage'],
+      countries: ['countries.view','countries.manage'], activities: ['activities.view','activities.manage'],
+      safety: ['safety.view','safety.manage'], support: ['support.view','support.manage'],
+      settings: ['settings.view','settings.manage'], reports: ['reports.view'],
+      analytics: ['analytics.view'], activity: ['activity.view'], overview: ['overview.view'],
+      work: ['work.view','work.manage']
+    };
+    const allowed = sectionPermissions[section] || [];
+    if (!allowed.some(key => staffPermissions.includes(key))) { setError('You do not have access to this section.'); return; }
+    const tables = {
+      users: ['profiles','id,full_name,city,created_at,is_active'],
+      companions: ['companion_profiles','id,user_id,city,status,created_at'],
+      bookings: ['bookings','id,status,total_amount,start_time,end_time,created_at'],
+      chats: ['conversations','id,participant_a,participant_b,created_at'],
+      finance: ['timemate_booking_financials','id,payment_status,gross_paise,commission_paise,companion_net_paise,paid_at'],
+      payouts: ['timemate_wallet_payout_requests','id,companion_user_id,amount_paise,status,created_at'],
+      safety: ['timemate_safety_reports','id,reporter_id,category,status,priority,created_at'],
+      support: ['timemate_support_tickets','id,user_id,subject,status,priority,created_at'],
+      countries: ['timemate_platform_settings','id,site_name,enabled_countries,default_currency'],
+      settings: ['timemate_platform_settings','id,site_name,maintenance_mode,allow_new_signups,public_feed_enabled'],
+      activities: ['timemate_platform_settings','id,activity_categories'],
+      reports: ['timemate_safety_reports','id,reporter_id,category,status,created_at'],
+      work: ['timemate_admin_tasks','id,title,department,priority,status,progress_percent,due_at']
+    };
+    const spec = tables[section];
+    if (!spec) { setStaffSectionData([]); return; }
+    setStaffSectionLoading(true); setError('');
+    try {
+      const { data, error: queryError } = await supabase.from(spec[0]).select(spec[1]).order('created_at',{ascending:false}).limit(50);
+      if (queryError) throw queryError;
+      setStaffSectionData(data || []);
+    } catch (err) { setError(getErrorMessage(err)); setStaffSectionData([]); }
+    finally { setStaffSectionLoading(false); }
+  }
+
   async function loadMyAdminTasks() {
     if (!user?.id || !isStaff) return;
     const { data, error: taskError } = await supabase.from('timemate_admin_tasks').select('*').order('due_at', { ascending: true });
@@ -6707,6 +6753,35 @@ export default function App() {
             OWNER / SUPER ADMIN CONTROL CENTER
         ================================= */}
         {activeTab === 'my-work' && isStaff && (
+          <section className="tm-owner-dashboard tm-staff-workspace">
+            <div className="tm-owner-topbar"><div><span className="tm-owner-eyebrow">TIMEMATE · AUTHORIZED STAFF</span><h1>Staff Workspace</h1><p>Your dashboard shows only the departments assigned by the Owner.</p></div><span className="tm-owner-secure"><ShieldCheck size={15}/> Restricted access</span></div>
+            <div className="tm-owner-layout">
+              <aside className="tm-owner-sidebar"><div className="tm-owner-side-label">MY AUTHORIZED SECTIONS</div>
+                {[
+                  ['overview','Overview','overview.view'],['analytics','Analytics','analytics.view'],['activity','Live Activity','activity.view'],
+                  ['reports','Reports','reports.view'],['users','Users','users.view','users.manage'],['companions','Companions','companions.view','companions.manage'],
+                  ['bookings','Bookings','bookings.view','bookings.manage'],['chats','Chats','chats.view','chats.manage'],
+                  ['finance','Finance','finance.view','finance.manage'],['payouts','Payouts','payouts.view','payouts.manage'],
+                  ['countries','Countries','countries.view','countries.manage'],['activities','Activities','activities.view','activities.manage'],
+                  ['safety','Safety','safety.view','safety.manage'],['support','Support','support.view','support.manage'],
+                  ['settings','Settings','settings.view','settings.manage'],['work','My Work','work.view','work.manage']
+                ].filter(item=>item.slice(2).some(key=>staffPermissions.includes(key))).map(([id,label])=><button key={id} className={staffSection===id?'tm-owner-side-link active':'tm-owner-side-link'} onClick={()=>setStaffSection(id)}><span className="tm-owner-side-dot"/><span>{label}</span></button>)}
+                <div className="tm-owner-side-note"><ShieldCheck size={17}/><strong>Owner controlled access</strong><span>Your access is limited to the permissions assigned to your account.</span></div>
+              </aside>
+              <div className="tm-owner-content">
+                <article className="tm-owner-panel">
+                  <div className="tm-owner-panel-heading"><div><h2>{({overview:'Overview',analytics:'Analytics',activity:'Live Activity',reports:'Reports',users:'Users',companions:'Companions',bookings:'Bookings',chats:'Chats',finance:'Finance',payouts:'Payouts',countries:'Countries & Currencies',activities:'Activities',safety:'Safety & Verification',support:'Support',settings:'Platform Settings',work:'Work Management'})[staffSection] || 'Authorized Section'}</h2><p>Read access and available controls follow your Owner-assigned permissions.</p></div><button type="button" onClick={()=>loadStaffSection(staffSection)} disabled={staffSectionLoading}>Refresh</button></div>
+                  {staffSectionLoading ? <p className="tm-owner-empty">Loading authorized data…</p> : staffSectionData.length ? <div className="tm-owner-table-wrap"><table><thead><tr>{Object.keys(staffSectionData[0]).map(key=><th key={key}>{key.replaceAll('_',' ')}</th>)}</tr></thead><tbody>{staffSectionData.map((row,index)=><tr key={row.id || index}>{Object.keys(staffSectionData[0]).map(key=><td key={key}>{typeof row[key]==='object' ? JSON.stringify(row[key]) : String(row[key] ?? '—')}</td>)}</tr>)}</tbody></table></div> : <p className="tm-owner-empty">No records to display in this section, or this section is a summary-only area.</p>}
+                </article>
+                {staffSection==='work' && <div className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Assigned Tasks</h2><p>Only tasks assigned to your account are shown here.</p></div><span className="tm-owner-count">{myAdminTasks.length} tasks</span></div>
+                  {myAdminTasks.length===0 ? <p className="tm-owner-empty">No tasks assigned to you yet.</p> : myAdminTasks.map(task=><article className="tm-support-ticket" key={task.id}><div className="tm-owner-panel-heading"><div><h3>{task.title}</h3><p>{task.department} · {task.priority.toUpperCase()}</p></div><StatusBadge status={task.status}/></div><p>{task.description || 'No additional instructions.'}</p><small>Deadline: {task.due_at ? formatDateTime(task.due_at) : 'Not set'} · Progress: {task.progress_percent}%</small>{staffCanManageWork && <div className="tm-owner-row-actions"><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'in_progress')}>Start / Continue</button><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'blocked')}>Mark Blocked</button><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'completed')}>Complete</button></div>}</article>)}
+                </div>}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {false && activeTab === 'my-work' && isStaff && (
           <section className="tm-owner-dashboard tm-staff-workspace">
             <div className="tm-owner-topbar"><div><span className="tm-owner-eyebrow">TIMEMATE · STAFF WORKSPACE</span><h1>My Work</h1><p>Only tasks assigned to your account are shown here.</p></div><button className="tm-btn tm-btn-secondary" onClick={loadMyAdminTasks}>Refresh tasks</button></div>
             <div className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Assigned Tasks</h2><p>Update your own progress. You cannot view another staff member’s tasks.</p></div><span className="tm-owner-count">{myAdminTasks.length} tasks</span></div>
