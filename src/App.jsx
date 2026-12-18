@@ -3648,6 +3648,46 @@ export default function App() {
     if (taskError) throw taskError;
     setAdminTasks(data || []);
   }
+  async function performStaffSectionAction(row, action) {
+    if (!isStaff || !row?.id) return;
+    const rpcBySection = {
+      users: 'timemate_staff_set_user_active',
+      companions: 'timemate_staff_update_companion_status',
+      bookings: 'timemate_staff_update_booking_status',
+      support: 'timemate_staff_reply_support',
+      safety: 'timemate_staff_update_safety_report'
+    };
+    const required = { users:'users.manage',companions:'companions.manage',bookings:'bookings.manage',support:'support.manage',safety:'safety.manage' }[staffSection];
+    if (!required || !staffPermissions.includes(required)) { setError('Manage permission is not assigned for this section.'); return; }
+    try {
+      let args = {};
+      if (staffSection==='users') args={p_user_id:row.id,p_is_active:row.is_active===false};
+      if (staffSection==='companions') {
+        const next = action || (row.status==='pending'?'approved':row.status==='approved'?'suspended':'approved');
+        if (!['approved','rejected','suspended'].includes(next)) return;
+        args={p_companion_id:row.id,p_status:next};
+      }
+      if (staffSection==='bookings') {
+        if (!['confirmed','rejected','cancelled','completed'].includes(action)) return;
+        args={p_booking_id:row.id,p_status:action};
+      }
+      if (staffSection==='support') {
+        const reply=window.prompt('Write a reply to this support ticket:');
+        if (reply===null) return;
+        args={p_ticket_id:row.id,p_reply:reply,p_status:action || 'in_progress'};
+      }
+      if (staffSection==='safety') {
+        const note=window.prompt('Add an investigation note:');
+        if (note===null) return;
+        args={p_report_id:row.id,p_status:action || 'investigating',p_note:note};
+      }
+      const {error: actionError}=await supabase.rpc(rpcBySection[staffSection],args);
+      if(actionError) throw actionError;
+      setSuccess('Authorized action completed.');
+      await loadStaffSection(staffSection);
+    } catch(err) { setError(getErrorMessage(err)); }
+  }
+
   async function loadStaffSection(section) {
     if (!isStaff || !section) return;
     const sectionPermissions = {
@@ -6771,7 +6811,14 @@ export default function App() {
               <div className="tm-owner-content">
                 <article className="tm-owner-panel">
                   <div className="tm-owner-panel-heading"><div><h2>{({overview:'Overview',analytics:'Analytics',activity:'Live Activity',reports:'Reports',users:'Users',companions:'Companions',bookings:'Bookings',chats:'Chats',finance:'Finance',payouts:'Payouts',countries:'Countries & Currencies',activities:'Activities',safety:'Safety & Verification',support:'Support',settings:'Platform Settings',work:'Work Management'})[staffSection] || 'Authorized Section'}</h2><p>Read access and available controls follow your Owner-assigned permissions.</p></div><button type="button" onClick={()=>loadStaffSection(staffSection)} disabled={staffSectionLoading}>Refresh</button></div>
-                  {staffSectionLoading ? <p className="tm-owner-empty">Loading authorized data…</p> : staffSectionData.length ? <div className="tm-owner-table-wrap"><table><thead><tr>{Object.keys(staffSectionData[0]).map(key=><th key={key}>{key.replaceAll('_',' ')}</th>)}</tr></thead><tbody>{staffSectionData.map((row,index)=><tr key={row.id || index}>{Object.keys(staffSectionData[0]).map(key=><td key={key}>{typeof row[key]==='object' ? JSON.stringify(row[key]) : String(row[key] ?? '—')}</td>)}</tr>)}</tbody></table></div> : <p className="tm-owner-empty">No records to display in this section, or this section is a summary-only area.</p>}
+                  {staffSectionLoading ? <p className="tm-owner-empty">Loading authorized data…</p> : staffSectionData.length ? <div className="tm-owner-table-wrap"><table><thead><tr>{Object.keys(staffSectionData[0]).map(key=><th key={key}>{key.replaceAll('_',' ')}</th>)}<th>Authorized actions</th></tr></thead><tbody>{staffSectionData.map((row,index)=><tr key={row.id || index}>{Object.keys(staffSectionData[0]).map(key=><td key={key}>{typeof row[key]==='object' ? JSON.stringify(row[key]) : String(row[key] ?? '—')}</td>)}<td><div className="tm-owner-row-actions">
+                    {staffSection==='users' && staffPermissions.includes('users.manage') && <button type="button" disabled={row.id===user?.id} onClick={()=>performStaffSectionAction(row)}>{row.is_active===false?'Enable':'Disable'}</button>}
+                    {staffSection==='companions' && staffPermissions.includes('companions.manage') && <><button type="button" onClick={()=>performStaffSectionAction(row,'approved')}>Approve</button><button type="button" onClick={()=>performStaffSectionAction(row,'rejected')}>Reject</button><button type="button" onClick={()=>performStaffSectionAction(row,'suspended')}>Suspend</button></>}
+                    {staffSection==='bookings' && staffPermissions.includes('bookings.manage') && <><button type="button" onClick={()=>performStaffSectionAction(row,'confirmed')}>Confirm</button><button type="button" onClick={()=>performStaffSectionAction(row,'rejected')}>Reject</button><button type="button" onClick={()=>performStaffSectionAction(row,'completed')}>Complete</button></>}
+                    {staffSection==='support' && staffPermissions.includes('support.manage') && <><button type="button" onClick={()=>performStaffSectionAction(row,'in_progress')}>Reply</button><button type="button" onClick={()=>performStaffSectionAction(row,'resolved')}>Resolve</button></>}
+                    {staffSection==='safety' && staffPermissions.includes('safety.manage') && <><button type="button" onClick={()=>performStaffSectionAction(row,'investigating')}>Investigate</button><button type="button" onClick={()=>performStaffSectionAction(row,'resolved')}>Resolve</button></>}
+                    {!['users','companions','bookings','support','safety'].includes(staffSection) && <span className="tm-display-settings-note">View only</span>}
+                  </div></td></tr>)}</tbody></table></div> : <p className="tm-owner-empty">No records to display in this section, or this section is a summary-only area.</p>}
                 </article>
                 {staffSection==='work' && <div className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Assigned Tasks</h2><p>Only tasks assigned to your account are shown here.</p></div><span className="tm-owner-count">{myAdminTasks.length} tasks</span></div>
                   {myAdminTasks.length===0 ? <p className="tm-owner-empty">No tasks assigned to you yet.</p> : myAdminTasks.map(task=><article className="tm-support-ticket" key={task.id}><div className="tm-owner-panel-heading"><div><h3>{task.title}</h3><p>{task.department} · {task.priority.toUpperCase()}</p></div><StatusBadge status={task.status}/></div><p>{task.description || 'No additional instructions.'}</p><small>Deadline: {task.due_at ? formatDateTime(task.due_at) : 'Not set'} · Progress: {task.progress_percent}%</small>{staffCanManageWork && <div className="tm-owner-row-actions"><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'in_progress')}>Start / Continue</button><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'blocked')}>Mark Blocked</button><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'completed')}>Complete</button></div>}</article>)}
