@@ -1008,7 +1008,13 @@ export default function App() {
     // the browser on slower devices.
     observer.observe(root, {
       childList: true,
-      subtree: true
+      subtree: true,
+      // React often updates an existing text node or an input placeholder
+      // without inserting a new element. Observe those updates too so the
+      // selected Hindi/English language stays consistent across navigation.
+      characterData: true,
+      attributes: true,
+      attributeFilter: ['placeholder', 'title', 'aria-label']
     });
     return () => observer.disconnect();
   }, [uiLanguage]);
