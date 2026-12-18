@@ -651,6 +651,7 @@ export default function App() {
 
 
   const [publicLoginOpen, setPublicLoginOpen] = useState(true);
+  const [activePublicInfo, setActivePublicInfo] = useState(null);
   const [authMode, setAuthMode] = useState('login');
   const [authLoginType, setAuthLoginType] = useState('username');
   const [emailLoginNeedsUsername, setEmailLoginNeedsUsername] = useState(false);
@@ -4098,92 +4099,35 @@ export default function App() {
         className={`tm-page tm-auth-page tm-theme-${personalDisplay.theme} tm-font-${personalDisplay.fontSize}`}
         style={{ '--tm-display-accent': personalDisplay.accent }}
       >
-        <header className="tm-header tm-luxury-header">
+
+        <header className="tm-header tm-luxury-header tm-glass-header">
           <div className="tm-brand">
             <div className="tm-logo"><img src="/icons/icon-192.svg" alt="TimeMate logo" /></div>
             <span>{platformSettings.site_name || 'TimeMate'}</span>
           </div>
-          {!publicLoginOpen && authMode === 'login' && (
-            <nav className="tm-luxury-nav" aria-label="Main navigation">
-              <a href="#home">Home</a><a href="#how-it-works">About Us</a><a href="#how-it-works">How it works</a>
-              <button type="button" onClick={() => { setPublicLoginOpen(true); setAuthMode('signup'); }}>Get Started</button>
-              <a href="#timemate-footer">Community</a><a href="#timemate-footer">Safety</a>
-            </nav>
-          )}
-          <div className="tm-public-header-actions">
-            {publicLoginOpen || authMode !== 'login' ? (
-              <button className="tm-public-login-icon" type="button" aria-label="Back to website" title="Back to website" onClick={() => { setPublicLoginOpen(false); setAuthMode('login'); setError(''); setSuccess(''); }}>
-                <X size={19} />
-              </button>
-            ) : (
-              <button className="tm-public-login-icon" type="button" aria-label="Login" title="Login" onClick={() => { setPublicLoginOpen(true); setAuthMode('login'); }}>
-                <User size={19} />
-              </button>
-            )}
-          </div>
         </header>
 
-        {publicLoginOpen && authMode === 'login' && (
-          <nav className="tm-front-discovery" aria-label="Explore TimeMate before login">
-            <button type="button" onClick={() => { setPublicLoginOpen(false); setAuthMode('login'); }}>
-              <Compass size={19} /><span>About Us</span>
-            </button>
-            <button type="button" onClick={() => { setPublicLoginOpen(false); setAuthMode('login'); }}>
-              <CalendarDays size={19} /><span>How It Works</span>
-            </button>
-            <button type="button" onClick={() => { setPublicLoginOpen(false); setAuthMode('login'); }}>
-              <Users size={19} /><span>Community</span>
-            </button>
-            <button type="button" onClick={() => { setPublicLoginOpen(false); setAuthMode('login'); }}>
-              <ShieldCheck size={19} /><span>Safety</span>
-            </button>
-          </nav>
+        {authMode === 'login' && (
+          <>
+            <nav className="tm-front-discovery" aria-label="Explore TimeMate">
+              <button type="button" className={activePublicInfo === 'about' ? 'active' : ''} aria-expanded={activePublicInfo === 'about'} onClick={() => setActivePublicInfo(activePublicInfo === 'about' ? null : 'about')}><Compass size={20}/><span>About</span></button>
+              <button type="button" className={activePublicInfo === 'how' ? 'active' : ''} aria-expanded={activePublicInfo === 'how'} onClick={() => setActivePublicInfo(activePublicInfo === 'how' ? null : 'how')}><CalendarDays size={20}/><span>How it works</span></button>
+              <button type="button" className={activePublicInfo === 'community' ? 'active' : ''} aria-expanded={activePublicInfo === 'community'} onClick={() => setActivePublicInfo(activePublicInfo === 'community' ? null : 'community')}><Users size={20}/><span>Community</span></button>
+              <button type="button" className={activePublicInfo === 'safety' ? 'active' : ''} aria-expanded={activePublicInfo === 'safety'} onClick={() => setActivePublicInfo(activePublicInfo === 'safety' ? null : 'safety')}><ShieldCheck size={20}/><span>Safety</span></button>
+            </nav>
+            {activePublicInfo && (
+              <section className="tm-front-info-glass" role="region" aria-live="polite">
+                <button type="button" className="tm-front-info-close" aria-label="Close information" onClick={() => setActivePublicInfo(null)}><X size={18}/></button>
+                {activePublicInfo === 'about' && <><span className="tm-front-info-kicker">TIME · CONNECTION · EXPERIENCE</span><h2>About TimeMate</h2><p>TimeMate helps adults discover companions for shared interests and everyday experiences—from coffee and conversation to city exploration, dining and events.</p></>}
+                {activePublicInfo === 'how' && <><span className="tm-front-info-kicker">SIMPLE BY DESIGN</span><h2>How it works</h2><p>Create your profile, discover people and activities, send a connection or booking request, then coordinate your plan through TimeMate chat and bookings.</p></>}
+                {activePublicInfo === 'community' && <><span className="tm-front-info-kicker">MEET · SHARE · EXPLORE</span><h2>Community</h2><p>Connect with adults who enjoy similar activities, share updates and discover ideas for your next outing. Keep interactions respectful and genuine.</p></>}
+                {activePublicInfo === 'safety' && <><span className="tm-front-info-kicker">YOUR COMFORT MATTERS</span><h2>Safety at TimeMate</h2><p>TimeMate is for adults aged 18 and above. Keep personal boundaries clear, meet thoughtfully in public places and use in-app reporting tools if something feels wrong.</p></>}
+              </section>
+            )}
+          </>
         )}
 
-        {!publicLoginOpen && authMode === 'login' && (
-          <main className="tm-public-landing">
-            <section className="tm-public-hero tm-luxury-hero" id="home">
-              <div className="tm-public-hero-copy tm-luxury-copy">
-                <span className="tm-public-kicker"><span /> TIME. CONNECTION. EXPERIENCE.</span>
-                <h1>Meaningful moments begin with an <em>introduction.</em></h1>
-                <h2 className="tm-luxury-subtitle">A PREMIUM PLATFORM FOR PEOPLE SEEKING REAL CONNECTIONS AND SHARED EXPERIENCES.</h2>
-                <div className="tm-luxury-description">
-                  <span className="tm-luxury-scroll">Scroll to<br/>Explore</span>
-                  <p>At TimeMate, we bring people together through thoughtful introductions, shared interests and memorable experiences. Discover companions, plan your time and connect with confidence.</p>
-                </div>
-                <div className="tm-public-hero-actions">
-                  <button className="tm-public-primary tm-luxury-cta" type="button" onClick={() => { setPublicLoginOpen(true); setAuthMode('signup'); }}>Get Started <ChevronRight size={18}/></button>
-                  <span className="tm-luxury-age"><ShieldCheck size={15}/> Adults 18+ · Safety focused</span>
-                </div>
-              </div>
-              <div className="tm-public-hero-visual tm-luxury-visual">
-                <img
-                  src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1400&q=88"
-                  alt="Friends enjoying a relaxed shared moment outdoors"
-                  onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = 'https://raw.githubusercontent.com/Ankul90/timemate-platform/main/public/images/timemate-hero.svg'; }}
-                />
-              </div>
-            </section>
-
-            <section className="tm-public-intro" id="how-it-works">
-              <span className="tm-public-section-kicker">THE TIMEMATE EXPERIENCE</span>
-              <h2>Good company makes<br/><em>every plan better.</em></h2>
-              <p>From a coffee break to exploring a new city, make room for shared experiences with people who enjoy the same things.</p>
-            </section>
-            <section className="tm-public-feature-grid">
-              <article className="tm-public-feature"><span><Compass size={22}/></span><h3>Discover people</h3><p>Explore companion profiles and find people who share your interests and activities.</p></article>
-              <article className="tm-public-feature"><span><CalendarDays size={22}/></span><h3>Make a plan</h3><p>Send a booking request and coordinate your plans with a simple booking experience.</p></article>
-              <article className="tm-public-feature"><span><ShieldCheck size={22}/></span><h3>Feel confident</h3><p>Use safety-focused features, profile information and community reporting tools.</p></article>
-            </section>
-            <section className="tm-public-cta">
-              <div><span className="tm-public-section-kicker">YOUR NEXT CHAPTER STARTS HERE</span><h2>Make time for what matters.</h2><p>Join TimeMate and turn free time into memorable experiences.</p></div>
-              <button className="tm-public-primary" type="button" onClick={() => { setPublicLoginOpen(true); setAuthMode('signup'); }}>Join TimeMate <ChevronRight size={18}/></button>
-            </section>
-            <footer className="tm-public-footer" id="timemate-footer"><div className="tm-public-footer-brand"><img src="/icons/icon-192.svg" alt=""/> TimeMate</div><span>Meaningful moments start together.</span><small>© {new Date().getFullYear()} TimeMate. All rights reserved. · Adults 18+</small></footer>
-          </main>
-        )}
-
-        <main className="tm-auth-layout" style={{ display: publicLoginOpen || authMode !== 'login' ? undefined : 'none' }}>
+        <main className="tm-auth-layout tm-glass-auth-layout">
           <section className="tm-auth-hero">
             <span className="tm-eyebrow">
               REAL CONNECTIONS · SHARED EXPERIENCES
