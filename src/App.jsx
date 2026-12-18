@@ -3726,9 +3726,9 @@ export default function App() {
       safety: ['timemate_safety_reports','id,reporter_id,category,status,priority,created_at'],
       reports: ['timemate_safety_reports','id,reporter_id,category,status,priority,created_at'],
       support: ['timemate_support_tickets','id,user_id,subject,status,priority,created_at'],
-      countries: ['timemate_platform_settings','id,site_name,enabled_countries,default_currency'],
-      settings: ['timemate_platform_settings','id,site_name,maintenance_mode,allow_new_signups,public_feed_enabled'],
-      activities: ['timemate_platform_settings','id,activity_categories'],
+      countries: ['timemate_platform_settings','id,settings,updated_at'],
+      settings: ['timemate_platform_settings','id,settings,updated_at'],
+      activities: ['timemate_platform_settings','id,settings,updated_at'],
       reports: ['timemate_safety_reports','id,reporter_id,category,status,created_at'],
       work: ['timemate_admin_tasks','id,title,department,priority,status,progress_percent,due_at']
     };
