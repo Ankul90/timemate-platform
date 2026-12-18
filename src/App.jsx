@@ -3729,6 +3729,10 @@ export default function App() {
         const { data, error: queryError } = await supabase.rpc('timemate_staff_list_users');
         if (queryError) throw queryError;
         setStaffSectionData(data || []);
+      } else if (section === 'payouts') {
+        const { data, error: queryError } = await supabase.rpc('timemate_staff_list_payouts');
+        if (queryError) throw queryError;
+        setStaffSectionData(data || []);
       } else {
         const { data, error: queryError } = await supabase.from(spec[0]).select(spec[1]).limit(50);
         if (queryError) throw queryError;
