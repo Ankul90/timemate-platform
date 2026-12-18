@@ -486,7 +486,7 @@ export default function App() {
   const [staffSaving, setStaffSaving] = useState(false);
   const [isStaff, setIsStaff] = useState(false);
   const [staffPermissions, setStaffPermissions] = useState([]);
-  const [staffSection, setStaffSection] = useState('overview');
+  const [staffSection, setStaffSection] = useState(() => { try { return localStorage.getItem('timemate-staff-section') || 'overview'; } catch { return 'overview'; } });
   const [staffSectionData, setStaffSectionData] = useState([]);
   const [staffSectionLoading, setStaffSectionLoading] = useState(false);
   const [staffCanManageWork, setStaffCanManageWork] = useState(false);
@@ -527,8 +527,18 @@ export default function App() {
       return APP_LANGUAGES.some((language) => language.code === saved) ? saved : 'en';
     } catch { return 'en'; }
   });
-  const [activeTab, setActiveTab] = useState('feed');
-  const [ownerSection, setOwnerSection] = useState('overview');
+  const [activeTab, setActiveTab] = useState(() => { try { return localStorage.getItem('timemate-active-tab') || 'feed'; } catch { return 'feed'; } });
+  const [ownerSection, setOwnerSection] = useState(() => { try { return localStorage.getItem('timemate-owner-section') || 'overview'; } catch { return 'overview'; } });
+
+  useEffect(() => {
+    try { localStorage.setItem('timemate-active-tab', activeTab); } catch { /* storage may be unavailable */ }
+  }, [activeTab]);
+  useEffect(() => {
+    try { localStorage.setItem('timemate-owner-section', ownerSection); } catch { /* storage may be unavailable */ }
+  }, [ownerSection]);
+  useEffect(() => {
+    try { localStorage.setItem('timemate-staff-section', staffSection); } catch { /* storage may be unavailable */ }
+  }, [staffSection]);
 
   const [loading, setLoading] = useState(true);
   const [dataLoading, setDataLoading] = useState(false);
@@ -800,9 +810,6 @@ export default function App() {
 
       if (data?.settings) {
         setPlatformSettings((current) => ({ ...current, ...data.settings }));
-        if (data.settings.display_home === 'feed' && data.settings.public_feed_enabled !== false) {
-          setActiveTab('feed');
-        }
       }
       setPlatformSettingsLoaded(true);
     }
