@@ -3725,9 +3725,15 @@ export default function App() {
     if (!spec) { setStaffSectionData([]); return; }
     setStaffSectionLoading(true); setError('');
     try {
-      const { data, error: queryError } = await supabase.from(spec[0]).select(spec[1]).limit(50);
-      if (queryError) throw queryError;
-      setStaffSectionData(data || []);
+      if (['overview','activity','users'].includes(section)) {
+        const { data, error: queryError } = await supabase.rpc('timemate_staff_list_users');
+        if (queryError) throw queryError;
+        setStaffSectionData(data || []);
+      } else {
+        const { data, error: queryError } = await supabase.from(spec[0]).select(spec[1]).limit(50);
+        if (queryError) throw queryError;
+        setStaffSectionData(data || []);
+      }
     } catch (err) { setError(getErrorMessage(err)); setStaffSectionData([]); }
     finally { setStaffSectionLoading(false); }
   }
