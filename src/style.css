@@ -7720,3 +7720,11 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
     font-size: 10px !important;
   }
 }
+
+
+/* Account information and password controls */
+.tm-account-information-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.tm-account-information-grid>div{display:flex;flex-direction:column;gap:5px;min-width:0;padding:12px;border:1px solid var(--tm-border,rgba(255,255,255,.14));border-radius:12px;background:rgba(255,255,255,.035)}
+.tm-account-information-grid small{color:var(--tm-muted,#aeb8c7);font-size:12px}
+.tm-account-information-grid strong{overflow-wrap:anywhere;color:var(--tm-text,#fff);font-size:14px}
+@media(max-width:600px){.tm-account-information-grid{grid-template-columns:1fr}}
