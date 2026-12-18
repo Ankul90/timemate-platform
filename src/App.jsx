@@ -6608,6 +6608,10 @@ export default function App() {
                     <div className="tm-owner-side-label">BUSINESS MANAGEMENT</div>
                     {[
                       ['overview','Overview','Home'],
+                      ['analytics','Analytics','Analytics'],
+                      ['activity','Live Activity','Activity'],
+                      ['reports','Reports & Security','Reports'],
+                      ['quickactions','Quick Actions','Actions'],
                       ['users','Users','Users'],
                       ['companions','Companions','Companions'],
                       ['bookings','Bookings','Bookings'],
@@ -6628,7 +6632,7 @@ export default function App() {
                     <div className="tm-owner-side-note">
                       <ShieldCheck size={17}/>
                       <strong>Founder controls</strong>
-                      <span>Financial settings and payout approvals are reserved for your Owner account.</span>
+                      <span>Financial controls are available to the Owner and explicitly authorized administrators.</span>
                     </div>
                   </aside>
 
@@ -6675,6 +6679,89 @@ export default function App() {
                           </div>
                         </article>
                       </>
+                    )}
+
+                    {ownerSection === 'analytics' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading"><div><h2>Platform Analytics</h2><p>Live breakdowns calculated from records currently loaded from the database. These are totals, not estimated trends.</p></div><span className="tm-owner-count">Live records</span></div>
+                        {(() => {
+                          const bookingStatuses = ['pending','confirmed','completed','rejected','cancelled'].map(status => ({label:status.replaceAll('_',' '),count:adminBookings.filter(item => item.status === status).length}));
+                          const applicationStatuses = ['pending','approved','rejected','suspended'].map(status => ({label:status,count:adminApplications.filter(item => item.status === status).length}));
+                          const ticketStatuses = ['open','in_progress','resolved','closed'].map(status => ({label:status.replaceAll('_',' '),count:adminSupportTickets.filter(item => item.status === status).length}));
+                          const paid = adminFinancials.filter(item => item.payment_status === 'paid');
+                          const gross = paid.reduce((sum,item) => sum + Number(item.gross_paise || 0),0) / 100;
+                          const commission = paid.reduce((sum,item) => sum + Number(item.commission_paise || 0),0) / 100;
+                          const maxBooking = Math.max(1,...bookingStatuses.map(item => item.count));
+                          const maxApps = Math.max(1,...applicationStatuses.map(item => item.count));
+                          const maxTickets = Math.max(1,...ticketStatuses.map(item => item.count));
+                          return <>
+                            <div className="tm-owner-metrics">
+                              <article className="tm-owner-metric"><span>Registered profiles</span><strong>{adminUsers.length}</strong><small>Loaded profile records</small></article>
+                              <article className="tm-owner-metric"><span>Booking records</span><strong>{adminBookings.length}</strong><small>All booking statuses</small></article>
+                              <article className="tm-owner-metric"><span>Verified paid gross</span><strong>{formatCurrency(gross)}</strong><small>Verified payment records only</small></article>
+                              <article className="tm-owner-metric"><span>Recorded commission</span><strong>{formatCurrency(commission)}</strong><small>Paid transactions only</small></article>
+                            </div>
+                            <div className="tm-owner-grid-two">
+                              <section className="tm-platform-settings-group"><h3>Bookings by status</h3>{bookingStatuses.map(item=><div className="tm-owner-analytics-row" key={item.label}><div><span>{item.label}</span><strong>{item.count}</strong></div><div className="tm-owner-analytics-track"><i style={{width:(item.count/maxBooking*100)+'%'}}/></div></div>)}</section>
+                              <section className="tm-platform-settings-group"><h3>Companion applications</h3>{applicationStatuses.map(item=><div className="tm-owner-analytics-row" key={item.label}><div><span>{item.label}</span><strong>{item.count}</strong></div><div className="tm-owner-analytics-track"><i style={{width:(item.count/maxApps*100)+'%'}}/></div></div>)}</section>
+                              <section className="tm-platform-settings-group"><h3>Support tickets</h3>{ticketStatuses.map(item=><div className="tm-owner-analytics-row" key={item.label}><div><span>{item.label}</span><strong>{item.count}</strong></div><div className="tm-owner-analytics-track"><i style={{width:(item.count/maxTickets*100)+'%'}}/></div></div>)}</section>
+                              <section className="tm-platform-settings-group"><h3>Global reach</h3><div className="tm-owner-list-row"><strong>Enabled countries</strong><span>{(platformSettings.enabled_countries || ['IN']).length}</span></div><div className="tm-owner-list-row"><strong>Default country</strong><span>{platformSettings.default_country || 'IN'}</span></div><div className="tm-owner-list-row"><strong>Default currency</strong><span>{platformSettings.default_currency || 'INR'}</span></div><p className="tm-display-settings-note">Country counts reflect the current platform settings; user-by-country analytics need country fields on profile records.</p></section>
+                            </div>
+                          </>;
+                        })()}
+                      </article>
+                    )}
+
+                    {ownerSection === 'activity' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading"><div><h2>Live Platform Activity</h2><p>Recent events assembled from loaded profile, booking, companion, support and safety records.</p></div><button type="button" onClick={loadAdminData} disabled={dataLoading}>Refresh activity</button></div>
+                        {(() => {
+                          const events = [
+                            ...adminUsers.map(item=>({id:'user-'+item.id,type:'New profile',name:item.full_name || 'TimeMate member',date:item.created_at,detail:item.city || 'City not provided'})),
+                            ...adminBookings.map(item=>({id:'booking-'+item.id,type:'Booking '+(item.status || 'updated'),name:'Booking '+String(item.id).slice(0,8),date:item.created_at,detail:formatCurrency(item.total_amount)})),
+                            ...adminApplications.map(item=>({id:'companion-'+item.id,type:'Companion application · '+(item.status || 'submitted'),name:adminUsers.find(person=>person.id===item.user_id)?.full_name || 'Companion applicant',date:item.created_at,detail:item.city || 'City not provided'})),
+                            ...adminSupportTickets.map(item=>({id:'support-'+item.id,type:'Support ticket · '+(item.status || 'open'),name:item.subject || 'Support request',date:item.created_at,detail:item.category || 'Support'})),
+                            ...adminSafetyReports.map(item=>({id:'safety-'+item.id,type:'Safety report · '+(item.status || 'open'),name:item.category || 'Safety report',date:item.created_at,detail:item.priority || 'Normal priority'}))
+                          ].filter(item=>item.date).sort((a,b)=>new Date(b.date).getTime()-new Date(a.date).getTime()).slice(0,40);
+                          return events.length ? events.map(item=><div className="tm-owner-list-row tm-owner-activity-row" key={item.id}><div><strong>{item.type}</strong><small>{item.name} · {item.detail}</small></div><time>{formatDate(item.date)}</time></div>) : <p className="tm-owner-empty">No timestamped activity records are available yet.</p>;
+                        })()}
+                      </article>
+                    )}
+
+                    {ownerSection === 'reports' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading"><div><h2>Reports & Security</h2><p>Review reports and the current access-control signals available to the dashboard.</p></div><span className="tm-owner-count">Restricted access</span></div>
+                        <div className="tm-owner-metrics">
+                          <article className="tm-owner-metric"><span>Active safety reports</span><strong>{adminSafetyReports.filter(item=>['open','investigating'].includes(item.status)).length}</strong><small>Open or under investigation</small></article>
+                          <article className="tm-owner-metric"><span>Pending identity checks</span><strong>{adminVerifications.filter(item=>item.status==='pending').length}</strong><small>Awaiting verification review</small></article>
+                          <article className="tm-owner-metric"><span>Open support tickets</span><strong>{adminSupportTickets.filter(item=>!['resolved','closed'].includes(item.status)).length}</strong><small>Member support queue</small></article>
+                          <article className="tm-owner-metric"><span>Suspended companions</span><strong>{adminApplications.filter(item=>item.status==='suspended').length}</strong><small>Current application status</small></article>
+                        </div>
+                        <div className="tm-owner-grid-two">
+                          <section className="tm-platform-settings-group"><h3>Security controls</h3><div className="tm-owner-list-row"><strong>Owner dashboard access</strong><StatusBadge status={isAdmin?'active':'blocked'}/></div><div className="tm-owner-list-row"><strong>Admin authorization</strong><span>Server RPC check</span></div><div className="tm-owner-list-row"><strong>Database row-level security</strong><span>Not re-audited in this screen</span></div><p className="tm-display-settings-note">This panel does not claim that every RLS policy or function is secure. Run a separate database security audit to verify those controls.</p></section>
+                          <section className="tm-platform-settings-group"><h3>Open report queues</h3><div className="tm-owner-list-row"><div><strong>Safety & verification</strong><small>Investigate reports and identity submissions</small></div><button type="button" onClick={()=>setOwnerSection('safety')}>Open →</button></div><div className="tm-owner-list-row"><div><strong>Member support</strong><small>Complaints and service requests</small></div><button type="button" onClick={()=>setOwnerSection('support')}>Open →</button></div><div className="tm-owner-list-row"><div><strong>Account management</strong><small>Review and manage member accounts</small></div><button type="button" onClick={()=>setOwnerSection('users')}>Open →</button></div></section>
+                        </div>
+                      </article>
+                    )}
+
+                    {ownerSection === 'quickactions' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading"><div><h2>Quick Actions</h2><p>Shortcuts to existing Owner controls. Each action opens its full management screen.</p></div></div>
+                        <div className="tm-owner-quick-grid">
+                          {[
+                            ['Users','users','Manage member accounts'],
+                            ['Companions','companions','Review applications and verification'],
+                            ['Bookings','bookings','Open booking records'],
+                            ['Revenue & Finance','finance','View verified payment totals'],
+                            ['Payouts','payouts','Review companion payout requests'],
+                            ['Countries','countries','Manage enabled countries and currencies'],
+                            ['Activities','activities','Edit activity categories'],
+                            ['Safety','safety','Review reports and identity checks'],
+                            ['Support','support','Respond to member requests'],
+                            ['Platform Settings','settings','Manage website configuration']
+                          ].map(([label,id,description])=><button type="button" className="tm-owner-quick-action" key={id} onClick={()=>setOwnerSection(id)}><strong>{label}</strong><small>{description}</small><span>Open section →</span></button>)}
+                        </div>
+                      </article>
                     )}
 
                     {ownerSection === 'users' && (
