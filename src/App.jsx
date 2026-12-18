@@ -4123,6 +4123,23 @@ export default function App() {
           </div>
         </header>
 
+        {publicLoginOpen && authMode === 'login' && (
+          <nav className="tm-front-discovery" aria-label="Explore TimeMate before login">
+            <button type="button" onClick={() => { setPublicLoginOpen(false); setAuthMode('login'); }}>
+              <Compass size={19} /><span>About Us</span>
+            </button>
+            <button type="button" onClick={() => { setPublicLoginOpen(false); setAuthMode('login'); }}>
+              <CalendarDays size={19} /><span>How It Works</span>
+            </button>
+            <button type="button" onClick={() => { setPublicLoginOpen(false); setAuthMode('login'); }}>
+              <Users size={19} /><span>Community</span>
+            </button>
+            <button type="button" onClick={() => { setPublicLoginOpen(false); setAuthMode('login'); }}>
+              <ShieldCheck size={19} /><span>Safety</span>
+            </button>
+          </nav>
+        )}
+
         {!publicLoginOpen && authMode === 'login' && (
           <main className="tm-public-landing">
             <section className="tm-public-hero tm-luxury-hero" id="home">
