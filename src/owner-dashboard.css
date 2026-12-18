@@ -394,3 +394,34 @@
   .tm-owner-metric strong { font-size: 18px !important; }
   .tm-owner-side-link { padding: 7px 8px !important; font-size: 9px !important; }
 }
+
+/* Owner dashboard additions: analytics, live activity, security and quick actions */
+.tm-owner-analytics-row { display:grid; gap:7px; margin:12px 0; }
+.tm-owner-analytics-row>div:first-child { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.tm-owner-analytics-row span { color:#bdc9e2; font-size:12px; font-weight:750; text-transform:capitalize; }
+.tm-owner-analytics-row strong { color:#f5f4ff; font-size:12px; font-weight:900; }
+.tm-owner-analytics-track { height:8px; overflow:hidden; border-radius:99px; background:rgba(125,139,190,.18); }
+.tm-owner-analytics-track i { display:block; height:100%; min-width:0; border-radius:99px; background:linear-gradient(90deg,#397fe8,#9a65f3); box-shadow:0 0 12px rgba(133,91,255,.36); }
+.tm-owner-activity-row { align-items:center; gap:12px; }
+.tm-owner-activity-row time { flex:0 0 auto; color:#aebbd5; font-size:10px; white-space:nowrap; }
+.tm-owner-quick-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:14px; }
+.tm-owner-quick-action {
+  display:flex; flex-direction:column; align-items:flex-start; gap:7px;
+  min-width:0; padding:14px; text-align:left; cursor:pointer;
+  color:#eef1ff; background:linear-gradient(145deg,rgba(23,34,67,.96),rgba(11,18,39,.96));
+  border:1px solid rgba(131,112,238,.34); border-radius:14px;
+  box-shadow:inset 0 1px rgba(255,255,255,.05);
+}
+.tm-owner-quick-action strong { color:#f8f7ff; font-size:13px; font-weight:850; }
+.tm-owner-quick-action small { color:#aebbd5; font-size:10px; line-height:1.45; }
+.tm-owner-quick-action span { color:#b99dff; font-size:10px; font-weight:850; }
+.tm-owner-quick-action:hover { border-color:rgba(177,145,255,.75); transform:translateY(-1px); }
+@media(max-width:760px) {
+  .tm-owner-quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .tm-owner-quick-action { padding:10px; border-radius:11px; }
+  .tm-owner-quick-action strong { font-size:11px; }
+  .tm-owner-quick-action small,.tm-owner-quick-action span { font-size:9px; }
+  .tm-owner-analytics-row span,.tm-owner-analytics-row strong { font-size:10px; }
+  .tm-owner-activity-row { align-items:flex-start; }
+  .tm-owner-activity-row time { font-size:9px; }
+}
