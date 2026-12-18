@@ -1182,7 +1182,7 @@ export default function App() {
     if (activeTab === 'my-work' && isStaff && staffSection) loadStaffSection(staffSection);
     if (activeTab === 'admin' && isAdmin && ownerSection === 'staff') loadAdminStaff().catch(err => setError(getErrorMessage(err)));
     if (activeTab === 'admin' && isAdmin && ownerSection === 'work') loadAdminTasks().catch(err => setError(getErrorMessage(err)));
-    if (activeTab === 'my-work' && isStaff) loadMyAdminTasks().catch(err => setError(getErrorMessage(err)));
+    if (activeTab === 'my-work' && isStaff && (staffPermissions.includes('work.view') || staffPermissions.includes('work.manage'))) loadMyAdminTasks().catch(err => setError(getErrorMessage(err)));
   }, [activeTab, isAdmin, isStaff, ownerSection, adminUsers.length, staffSection, staffPermissions.join('|')]);
 
   const loadProfile = useCallback(async () => {
@@ -3754,7 +3754,7 @@ export default function App() {
   }
 
   async function loadMyAdminTasks() {
-    if (!user?.id || !isStaff) return;
+    if (!user?.id || !isStaff || !(staffPermissions.includes('work.view') || staffPermissions.includes('work.manage'))) return;
     const { data, error: taskError } = await supabase.from('timemate_admin_tasks').select('*').order('due_at', { ascending: true });
     if (taskError) throw taskError;
     setMyAdminTasks(data || []);
