@@ -8062,3 +8062,62 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
     font-size: 10px;
   }
 }
+
+
+/* Front-page discovery shortcuts: keep the app-style login while exposing public information. */
+.tm-front-discovery {
+  width: min(760px, calc(100% - 28px));
+  margin: 14px auto 20px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.tm-front-discovery button {
+  min-width: 0;
+  min-height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 6px;
+  border: 1px solid rgba(145, 135, 255, .34);
+  border-radius: 15px;
+  color: #f4f2ff;
+  background: linear-gradient(145deg, rgba(31, 34, 58, .96), rgba(15, 18, 32, .96));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .2);
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: border-color .18s ease, transform .18s ease, background .18s ease;
+}
+.tm-front-discovery button svg {
+  color: #a99cff;
+  flex-shrink: 0;
+}
+.tm-front-discovery button:hover,
+.tm-front-discovery button:focus-visible {
+  border-color: #9b8cff;
+  background: linear-gradient(145deg, rgba(52, 45, 91, .98), rgba(20, 24, 43, .98));
+  transform: translateY(-2px);
+  outline: none;
+}
+.tm-front-discovery button span {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+@media (max-width: 420px) {
+  .tm-front-discovery {
+    width: calc(100% - 22px);
+    gap: 7px;
+    margin: 10px auto 15px;
+  }
+  .tm-front-discovery button {
+    min-height: 66px;
+    padding: 8px 3px;
+    border-radius: 12px;
+    font-size: 10px;
+    gap: 5px;
+  }
+  .tm-front-discovery button svg { width: 18px; height: 18px; }
+}
