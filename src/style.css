@@ -8306,3 +8306,151 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
   .tm-auth-page::before { top: 24%; left: -32px; }
   .tm-auth-page::after { right: -35px; bottom: 12%; }
 }
+
+
+/* Compact translucent login glass card — preserve the discovery icons and blue backdrop. */
+.tm-auth-page .tm-glass-auth-layout {
+  width: min(370px, calc(100% - 34px)) !important;
+  min-height: 0 !important;
+  padding: 10px 0 24px !important;
+  margin: 0 auto !important;
+  align-items: center !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-auth-card {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 370px !important;
+  padding: 19px 19px 16px !important;
+  border: 1px solid rgba(145, 190, 255, .48) !important;
+  border-top: 2px solid rgba(160, 133, 255, .95) !important;
+  border-radius: 20px !important;
+  color: #f7f9ff !important;
+  background: rgba(28, 43, 75, .31) !important;
+  box-shadow: 0 14px 42px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255,255,255,.13) !important;
+  backdrop-filter: blur(27px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(27px) saturate(145%) !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-auth-heading {
+  margin: 0 0 12px !important;
+  text-align: center !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-auth-heading .tm-logo-large { display: none !important; }
+.tm-auth-page .tm-glass-auth-layout .tm-auth-heading h2 {
+  margin: 0 0 5px !important;
+  color: #fff !important;
+  font-size: 21px !important;
+  line-height: 1.2 !important;
+  font-weight: 900 !important;
+  text-shadow: 0 1px 12px rgba(83, 155, 255, .45) !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-auth-heading p {
+  margin: 0 !important;
+  color: #e2eaff !important;
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+  font-weight: 650 !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-auth-method-tabs {
+  gap: 6px !important;
+  padding: 4px !important;
+  margin: 0 0 12px !important;
+  border: 1px solid rgba(190, 211, 255, .24) !important;
+  border-radius: 13px !important;
+  background: rgba(7, 13, 28, .28) !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-auth-method-tabs button {
+  min-height: 39px !important;
+  padding: 6px 8px !important;
+  border-radius: 9px !important;
+  color: #f2f6ff !important;
+  background: rgba(255,255,255,.055) !important;
+  border: 1px solid rgba(220,232,255,.19) !important;
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+  font-weight: 850 !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-auth-method-tabs button.active {
+  color: #fff !important;
+  background: linear-gradient(120deg, rgba(102,75,215,.58), rgba(20,116,225,.45)) !important;
+  border-color: rgba(183,164,255,.8) !important;
+  box-shadow: 0 0 16px rgba(100,119,255,.2) !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-form {
+  display: flex !important;
+  gap: 6px !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-form label {
+  margin: 3px 0 1px !important;
+  color: #fff !important;
+  font-size: 11px !important;
+  font-weight: 850 !important;
+  text-shadow: 0 1px 8px rgba(0,0,0,.4) !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-input {
+  min-height: 41px !important;
+  height: 41px !important;
+  padding: 8px 11px !important;
+  border-radius: 10px !important;
+  color: #fff !important;
+  background: rgba(8, 17, 35, .30) !important;
+  border: 1px solid rgba(190, 216, 255, .4) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 1px 7px rgba(0,0,0,.12) !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-input::placeholder {
+  color: rgba(235,243,255,.72) !important;
+  font-weight: 600 !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-form .tm-btn,
+.tm-auth-page .tm-glass-auth-layout .tm-form button[type="submit"] {
+  min-height: 43px !important;
+  height: 43px !important;
+  margin-top: 8px !important;
+  border-radius: 11px !important;
+  color: #fff !important;
+  background: linear-gradient(110deg, #5743c9, #286fdb 55%, #7653db) !important;
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  letter-spacing: .25px !important;
+  box-shadow: 0 7px 19px rgba(47,91,210,.28) !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-auth-switch {
+  margin-top: 9px !important;
+  color: #f4f7ff !important;
+  font-size: 11px !important;
+  font-weight: 750 !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-auth-switch button {
+  color: #c8baff !important;
+  font-size: 11px !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 10px rgba(150,130,255,.3) !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-auth-legal {
+  margin-top: 9px !important;
+  color: rgba(239,245,255,.78) !important;
+  font-size: 9px !important;
+  line-height: 1.4 !important;
+  font-weight: 650 !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-form-hint {
+  color: #e2ebff !important;
+  font-size: 10px !important;
+  font-weight: 650 !important;
+}
+.tm-auth-page .tm-glass-auth-layout .tm-alert {
+  color: #fff !important;
+  background: rgba(15, 28, 54, .48) !important;
+  border-color: rgba(170, 200, 255, .36) !important;
+}
+@media (max-width: 520px) {
+  .tm-auth-page .tm-glass-auth-layout {
+    width: min(370px, calc(100% - 34px)) !important;
+    padding: 8px 0 20px !important;
+  }
+  .tm-auth-page .tm-glass-auth-layout .tm-auth-card {
+    padding: 17px 16px 14px !important;
+    border-radius: 18px !important;
+  }
+}
