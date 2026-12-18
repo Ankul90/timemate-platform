@@ -484,6 +484,11 @@ export default function App() {
   const [adminStaff, setAdminStaff] = useState([]);
   const [staffDraft, setStaffDraft] = useState({ userId: '', displayRole: 'Support Executive', department: 'Customer Support', permissions: [] });
   const [staffSaving, setStaffSaving] = useState(false);
+  const [isStaff, setIsStaff] = useState(false);
+  const [myAdminTasks, setMyAdminTasks] = useState([]);
+  const [adminTasks, setAdminTasks] = useState([]);
+  const [taskDraft, setTaskDraft] = useState({ title: '', description: '', department: 'General', priority: 'normal', assignedTo: '', dueAt: '' });
+  const [taskSaving, setTaskSaving] = useState(false);
 
   const [adminApplications, setAdminApplications] = useState([]);
   const [adminBookings, setAdminBookings] = useState([]);
@@ -1133,10 +1138,27 @@ export default function App() {
   ========================================== */
 
   useEffect(() => {
-    if (activeTab === 'admin' && isAdmin && ownerSection === 'staff') {
-      loadAdminStaff().catch(err => setError(getErrorMessage(err)));
-    }
-  }, [activeTab, isAdmin, ownerSection, adminUsers.length]);
+    if (!user?.id) { setIsStaff(false); setMyAdminTasks([]); return; }
+    let cancelled = false;
+    (async () => {
+      const { data, error: staffError } = await supabase.from('timemate_admin_staff').select('user_id,is_active,display_role,department').eq('user_id', user.id).maybeSingle();
+      if (cancelled) return;
+      if (staffError) { console.warn('Staff access check:', staffError.message); setIsStaff(false); return; }
+      const active = Boolean(data?.is_active); setIsStaff(active);
+      if (active) {
+        const { data: tasks, error: taskError } = await supabase.from('timemate_admin_tasks').select('*').order('due_at', { ascending: true });
+        if (!cancelled && !taskError) setMyAdminTasks(tasks || []);
+        if (taskError) console.warn('Staff tasks could not be loaded:', taskError.message);
+      } else setMyAdminTasks([]);
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (activeTab === 'admin' && isAdmin && ownerSection === 'staff') loadAdminStaff().catch(err => setError(getErrorMessage(err)));
+    if (activeTab === 'admin' && isAdmin && ownerSection === 'work') loadAdminTasks().catch(err => setError(getErrorMessage(err)));
+    if (activeTab === 'my-work' && isStaff) loadMyAdminTasks().catch(err => setError(getErrorMessage(err)));
+  }, [activeTab, isAdmin, isStaff, ownerSection, adminUsers.length]);
 
   const loadProfile = useCallback(async () => {
     if (!user?.id) return null;
@@ -3605,6 +3627,45 @@ export default function App() {
   ========================================== */
 
 
+  async function loadAdminTasks() {
+    if (!isAdmin) return;
+    const { data, error: taskError } = await supabase.from('timemate_admin_tasks').select('*').order('created_at', { ascending: false });
+    if (taskError) throw taskError;
+    setAdminTasks(data || []);
+  }
+  async function loadMyAdminTasks() {
+    if (!user?.id || !isStaff) return;
+    const { data, error: taskError } = await supabase.from('timemate_admin_tasks').select('*').order('due_at', { ascending: true });
+    if (taskError) throw taskError;
+    setMyAdminTasks(data || []);
+  }
+  async function createAdminTask(event) {
+    event.preventDefault();
+    if (!isAdmin || !taskDraft.assignedTo) return;
+    setTaskSaving(true); setError(''); setSuccess('');
+    try {
+      const { error: assignError } = await supabase.rpc('timemate_assign_admin_task', {
+        p_title: taskDraft.title, p_description: taskDraft.description, p_department: taskDraft.department,
+        p_priority: taskDraft.priority, p_assigned_to: taskDraft.assignedTo,
+        p_due_at: taskDraft.dueAt ? new Date(taskDraft.dueAt).toISOString() : null
+      });
+      if (assignError) throw assignError;
+      setTaskDraft({ title: '', description: '', department: 'General', priority: 'normal', assignedTo: '', dueAt: '' });
+      await loadAdminTasks(); setSuccess('Task assigned successfully.');
+    } catch (err) { setError(getErrorMessage(err)); }
+    finally { setTaskSaving(false); }
+  }
+  async function updateMyAdminTask(task, status) {
+    if (!isStaff || !task || !['in_progress','blocked','completed'].includes(status)) return;
+    const progress = status === 'completed' ? 100 : status === 'in_progress' ? Math.max(10, task.progress_percent || 0) : (task.progress_percent || 0);
+    const { error: updateError } = await supabase.from('timemate_admin_tasks').update({
+      status, progress_percent: progress, updated_at: new Date().toISOString(),
+      ...(status === 'in_progress' && !task.started_at ? { started_at: new Date().toISOString() } : {}),
+      ...(status === 'completed' ? { completed_at: new Date().toISOString() } : {})
+    }).eq('id', task.id);
+    if (updateError) { setError(getErrorMessage(updateError)); return; }
+    await loadMyAdminTasks(); setSuccess('Task progress updated.');
+  }
   async function loadAdminStaff() {
     if (!isAdmin) return;
     const [{ data: staffRows, error: staffError }, { data: permissionRows, error: permissionError }] = await Promise.all([
@@ -4439,13 +4500,8 @@ export default function App() {
     { id: 'settings', label: uiText.settings, icon: Settings }
   ];
 
-  if (isAdmin) {
-    navigation.push({
-      id: 'admin',
-      label: 'Admin Dashboard',
-      icon: Settings
-    });
-  }
+  if (isStaff && !isAdmin) navigation.push({ id: 'my-work', label: 'My Work', icon: Activity });
+  if (isAdmin) navigation.push({ id: 'admin', label: 'Admin Dashboard', icon: Settings });
 
   const displayName =
     profile?.full_name ||
@@ -6641,6 +6697,15 @@ export default function App() {
         {/* =================================
             OWNER / SUPER ADMIN CONTROL CENTER
         ================================= */}
+        {activeTab === 'my-work' && isStaff && (
+          <section className="tm-owner-dashboard tm-staff-workspace">
+            <div className="tm-owner-topbar"><div><span className="tm-owner-eyebrow">TIMEMATE · STAFF WORKSPACE</span><h1>My Work</h1><p>Only tasks assigned to your account are shown here.</p></div><button className="tm-btn tm-btn-secondary" onClick={loadMyAdminTasks}>Refresh tasks</button></div>
+            <div className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Assigned Tasks</h2><p>Update your own progress. You cannot view another staff member’s tasks.</p></div><span className="tm-owner-count">{myAdminTasks.length} tasks</span></div>
+              {myAdminTasks.length===0 ? <p className="tm-owner-empty">No tasks assigned to you yet.</p> : myAdminTasks.map(task=><article className="tm-support-ticket" key={task.id}><div className="tm-owner-panel-heading"><div><h3>{task.title}</h3><p>{task.department} · {task.priority.toUpperCase()}</p></div><StatusBadge status={task.status}/></div><p>{task.description || 'No additional instructions.'}</p><small>Deadline: {task.due_at ? formatDateTime(task.due_at) : 'Not set'} · Progress: {task.progress_percent}%</small><div className="tm-owner-row-actions"><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'in_progress')}>Start / Continue</button><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'blocked')}>Mark Blocked</button><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'completed')}>Complete</button></div></article>)}
+            </div>
+          </section>
+        )}
+
         {activeTab === 'admin' && (
           <section className="tm-owner-dashboard">
             {!isAdmin ? (
@@ -6675,6 +6740,7 @@ export default function App() {
                       ['reports','Reports & Security','Reports'],
                       ['quickactions','Quick Actions','Actions'],
                       ['staff','Staff & Permissions','Staff'],
+                      ['work','Work Management','Tasks'],
 
                       ['users','Users','Users'],
                       ['companions','Companions','Companions'],
@@ -6880,6 +6946,26 @@ export default function App() {
                           </div>
                         ))}
                         <p className="tm-display-settings-note">Staff permission records and Owner-only assignment are stored securely. The separate staff dashboard and permission-enforced access across all existing data actions are still being integrated; do not treat staff as active dashboard operators yet.</p>
+                      </article>
+                    )}
+
+                    {ownerSection === 'work' && (
+                      <article className="tm-owner-panel">
+                        <div className="tm-owner-panel-heading"><div><h2>Work Management</h2><p>Assign separate tasks, deadlines and priorities to active staff. Staff can update only their own task progress.</p></div><span className="tm-owner-count">{adminTasks.length} tasks</span></div>
+                        <form className="tm-owner-staff-form" onSubmit={createAdminTask}>
+                          <h3>Create and assign task</h3>
+                          <label>Task title</label><input className="tm-input" required minLength={3} maxLength={140} value={taskDraft.title} onChange={e=>setTaskDraft(v=>({...v,title:e.target.value}))}/>
+                          <label>Description / instructions</label><textarea className="tm-input" rows={3} value={taskDraft.description} onChange={e=>setTaskDraft(v=>({...v,description:e.target.value}))}/>
+                          <div className="tm-owner-staff-fields">
+                            <div><label>Department</label><input className="tm-input" value={taskDraft.department} onChange={e=>setTaskDraft(v=>({...v,department:e.target.value}))}/></div>
+                            <div><label>Assign to active staff</label><select className="tm-input" required value={taskDraft.assignedTo} onChange={e=>setTaskDraft(v=>({...v,assignedTo:e.target.value}))}><option value="">Choose staff</option>{adminStaff.filter(s=>s.is_active).map(s=><option key={s.user_id} value={s.user_id}>{s.profile?.full_name || s.profile?.login_id || s.user_id.slice(0,8)} · {s.department}</option>)}</select></div>
+                            <div><label>Priority</label><select className="tm-input" value={taskDraft.priority} onChange={e=>setTaskDraft(v=>({...v,priority:e.target.value}))}><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>
+                            <div><label>Deadline</label><input className="tm-input" type="datetime-local" value={taskDraft.dueAt} onChange={e=>setTaskDraft(v=>({...v,dueAt:e.target.value}))}/></div>
+                          </div>
+                          <button className="tm-btn tm-btn-primary" type="submit" disabled={taskSaving || !taskDraft.assignedTo}>{taskSaving ? 'Assigning…' : 'Assign Task'}</button>
+                        </form>
+                        <div className="tm-owner-panel-heading"><div><h3>Task tracker</h3><p>Live status of assigned work.</p></div></div>
+                        {adminTasks.length===0 ? <p className="tm-owner-empty">No tasks assigned yet.</p> : adminTasks.map(task=><div className="tm-owner-staff-row" key={task.id}><div><strong>{task.title}</strong><small>{task.department} · {task.priority.toUpperCase()} · Due {task.due_at ? formatDateTime(task.due_at) : 'not set'}</small><small>{task.description || 'No extra instructions'} · Progress {task.progress_percent}%</small></div><StatusBadge status={task.status}/></div>)}
                       </article>
                     )}
 
