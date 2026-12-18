@@ -51,6 +51,7 @@ import { enableTimeMatePush, listenTimeMatePush } from './lib/firebase-messaging
 import './style.css';
 import './owner-dashboard.css';
 import TimeMateAIAssistant from './TimeMateAIAssistant.jsx';
+import ProfileAccountSettings from './components/ProfileAccountSettings.jsx';
 
 /* ==========================================
    TIMEMATE CONFIGURATION
@@ -6453,6 +6454,16 @@ export default function App() {
             PERSONAL SETTINGS
         ================================= */}
         {activeTab === 'settings' && (
+          <ProfileAccountSettings
+            user={user}
+            profile={profile}
+            onEditProfile={() => setActiveTab('profile')}
+            onError={setError}
+            onSuccess={setSuccess}
+            t={t}
+            getErrorMessage={getErrorMessage}
+          />
+
           <section className="tm-content-card tm-personal-settings-page">
             <div className="tm-section-heading">
               <div>
