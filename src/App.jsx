@@ -485,6 +485,7 @@ export default function App() {
   const [staffDraft, setStaffDraft] = useState({ userId: '', displayRole: 'Support Executive', department: 'Customer Support', permissions: [] });
   const [staffSaving, setStaffSaving] = useState(false);
   const [isStaff, setIsStaff] = useState(false);
+  const [staffCanManageWork, setStaffCanManageWork] = useState(false);
   const [myAdminTasks, setMyAdminTasks] = useState([]);
   const [adminTasks, setAdminTasks] = useState([]);
   const [taskDraft, setTaskDraft] = useState({ title: '', description: '', department: 'General', priority: 'normal', assignedTo: '', dueAt: '' });
@@ -1144,8 +1145,15 @@ export default function App() {
       const { data, error: staffError } = await supabase.from('timemate_admin_staff').select('user_id,is_active,display_role,department').eq('user_id', user.id).maybeSingle();
       if (cancelled) return;
       if (staffError) { console.warn('Staff access check:', staffError.message); setIsStaff(false); return; }
-      const active = Boolean(data?.is_active); setIsStaff(active);
-      if (active) {
+      const active = Boolean(data?.is_active);
+      const { data: permissions, error: permissionError } = await supabase.from('timemate_admin_staff_permissions').select('permission_key').eq('user_id', user.id);
+      if (cancelled) return;
+      if (permissionError) { console.warn('Staff permissions:', permissionError.message); setIsStaff(false); return; }
+      const permissionKeys = (permissions || []).map(item => item.permission_key);
+      const canViewWork = permissionKeys.includes('work.view') || permissionKeys.includes('work.manage');
+      setIsStaff(active && canViewWork);
+      setStaffCanManageWork(active && permissionKeys.includes('work.manage'));
+      if (active && canViewWork) {
         const { data: tasks, error: taskError } = await supabase.from('timemate_admin_tasks').select('*').order('due_at', { ascending: true });
         if (!cancelled && !taskError) setMyAdminTasks(tasks || []);
         if (taskError) console.warn('Staff tasks could not be loaded:', taskError.message);
@@ -3629,6 +3637,7 @@ export default function App() {
 
   async function loadAdminTasks() {
     if (!isAdmin) return;
+    await loadAdminStaff();
     const { data, error: taskError } = await supabase.from('timemate_admin_tasks').select('*').order('created_at', { ascending: false });
     if (taskError) throw taskError;
     setAdminTasks(data || []);
@@ -6701,7 +6710,7 @@ export default function App() {
           <section className="tm-owner-dashboard tm-staff-workspace">
             <div className="tm-owner-topbar"><div><span className="tm-owner-eyebrow">TIMEMATE · STAFF WORKSPACE</span><h1>My Work</h1><p>Only tasks assigned to your account are shown here.</p></div><button className="tm-btn tm-btn-secondary" onClick={loadMyAdminTasks}>Refresh tasks</button></div>
             <div className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Assigned Tasks</h2><p>Update your own progress. You cannot view another staff member’s tasks.</p></div><span className="tm-owner-count">{myAdminTasks.length} tasks</span></div>
-              {myAdminTasks.length===0 ? <p className="tm-owner-empty">No tasks assigned to you yet.</p> : myAdminTasks.map(task=><article className="tm-support-ticket" key={task.id}><div className="tm-owner-panel-heading"><div><h3>{task.title}</h3><p>{task.department} · {task.priority.toUpperCase()}</p></div><StatusBadge status={task.status}/></div><p>{task.description || 'No additional instructions.'}</p><small>Deadline: {task.due_at ? formatDateTime(task.due_at) : 'Not set'} · Progress: {task.progress_percent}%</small><div className="tm-owner-row-actions"><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'in_progress')}>Start / Continue</button><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'blocked')}>Mark Blocked</button><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'completed')}>Complete</button></div></article>)}
+              {myAdminTasks.length===0 ? <p className="tm-owner-empty">No tasks assigned to you yet.</p> : myAdminTasks.map(task=><article className="tm-support-ticket" key={task.id}><div className="tm-owner-panel-heading"><div><h3>{task.title}</h3><p>{task.department} · {task.priority.toUpperCase()}</p></div><StatusBadge status={task.status}/></div><p>{task.description || 'No additional instructions.'}</p><small>Deadline: {task.due_at ? formatDateTime(task.due_at) : 'Not set'} · Progress: {task.progress_percent}%</small>{staffCanManageWork && <div className="tm-owner-row-actions"><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'in_progress')}>Start / Continue</button><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'blocked')}>Mark Blocked</button><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'completed')}>Complete</button></div>}</article>)}
             </div>
           </section>
         )}
@@ -6922,7 +6931,7 @@ export default function App() {
                               ['Finance','finance.view','finance.manage'],['Payouts','payouts.view','payouts.manage'],
                               ['Countries & Currencies','countries.view','countries.manage'],['Activities','activities.view','activities.manage'],
                               ['Safety & Verification','safety.view','safety.manage'],['Support','support.view','support.manage'],
-                              ['Reports','reports.view'],['Platform Settings','settings.manage']
+                              ['Reports','reports.view'],['Work Management','work.view','work.manage'],['Platform Settings','settings.view','settings.manage']
                             ].map(([label,viewKey,manageKey])=>(
                               <section className="tm-owner-permission-item" key={label}>
                                 <strong>{label}</strong>
@@ -7419,7 +7428,8 @@ export default function App() {
             { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
             { id: 'payouts', icon: Wallet, label: 'Wallet' },
             { id: 'chat', icon: MessageCircle, label: 'Chat' },
-            { id: 'profile', icon: User, label: 'Profile' }
+            { id: 'profile', icon: User, label: 'Profile' },
+            ...(isStaff ? [{ id: 'my-work', icon: Activity, label: 'My Work' }] : [])
           ].map((item) => {
             const Icon = item.icon;
   
