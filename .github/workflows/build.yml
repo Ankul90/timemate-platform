@@ -1,10 +1,12 @@
 name: TimeMate build check
+# Run the production build for the current quality-gate branch before release.
 
 on:
   push:
     branches:
       - main
       - ui-final-review
+      - quality-gate-20261218
   pull_request:
     branches:
       - main
