@@ -6454,6 +6454,7 @@ export default function App() {
             PERSONAL SETTINGS
         ================================= */}
         {activeTab === 'settings' && (
+          <>
           <ProfileAccountSettings
             user={user}
             profile={profile}
@@ -6588,6 +6589,7 @@ export default function App() {
               </button>
             </section>
           </section>
+          </>
         )}
 
         {/* =================================
