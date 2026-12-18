@@ -996,26 +996,15 @@ export default function App() {
     };
 
     translateElement(root);
-    // Observe only newly inserted UI. Watching every text/attribute mutation
-    // causes repeated DOM work during React renders and can freeze slower devices.
+    // Translate newly mounted UI only. Text and attribute mutations are
+    // intentionally not observed here: React owns those updates, and observing
+    // every mutation can cause unnecessary work on slower mobile devices.
     const observer = new MutationObserver((records) => {
       records.forEach((record) => {
         record.addedNodes.forEach(translateAddedNode);
       });
     });
-    // Observe inserted UI only. Character-data observation makes React's
-    // frequent text updates trigger repeated translation work and can freeze
-    // the browser on slower devices.
-    observer.observe(root, {
-      childList: true,
-      subtree: true,
-      // React often updates an existing text node or an input placeholder
-      // without inserting a new element. Observe those updates too so the
-      // selected Hindi/English language stays consistent across navigation.
-      characterData: true,
-      attributes: true,
-      attributeFilter: ['placeholder', 'title', 'aria-label']
-    });
+    observer.observe(root, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [uiLanguage]);
 
