@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - ui-final-review
+      - quality-gate-20261218
   pull_request:
     branches:
       - main
