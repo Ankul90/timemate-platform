@@ -1154,6 +1154,17 @@ export default function App() {
       if (cancelled) return;
       if (permissionError) { console.warn('Staff permissions:', permissionError.message); setIsStaff(false); return; }
       const permissionKeys = (permissions || []).map(item => item.permission_key);
+      const sectionAccess = [
+        ['overview','overview.view'],['analytics','analytics.view'],['activity','activity.view'],['reports','reports.view'],
+        ['users','users.view','users.manage'],['companions','companions.view','companions.manage'],
+        ['bookings','bookings.view','bookings.manage'],['chats','chats.view','chats.manage'],
+        ['finance','finance.view','finance.manage'],['payouts','payouts.view','payouts.manage'],
+        ['countries','countries.view','countries.manage'],['activities','activities.view','activities.manage'],
+        ['safety','safety.view','safety.manage'],['support','support.view','support.manage'],
+        ['settings','settings.view','settings.manage'],['work','work.view','work.manage']
+      ];
+      const firstAllowed = sectionAccess.find(item => item.slice(1).some(key => permissionKeys.includes(key)));
+      if (firstAllowed && !sectionAccess.some(item => item[0] === staffSection && item.slice(1).some(key => permissionKeys.includes(key)))) setStaffSection(firstAllowed[0]);
       const canViewWork = permissionKeys.includes('work.view') || permissionKeys.includes('work.manage');
       setStaffPermissions(active ? permissionKeys : []);
       setIsStaff(active && permissionKeys.length > 0);
