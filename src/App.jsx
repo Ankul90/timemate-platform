@@ -3692,8 +3692,25 @@ export default function App() {
         if (note===null) return;
         args={p_report_id:row.id,p_status:action || 'investigating',p_note:note};
       }
-      const {error: actionError}=await supabase.rpc(rpcBySection[staffSection],args);
-      if(actionError) throw actionError;
+      if (['countries','activities','settings'].includes(staffSection)) {
+        const required = staffSection==='countries'?'countries.manage':staffSection==='activities'?'activities.manage':'settings.manage';
+        if (!staffPermissions.includes(required)) throw new Error('Manage permission is not assigned for this section.');
+        let key = staffSection==='countries'?'enabled_countries':staffSection==='activities'?'activity_categories':window.prompt('Setting key (site_name, support_email, maintenance_mode, allow_new_signups, public_feed_enabled, allow_companion_applications, require_companion_verification):');
+        if (!key) return;
+        let raw = window.prompt('Enter the new value. For country/activity lists, enter comma-separated values.');
+        if (raw===null) return;
+        let value;
+        if (['enabled_countries','activity_categories'].includes(key)) value=raw.split(',').map(item=>item.trim()).filter(Boolean);
+        else if (['maintenance_mode','allow_new_signups','public_feed_enabled','allow_companion_applications','require_companion_verification'].includes(key)) {
+          if (!['true','false'].includes(raw.trim().toLowerCase())) throw new Error('Enter true or false for this setting.');
+          value=raw.trim().toLowerCase()==='true';
+        } else value=raw.trim();
+        const {error: settingError}=await supabase.rpc('timemate_staff_update_platform_setting',{p_key:key,p_value:value});
+        if(settingError) throw settingError;
+      } else {
+        const {error: actionError}=await supabase.rpc(rpcBySection[staffSection],args);
+        if(actionError) throw actionError;
+      }
       setSuccess('Authorized action completed.');
       await loadStaffSection(staffSection);
     } catch(err) { setError(getErrorMessage(err)); }
@@ -6842,7 +6859,10 @@ export default function App() {
                     {staffSection==='bookings' && staffPermissions.includes('bookings.manage') && <><button type="button" onClick={()=>performStaffSectionAction(row,'confirmed')}>Confirm</button><button type="button" onClick={()=>performStaffSectionAction(row,'rejected')}>Reject</button><button type="button" onClick={()=>performStaffSectionAction(row,'completed')}>Complete</button></>}
                     {staffSection==='support' && staffPermissions.includes('support.manage') && <><button type="button" onClick={()=>performStaffSectionAction(row,'in_progress')}>Reply</button><button type="button" onClick={()=>performStaffSectionAction(row,'resolved')}>Resolve</button></>}
                     {staffSection==='safety' && staffPermissions.includes('safety.manage') && <><button type="button" onClick={()=>performStaffSectionAction(row,'investigating')}>Investigate</button><button type="button" onClick={()=>performStaffSectionAction(row,'resolved')}>Resolve</button></>}
-                    {!['users','companions','bookings','support','safety'].includes(staffSection) && <span className="tm-display-settings-note">View only</span>}
+                    {staffSection==='countries' && staffPermissions.includes('countries.manage') && <button type="button" onClick={()=>performStaffSectionAction(row)}>Update countries</button>}
+                    {staffSection==='activities' && staffPermissions.includes('activities.manage') && <button type="button" onClick={()=>performStaffSectionAction(row)}>Update activities</button>}
+                    {staffSection==='settings' && staffPermissions.includes('settings.manage') && <button type="button" onClick={()=>performStaffSectionAction(row)}>Update setting</button>}
+                    {!['users','companions','bookings','support','safety','countries','activities','settings'].includes(staffSection) && <span className="tm-display-settings-note">View only · financial transfers remain Owner-only</span>}
                   </div></td></tr>)}</tbody></table></div> : <p className="tm-owner-empty">No records to display in this section, or this section is a summary-only area.</p>}
                 </article>
                 {staffSection==='work' && <div className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Assigned Tasks</h2><p>Only tasks assigned to your account are shown here.</p></div><span className="tm-owner-count">{myAdminTasks.length} tasks</span></div>
