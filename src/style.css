@@ -7759,3 +7759,39 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
 .tm-calendar-disclosure[open]>.tm-calendar-disclosure-trigger .tm-calendar-disclosure-action svg{transform:rotate(180deg)}
 .tm-calendar-disclosure .tm-calendar-panel{margin-bottom:0}
 @media(max-width:680px){.tm-calendar-disclosure-trigger{min-height:62px;padding:10px 12px;gap:9px}.tm-calendar-disclosure-icon{width:38px;height:38px;flex-basis:38px}.tm-calendar-disclosure-copy strong{font-size:.88rem}.tm-calendar-disclosure-copy small{font-size:.7rem}.tm-calendar-disclosure-action{font-size:.74rem}}
+
+
+/* TimeMate unified dark-black surface pass — remove unintended white panels */
+#root .tm-dashboard-page{
+  --background:#080d17;
+  --surface:#101827;
+  --card:#101827;
+  --border:#35445d;
+  --text:#f2f5ff;
+  --muted:#aebbd0;
+  background:#080d17!important;
+  color:#f2f5ff!important;
+}
+#root .tm-dashboard-page :where(.tm-calendar-disclosure-trigger,.tm-calendar-panel,.tm-calendar-selected-day,.tm-calendar-booking-item,.tm-empty-state,.tm-content-card,.tm-list-card,.tm-owner-panel,.tm-personal-settings-group,.tm-public-display-panel,.tm-chat-window,.tm-chat-header,.tm-chat-messages,.tm-chat-input,.tm-message-other,.tm-social-post,.tm-social-compose,.tm-support-ticket,.tm-right-panel,.tm-right-note){
+  background:#101827!important;
+  color:#f2f5ff!important;
+  border:1px solid #35445d!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.22)!important;
+}
+#root .tm-dashboard-page :where(.tm-calendar-day,.tm-calendar-selected-day,.tm-calendar-empty,.tm-empty-state,.tm-calendar-disclosure-trigger,.tm-social-comment-form input,.tm-chat-input .tm-input,.tm-input, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){
+  background:#0a1220!important;
+  color:#f2f5ff!important;
+  border-color:#40516d!important;
+  -webkit-text-fill-color:#f2f5ff!important;
+}
+#root .tm-dashboard-page :where(.tm-calendar-day.is-empty){background:transparent!important;border-color:transparent!important}
+#root .tm-dashboard-page :where(.tm-calendar-day.has-booking){background:#1b2440!important;border-color:#8272ff!important}
+#root .tm-dashboard-page :where(.tm-calendar-day.is-selected){box-shadow:inset 0 0 0 1px #9a8cff!important}
+#root .tm-dashboard-page :where(.tm-calendar-disclosure-copy strong,.tm-calendar-heading h2,.tm-calendar-selected-day h3,.tm-empty-state h3,.tm-owner-panel h2,.tm-owner-panel h3,.tm-personal-settings-group h2,.tm-personal-settings-group h3,.tm-section-heading h1,.tm-section-heading h2,.tm-content-card h2,.tm-content-card h3,.tm-list-card h2,.tm-list-card h3,.tm-support-ticket h3){color:#f5f7ff!important}
+#root .tm-dashboard-page :where(.tm-calendar-heading p,.tm-calendar-empty,.tm-calendar-disclosure-copy small,.tm-empty-state p,.tm-personal-settings-group p,.tm-owner-panel p,.tm-content-card p,.tm-list-card p,.tm-muted){color:#b6c3d8!important}
+#root .tm-dashboard-page :where(.tm-calendar-disclosure-trigger){border:1px solid #465875!important}
+#root .tm-dashboard-page :where(.tm-calendar-disclosure[open]>.tm-calendar-disclosure-trigger){border-color:#8878ff!important}
+#root .tm-dashboard-page :where(.tm-personal-settings-group .tm-input,.tm-public-display-panel .tm-input){background:#0a1220!important;color:#f2f5ff!important;border-color:#40516d!important}
+#root .tm-dashboard-page :where(.tm-ai-panel,.tm-ai-messages,.tm-ai-composer,.tm-ai-quick-prompts button,.tm-ai-assistant span){background:#101827!important;color:#f2f5ff!important;border-color:#35445d!important}
+#root .tm-dashboard-page :where(.tm-ai-notice){background:#29243a!important;color:#e6ddff!important}
+#root .tm-dashboard-page :where(.tm-ai-footer){background:#101827!important;color:#9eacc2!important}
