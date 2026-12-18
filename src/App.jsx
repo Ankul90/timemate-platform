@@ -3703,6 +3703,9 @@ export default function App() {
     const allowed = sectionPermissions[section] || [];
     if (!allowed.some(key => staffPermissions.includes(key))) { setError('You do not have access to this section.'); return; }
     const tables = {
+      overview: ['profiles','id,full_name,city,created_at,is_active'],
+      analytics: ['bookings','id,status,total_amount,start_time,end_time,created_at'],
+      activity: ['profiles','id,full_name,city,created_at,is_active'],
       users: ['profiles','id,full_name,city,created_at,is_active'],
       companions: ['companion_profiles','id,user_id,city,status,created_at'],
       bookings: ['bookings','id,status,total_amount,start_time,end_time,created_at'],
@@ -3710,6 +3713,7 @@ export default function App() {
       finance: ['timemate_booking_financials','id,payment_status,gross_paise,commission_paise,companion_net_paise,paid_at'],
       payouts: ['timemate_wallet_payout_requests','id,companion_user_id,amount_paise,status,created_at'],
       safety: ['timemate_safety_reports','id,reporter_id,category,status,priority,created_at'],
+      reports: ['timemate_safety_reports','id,reporter_id,category,status,priority,created_at'],
       support: ['timemate_support_tickets','id,user_id,subject,status,priority,created_at'],
       countries: ['timemate_platform_settings','id,site_name,enabled_countries,default_currency'],
       settings: ['timemate_platform_settings','id,site_name,maintenance_mode,allow_new_signups,public_feed_enabled'],
