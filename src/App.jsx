@@ -6853,15 +6853,6 @@ export default function App() {
           </section>
         )}
 
-        {false && activeTab === 'my-work' && isStaff && (
-          <section className="tm-owner-dashboard tm-staff-workspace">
-            <div className="tm-owner-topbar"><div><span className="tm-owner-eyebrow">TIMEMATE · STAFF WORKSPACE</span><h1>My Work</h1><p>Only tasks assigned to your account are shown here.</p></div><button className="tm-btn tm-btn-secondary" onClick={loadMyAdminTasks}>Refresh tasks</button></div>
-            <div className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Assigned Tasks</h2><p>Update your own progress. You cannot view another staff member’s tasks.</p></div><span className="tm-owner-count">{myAdminTasks.length} tasks</span></div>
-              {myAdminTasks.length===0 ? <p className="tm-owner-empty">No tasks assigned to you yet.</p> : myAdminTasks.map(task=><article className="tm-support-ticket" key={task.id}><div className="tm-owner-panel-heading"><div><h3>{task.title}</h3><p>{task.department} · {task.priority.toUpperCase()}</p></div><StatusBadge status={task.status}/></div><p>{task.description || 'No additional instructions.'}</p><small>Deadline: {task.due_at ? formatDateTime(task.due_at) : 'Not set'} · Progress: {task.progress_percent}%</small>{staffCanManageWork && <div className="tm-owner-row-actions"><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'in_progress')}>Start / Continue</button><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'blocked')}>Mark Blocked</button><button type="button" disabled={['completed','cancelled'].includes(task.status)} onClick={()=>updateMyAdminTask(task,'completed')}>Complete</button></div>}</article>)}
-            </div>
-          </section>
-        )}
-
         {activeTab === 'admin' && (
           <section className="tm-owner-dashboard">
             {!isAdmin ? (
