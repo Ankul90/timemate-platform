@@ -6493,7 +6493,7 @@ export default function App() {
                     ? 'Reviewed translations are currently available in English and Hindi. Other language choices are saved, with English shown until their translation packs are reviewed and added.'
                     : 'Your language preference is saved. This interface currently falls back to English until a reviewed translation pack for this language is added.'}
               </p>
-            </details></section>
+            </section></details>
             <details className="tm-settings-accordion">
               <summary><span className="tm-settings-accordion-icon">👤</span><span><strong>Account & Website Activity</strong><small>Tap to view or manage</small></span><span className="tm-settings-chevron">⌄</span></summary>
               <section className="tm-personal-settings-group">
@@ -6506,7 +6506,7 @@ export default function App() {
                 <ShieldCheck size={18} />
                 <span>Your bookings, messages and account activity remain protected by your TimeMate account permissions.</span>
               </div>
-            </details></section>
+            </section></details>
 
             <details className="tm-settings-accordion">
               <summary><span className="tm-settings-accordion-icon">🎧</span><span><strong>Support Center</strong><small>Tap to view or manage</small></span><span className="tm-settings-chevron">⌄</span></summary>
@@ -6533,7 +6533,7 @@ export default function App() {
                   {ticket.admin_reply && <div className="tm-support-admin-reply"><strong>TimeMate Owner reply</strong><p>{ticket.admin_reply}</p></div>}
                 </article>
               ))}
-            </details></section>
+            </section></details>
 
             <details className="tm-settings-accordion">
               <summary><span className="tm-settings-accordion-icon">🛡️</span><span><strong>Safety & Report a Concern</strong><small>Tap to view or manage</small></span><span className="tm-settings-chevron">⌄</span></summary>
@@ -6565,7 +6565,7 @@ export default function App() {
                   {report.admin_note && <div className="tm-support-admin-reply"><strong>Owner update</strong><p>{report.admin_note}</p></div>}
                 </article>
               ))}
-            </details></section>
+            </section></details>
 
             <details className="tm-settings-accordion">
               <summary><span className="tm-settings-accordion-icon">🎨</span><span><strong>Display Settings</strong><small>Tap to view or manage</small></span><span className="tm-settings-chevron">⌄</span></summary>
@@ -6600,7 +6600,7 @@ export default function App() {
               <button className="tm-btn tm-btn-secondary" type="button" onClick={() => setPersonalDisplay({ theme: 'dark', accent: '#6d5dfc', fontSize: 'medium', density: 'comfortable' })}>
                 Reset Display Settings
               </button>
-            </details></section>
+            </section></details>
           </section>
           </>
         )}
