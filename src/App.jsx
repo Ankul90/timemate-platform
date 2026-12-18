@@ -6455,6 +6455,8 @@ export default function App() {
         ================================= */}
         {activeTab === 'settings' && (
           <>
+          <details className="tm-settings-accordion">
+            <summary><span className="tm-settings-accordion-icon">👤</span><span><strong>Profile Information & Account</strong><small>Login details and password</small></span><span className="tm-settings-chevron">⌄</span></summary>
           <ProfileAccountSettings
             user={user}
             profile={profile}
@@ -6464,6 +6466,7 @@ export default function App() {
             t={t}
             getErrorMessage={getErrorMessage}
           />
+          </details>
 
           <section className="tm-content-card tm-personal-settings-page">
             <div className="tm-section-heading">
@@ -6474,7 +6477,9 @@ export default function App() {
             </div>
 
 
-            <section className="tm-personal-settings-group tm-language-settings">
+            <details className="tm-settings-accordion">
+              <summary><span className="tm-settings-accordion-icon">🌐</span><span><strong>App Language</strong><small>Tap to view or manage</small></span><span className="tm-settings-chevron">⌄</span></summary>
+              <section className="tm-personal-settings-group tm-language-settings">
               <h2>{t('App Language','ऐप की भाषा')}</h2>
               <p>{t('Choose your language. The selection applies across TimeMate and is saved to your account.','अपनी भाषा चुनें। यह चयन पूरे TimeMate ऐप पर लागू होगा और आपके खाते में सेव रहेगा।')}</p>
               <label htmlFor="timemate-language-select">{t('Language','भाषा')}</label>
@@ -6488,8 +6493,10 @@ export default function App() {
                     ? 'Reviewed translations are currently available in English and Hindi. Other language choices are saved, with English shown until their translation packs are reviewed and added.'
                     : 'Your language preference is saved. This interface currently falls back to English until a reviewed translation pack for this language is added.'}
               </p>
-            </section>
-            <section className="tm-personal-settings-group">
+            </details></section>
+            <details className="tm-settings-accordion">
+              <summary><span className="tm-settings-accordion-icon">👤</span><span><strong>Account & Website Activity</strong><small>Tap to view or manage</small></span><span className="tm-settings-chevron">⌄</span></summary>
+              <section className="tm-personal-settings-group">
               <h2>Account & Website Activity</h2>
               <p>Update your personal details, profile photo and profile song from your profile page.</p>
               <button className="tm-btn tm-btn-secondary" type="button" onClick={() => setActiveTab('profile')}>
@@ -6499,9 +6506,11 @@ export default function App() {
                 <ShieldCheck size={18} />
                 <span>Your bookings, messages and account activity remain protected by your TimeMate account permissions.</span>
               </div>
-            </section>
+            </details></section>
 
-            <section className="tm-personal-settings-group tm-member-support">
+            <details className="tm-settings-accordion">
+              <summary><span className="tm-settings-accordion-icon">🎧</span><span><strong>Support Center</strong><small>Tap to view or manage</small></span><span className="tm-settings-chevron">⌄</span></summary>
+              <section className="tm-personal-settings-group tm-member-support">
               <h2>{t('Support Center','सहायता केंद्र')}</h2>
               <p>Send a request to the TimeMate team and track replies from the Owner.</p>
               <form className="tm-member-support-form" onSubmit={submitSupportTicket}>
@@ -6524,9 +6533,11 @@ export default function App() {
                   {ticket.admin_reply && <div className="tm-support-admin-reply"><strong>TimeMate Owner reply</strong><p>{ticket.admin_reply}</p></div>}
                 </article>
               ))}
-            </section>
+            </details></section>
 
-            <section className="tm-personal-settings-group tm-member-support">
+            <details className="tm-settings-accordion">
+              <summary><span className="tm-settings-accordion-icon">🛡️</span><span><strong>Safety & Report a Concern</strong><small>Tap to view or manage</small></span><span className="tm-settings-chevron">⌄</span></summary>
+              <section className="tm-personal-settings-group tm-member-support">
               <h2>{t('Safety & Report a Concern','सुरक्षा और शिकायत')}</h2>
               <p>Report unsafe behaviour or a concern about a companion. Share factual details; urgent danger should be reported to local emergency services.</p>
               <form className="tm-member-support-form" onSubmit={submitSafetyReport}>
@@ -6554,9 +6565,11 @@ export default function App() {
                   {report.admin_note && <div className="tm-support-admin-reply"><strong>Owner update</strong><p>{report.admin_note}</p></div>}
                 </article>
               ))}
-            </section>
+            </details></section>
 
-            <section className="tm-personal-settings-group">
+            <details className="tm-settings-accordion">
+              <summary><span className="tm-settings-accordion-icon">🎨</span><span><strong>Display Settings</strong><small>Tap to view or manage</small></span><span className="tm-settings-chevron">⌄</span></summary>
+              <section className="tm-personal-settings-group">
               <h2>{t('Display Settings','डिस्प्ले सेटिंग्स')}</h2>
               <label>Website Theme</label>
               <select className="tm-input" value={personalDisplay.theme} onChange={(event) => updatePersonalDisplay('theme', event.target.value)}>
@@ -6587,7 +6600,7 @@ export default function App() {
               <button className="tm-btn tm-btn-secondary" type="button" onClick={() => setPersonalDisplay({ theme: 'dark', accent: '#6d5dfc', fontSize: 'medium', density: 'comfortable' })}>
                 Reset Display Settings
               </button>
-            </section>
+            </details></section>
           </section>
           </>
         )}
