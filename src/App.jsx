@@ -3668,7 +3668,7 @@ export default function App() {
       support: 'timemate_staff_reply_support',
       safety: 'timemate_staff_update_safety_report'
     };
-    const required = { users:'users.manage',companions:'companions.manage',bookings:'bookings.manage',support:'support.manage',safety:'safety.manage' }[staffSection];
+    const required = { users:'users.manage',companions:'companions.manage',bookings:'bookings.manage',support:'support.manage',safety:'safety.manage',countries:'countries.manage',activities:'activities.manage',settings:'settings.manage' }[staffSection];
     if (!required || !staffPermissions.includes(required)) { setError('Manage permission is not assigned for this section.'); return; }
     try {
       let args = {};
