@@ -5381,7 +5381,17 @@ export default function App() {
               </button>
             </div>
 
-            <BookingCalendarPanel bookings={bookings.filter((booking) => ['pending', 'confirmed'].includes(booking.status))} language={uiLanguage} timezone={profile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata'} />
+            <details className="tm-calendar-disclosure">
+              <summary className="tm-calendar-disclosure-trigger">
+                <span className="tm-calendar-disclosure-icon"><CalendarDays size={20} /></span>
+                <span className="tm-calendar-disclosure-copy">
+                  <strong>{uiLanguage === 'hi' ? 'बुकिंग कैलेंडर' : 'Booking Calendar'}</strong>
+                  <small>{uiLanguage === 'hi' ? 'कैलेंडर देखने के लिए टैप करें' : 'Tap to view your booking schedule'}</small>
+                </span>
+                <span className="tm-calendar-disclosure-action">{uiLanguage === 'hi' ? 'खोलें' : 'Open'} <ChevronDown size={17} /></span>
+              </summary>
+              <BookingCalendarPanel bookings={bookings.filter((booking) => ['pending', 'confirmed'].includes(booking.status))} language={uiLanguage} timezone={profile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata'} />
+            </details>
 
             {bookings.length === 0 ? (
               <EmptyState
