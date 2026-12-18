@@ -4002,22 +4002,29 @@ body,
 }
 
 
-/* Mobile navigation: keep all six destinations on one clear row. */
+/* Mobile navigation: five destinations with even spacing. */
 @media (max-width: 760px) {
   .tm-dashboard-page .tm-mobile-dock {
-    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
     align-items: center;
     min-height: 66px;
-    padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
-    gap: 0;
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    column-gap: 4px;
+    row-gap: 0;
   }
   .tm-dashboard-page .tm-mobile-dock button {
+    width: 100%;
     min-width: 0;
     min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
     gap: 4px;
-    padding: 4px 1px;
-    font-size: clamp(8px, 2.25vw, 10px);
+    padding: 4px 2px;
+    font-size: clamp(9px, 2.5vw, 11px);
+    font-weight: 750;
+    line-height: 1.15;
     white-space: nowrap;
   }
   .tm-dashboard-page .tm-mobile-dock button svg {
@@ -8934,3 +8941,10 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
     padding: 24px !important;
   }
 }
+
+
+/* Staff country summary: readable instead of dumping raw JSON settings. */
+.tm-staff-country-summary{display:grid;gap:7px;min-width:220px;max-width:620px;white-space:normal;line-height:1.55}
+.tm-staff-country-summary strong{color:#f2f5ff;font-size:12px;font-weight:850}
+.tm-staff-country-summary span{color:#c7d2e8;font-size:11px;overflow-wrap:anywhere}
+.tm-staff-country-summary small{color:#aebbd5;font-size:10px;font-weight:750}
