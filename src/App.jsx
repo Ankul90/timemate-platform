@@ -7085,8 +7085,8 @@ export default function App() {
                             {[
                               ['Overview','overview.view'],['Analytics','analytics.view'],['Live Activity','activity.view'],
                               ['Users','users.view','users.manage'],['Companions','companions.view','companions.manage'],
-                              ['Bookings','bookings.view','bookings.manage'],['Chats','chats.view','chats.manage'],
-                              ['Finance','finance.view','finance.manage'],['Payouts','payouts.view','payouts.manage'],
+                              ['Bookings','bookings.view','bookings.manage'],['Chats','chats.view'],
+                              ['Finance','finance.view'],['Payouts','payouts.view'],
                               ['Countries & Currencies','countries.view','countries.manage'],['Activities','activities.view','activities.manage'],
                               ['Safety & Verification','safety.view','safety.manage'],['Support','support.view','support.manage'],
                               ['Reports','reports.view'],['Work Management','work.view','work.manage'],['Platform Settings','settings.view','settings.manage']
