@@ -30,7 +30,8 @@ export default function ProfileAccountSettings({ user, profile, onEditProfile, o
   async function sendPhoneOtp(event) {
     event.preventDefault();
     const normalized = phone.trim().replace(/[\s()-]/g, '');
-    if (!/^\+[1-9]\d{7,14}$/.test(normalized)) {
+    const digitsOnly = normalized.replace(/\D/g, '');
+    if (!/^\+?[1-9]\d{7,14}$/.test(normalized) || digitsOnly.length < 8 || digitsOnly.length > 15) {
       onError(label('Enter a valid phone number with country code, e.g. +919876543210.','देश कोड सहित सही मोबाइल नंबर लिखें, जैसे +919876543210।'));
       return;
     }
@@ -86,7 +87,7 @@ export default function ProfileAccountSettings({ user, profile, onEditProfile, o
       {!otpSent ? <form onSubmit={sendPhoneOtp}>
         <p>{label('Enter your number in international format, including country code. India: +91','देश कोड सहित नंबर लिखें। भारत: +91')}</p>
         <label>{label('Mobile number','मोबाइल नंबर')}</label>
-        <input className="tm-input" type="tel" autoComplete="tel" inputMode="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="+919876543210" required/>
+        <input className="tm-input" type="tel" autoComplete="tel" inputMode="tel" value={phone} onChange={e=>{setPhone(e.target.value); onError('');}} placeholder="+919876543210" required/>
         <button className="tm-btn tm-btn-primary" type="submit" disabled={phoneBusy}><Phone size={16}/>{phoneBusy ? label('Sending…','भेज रहे हैं…') : label('Send verification OTP','OTP भेजें')}</button>
       </form> : <form onSubmit={verifyPhoneOtp}>
         <p>{label('Enter the 6-digit SMS code sent to ','इस नंबर पर भेजा गया 6 अंकों का OTP लिखें: ')}{phone}</p>
