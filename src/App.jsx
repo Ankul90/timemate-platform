@@ -7278,7 +7278,7 @@ export default function App() {
                             {(platformSettings.activity_categories || ACTIVITIES).map((activity) => (
                               <div className="tm-owner-list-row" key={activity}>
                                 <strong>{activity}</strong>
-                                <button className="tm-btn tm-btn-danger tm-btn-small" type="button" disabled={(platformSettings.activity_categories || ACTIVITIES).length <= 1} onClick={() => updatePlatformSetting('activity_categories', (platformSettings.activity_categories || ACTIVITIES).filter((item) => item !== activity))}>Remove</button>
+                                <button className="tm-btn tm-btn-danger tm-btn-small" type="button" disabled={(platformSettings.activity_categories || ACTIVITIES).length <= 1} onClick={() => updatePlatformSetting('activity_categories', (platformSettings.activity_categories || ACTIVITIES).filter((item) => item !== activity))}>Delete</button>
                               </div>
                             ))}
                           </section>
