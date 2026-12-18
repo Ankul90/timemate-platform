@@ -108,10 +108,10 @@ function countryOptions(selectedCode, onChange, required = true) {
 
 const ACTIVITIES = [
   'Coffee & Conversation',
-  'City Exploration',
-  'Food & Dining',
+  'City Tours',
   'Shopping',
-  'Movies & Entertainment',
+  'Movies',
+  'Restaurants & Food',
   'Travel & Sightseeing',
   'Sports & Fitness',
   'Events & Social Activities'
@@ -7580,13 +7580,11 @@ export default function App() {
         <div className="tm-dock-portal">
         <nav className="tm-mobile-dock" aria-label="Main navigation">
           {[
-            { id: 'feed', icon: Home, label: 'Feed' },
+            { id: 'feed', icon: Home, label: 'Home' },
             { id: 'explore', icon: Compass, label: 'Explore' },
             { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
-            { id: 'payouts', icon: Wallet, label: 'Wallet' },
             { id: 'chat', icon: MessageCircle, label: 'Chat' },
-            { id: 'profile', icon: User, label: 'Profile' },
-            ...(isStaff ? [{ id: 'my-work', icon: Activity, label: 'My Work' }] : [])
+            { id: 'profile', icon: User, label: 'Profile' }
           ].map((item) => {
             const Icon = item.icon;
   
