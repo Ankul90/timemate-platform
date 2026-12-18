@@ -29,8 +29,8 @@ export default function ProfileAccountSettings({ user, profile, onEditProfile, o
   }
   async function sendPhoneOtp(event) {
     event.preventDefault();
-    const normalized = phone.trim().replace(/[\\s()-]/g, '');
-    if (!/^\\+[1-9]\\d{7,14}$/.test(normalized)) {
+    const normalized = phone.trim().replace(/[\s()-]/g, '');
+    if (!/^\+[1-9]\d{7,14}$/.test(normalized)) {
       onError(label('Enter a valid phone number with country code, e.g. +919876543210.','देश कोड सहित सही मोबाइल नंबर लिखें, जैसे +919876543210।'));
       return;
     }
@@ -47,13 +47,13 @@ export default function ProfileAccountSettings({ user, profile, onEditProfile, o
   }
   async function verifyPhoneOtp(event) {
     event.preventDefault();
-    if (!/^\\d{6}$/.test(otp.trim())) {
+    if (!/^\d{6}$/.test(otp.trim())) {
       onError(label('Enter the 6-digit verification code.','6 अंकों का OTP लिखें।'));
       return;
     }
     setPhoneBusy(true);
     try {
-      const { data, error } = await supabase.auth.verifyOtp({ phone: phone.trim().replace(/[\\s()-]/g, ''), token: otp.trim(), type: 'phone_change' });
+      const { data, error } = await supabase.auth.verifyOtp({ phone: phone.trim().replace(/[\s()-]/g, ''), token: otp.trim(), type: 'phone_change' });
       if (error) throw error;
       setOtp(''); setOtpSent(false); setPhoneOpen(false);
       onSuccess(label('Phone number verified and linked successfully.','मोबाइल नंबर सत्यापित और लिंक हो गया।'));
@@ -91,7 +91,7 @@ export default function ProfileAccountSettings({ user, profile, onEditProfile, o
       </form> : <form onSubmit={verifyPhoneOtp}>
         <p>{label('Enter the 6-digit SMS code sent to ','इस नंबर पर भेजा गया 6 अंकों का OTP लिखें: ')}{phone}</p>
         <label>{label('Verification code','OTP')}</label>
-        <input className="tm-input" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={e=>setOtp(e.target.value.replace(/\\D/g,''))} placeholder="123456" required/>
+        <input className="tm-input" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g,''))} placeholder="123456" required/>
         <button className="tm-btn tm-btn-primary" type="submit" disabled={phoneBusy}><CheckCircle2 size={16}/>{phoneBusy ? label('Verifying…','सत्यापित हो रहा है…') : label('Verify and link number','OTP सत्यापित करें')}</button>
         <button className="tm-btn tm-btn-secondary" type="button" onClick={() => {setOtpSent(false);setOtp('');}}>{label('Change number','नंबर बदलें')}</button>
       </form>}
