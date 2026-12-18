@@ -650,7 +650,7 @@ export default function App() {
   }, [user?.id, gesturePanel, activeTab]);
 
 
-  const [publicLoginOpen, setPublicLoginOpen] = useState(false);
+  const [publicLoginOpen, setPublicLoginOpen] = useState(true);
   const [authMode, setAuthMode] = useState('login');
   const [authLoginType, setAuthLoginType] = useState('username');
   const [emailLoginNeedsUsername, setEmailLoginNeedsUsername] = useState(false);
