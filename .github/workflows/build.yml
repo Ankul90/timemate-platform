@@ -1,4 +1,5 @@
 name: TimeMate build check
+# Run the production build for the current quality-gate branch before release.
 
 on:
   push:
