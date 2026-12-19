@@ -12,9 +12,14 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 messaging.onBackgroundMessage((payload) => {
-  const title = payload.notification?.title || 'TimeMate';
+  // FCM automatically displays messages containing a notification payload while
+  // the app is in the background. Showing it again here would create duplicates.
+  // Only data-only messages need an explicit service-worker notification.
+  if (payload.notification) return;
+
+  const title = payload.data?.title || 'TimeMate';
   self.registration.showNotification(title, {
-    body: payload.notification?.body || 'You have a new update.',
+    body: payload.data?.body || 'You have a new update.',
     icon: '/icons/icon-192.svg',
     badge: '/icons/icon-192.svg',
     data: { url: payload.data?.url || '/' }
