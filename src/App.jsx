@@ -3702,17 +3702,34 @@ export default function App() {
       if (['countries','activities','settings'].includes(staffSection)) {
         const required = staffSection==='countries'?'countries.manage':staffSection==='activities'?'activities.manage':'settings.manage';
         if (!staffPermissions.includes(required)) throw new Error('Manage permission is not assigned for this section.');
-        let key = staffSection==='countries'?'enabled_countries':staffSection==='activities'?'activity_categories':window.prompt('Setting key (site_name, support_email, maintenance_mode, allow_new_signups, public_feed_enabled, allow_companion_applications, require_companion_verification):');
+        const editableKeys = ['site_name','support_email','maintenance_mode','allow_new_signups','public_feed_enabled','allow_companion_applications','require_companion_verification','default_country','default_currency'];
+        const key = staffSection==='countries' ? 'enabled_countries' : staffSection==='activities' ? 'activity_categories' : window.prompt('Setting key (' + editableKeys.join(', ') + '):');
         if (!key) return;
-        let raw = window.prompt('Enter country ISO codes separated by commas (example: IN, US, GB, AE). For activities, enter names separated by commas.');
+        if (staffSection==='settings' && !editableKeys.includes(key.trim())) throw new Error('This setting is not available for Staff editing.');
+        const normalizedKey = key.trim();
+        const promptLabel = normalizedKey==='enabled_countries' ? 'Enter ISO country codes separated by commas (example: IN, US, GB, AE).' : normalizedKey==='activity_categories' ? 'Enter activity names separated by commas (maximum 40).' : 'Enter the new value for ' + normalizedKey + '. Boolean settings require true or false.';
+        const raw = window.prompt(promptLabel);
         if (raw===null) return;
         let value;
-        if (['enabled_countries','activity_categories'].includes(key)) value=raw.split(',').map(item=>item.trim()).filter(Boolean);
-        else if (['maintenance_mode','allow_new_signups','public_feed_enabled','allow_companion_applications','require_companion_verification'].includes(key)) {
+        if (normalizedKey==='enabled_countries') {
+          const codes = [...new Set(raw.split(',').map(item=>item.trim().toUpperCase()).filter(Boolean))];
+          const invalid = codes.filter(code=>!COUNTRY_BY_CODE[code]);
+          if (!codes.length || invalid.length) throw new Error(invalid.length ? 'Unknown country code(s): ' + invalid.join(', ') : 'At least one country must remain enabled.');
+          value = codes;
+        } else if (normalizedKey==='activity_categories') {
+          value = [...new Set(raw.split(',').map(item=>item.trim()).filter(Boolean)];
+          if (!value.length || value.length>40 || value.some(item=>item.length>80)) throw new Error('Enter 1–40 activity names, each no longer than 80 characters.');
+        } else if (['maintenance_mode','allow_new_signups','public_feed_enabled','allow_companion_applications','require_companion_verification'].includes(normalizedKey)) {
           if (!['true','false'].includes(raw.trim().toLowerCase())) throw new Error('Enter true or false for this setting.');
-          value=raw.trim().toLowerCase()==='true';
-        } else value=raw.trim();
-        const {error: settingError}=await supabase.rpc('timemate_staff_update_platform_setting',{p_key:key,p_value:value});
+          value = raw.trim().toLowerCase()==='true';
+        } else {
+          value = raw.trim();
+          if (!value) throw new Error('This setting cannot be empty.');
+          if (normalizedKey==='default_country' && !COUNTRY_BY_CODE[value.toUpperCase()]) throw new Error('Enter a valid two-letter country code.');
+          if (normalizedKey==='default_currency' && !/^[A-Z]{3}$/i.test(value)) throw new Error('Enter a valid three-letter currency code.');
+          if (normalizedKey==='support_email' && !isValidEmail(value)) throw new Error('Enter a valid support email address.');
+        }
+        const {error: settingError}=await supabase.rpc('timemate_staff_update_platform_setting',{p_key:normalizedKey,p_value:value});
         if(settingError) throw settingError;
       } else {
         const {error: actionError}=await supabase.rpc(rpcBySection[staffSection],args);
