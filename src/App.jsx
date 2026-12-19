@@ -484,6 +484,7 @@ export default function App() {
   const [selectedAdminUser, setSelectedAdminUser] = useState(null);
   const [adminStaff, setAdminStaff] = useState([]);
   const [staffDraft, setStaffDraft] = useState({ userId: '', displayRole: 'Support Executive', department: 'Customer Support', permissions: [] });
+  const [staffEditorOpen, setStaffEditorOpen] = useState(false);
   const [staffSaving, setStaffSaving] = useState(false);
   const [isStaff, setIsStaff] = useState(false);
   const [staffPermissions, setStaffPermissions] = useState([]);
@@ -3867,7 +3868,8 @@ export default function App() {
       if (saveError) throw saveError;
       await loadAdminStaff();
       setSuccess('Staff access and section permissions saved.');
-      setStaffDraft(current => ({ ...current, userId: '', permissions: [] }));
+      setStaffDraft({ userId: '', displayRole: 'Support Executive', department: 'Customer Support', permissions: [] });
+      setStaffEditorOpen(false);
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -7098,14 +7100,14 @@ export default function App() {
                       <article className="tm-owner-panel tm-owner-staff-panel">
                         <div className="tm-owner-panel-heading">
                           <div><h2>Staff & Permissions</h2><p>Create staff access, divide responsibilities and grant only the sections each person needs.</p></div>
-                          <span className="tm-owner-count">{adminStaff.length} staff</span>
+                          <div className="tm-owner-staff-heading-actions"><span className="tm-owner-count">{adminStaff.length} staff</span><button type="button" className="tm-btn tm-btn-primary" onClick={()=>{setStaffDraft({userId:'',displayRole:'Support Executive',department:'Customer Support',permissions:[]});setStaffEditorOpen(true);}}>＋ Add staff</button></div>
                         </div>
-                        <form className="tm-owner-staff-form" onSubmit={saveStaffPermissions}>
-                          <h3>Assign a staff member</h3>
+                        {staffEditorOpen && <form className="tm-owner-staff-form" onSubmit={saveStaffPermissions}>
+                          <div className="tm-owner-staff-form-title"><div><h3>{adminStaff.some(staff=>staff.user_id===staffDraft.userId)?'Edit staff permissions':'Assign a staff member'}</h3><p>Choose one account, then open only the sections this person needs.</p></div><button type="button" className="tm-btn tm-btn-secondary" onClick={()=>setStaffEditorOpen(false)}>Close</button></div>
                           <label>Registered TimeMate account</label>
                           <select className="tm-input" required value={staffDraft.userId} onChange={event=>setStaffDraft(current=>({...current,userId:event.target.value}))}>
                             <option value="">Select a registered user</option>
-                            {adminUsers.filter(person=>person.id!==user?.id && !adminStaff.some(staff=>staff.user_id===person.id)).map(person=><option key={person.id} value={person.id}>{person.full_name || person.login_id || person.id} · {person.login_id || 'No username'}</option>)}
+                            {adminUsers.filter(person=>person.id!==user?.id).map(person=><option key={person.id} value={person.id}>{person.full_name || person.login_id || person.id} · {adminStaff.some(staff=>staff.user_id===person.id)?'Current staff':'Registered user'} · {person.login_id || 'No username'}</option>)}
                           </select>
                           <div className="tm-owner-staff-fields">
                             <div><label>Job title / Role</label><input className="tm-input" maxLength={60} value={staffDraft.displayRole} onChange={event=>setStaffDraft(current=>({...current,displayRole:event.target.value}))}/></div>
@@ -7134,14 +7136,15 @@ export default function App() {
                           </div>
                           <div className="tm-owner-staff-actions">
                             <button className="tm-btn tm-btn-primary" type="submit" disabled={staffSaving || !staffDraft.userId}>{staffSaving ? 'Saving permissions…' : 'Save Staff Access'}</button>
-                            <button className="tm-btn tm-btn-secondary" type="button" onClick={()=>setStaffDraft({userId:'',displayRole:'Support Executive',department:'Customer Support',permissions:[]})}>Clear</button>
+                            <button className="tm-btn tm-btn-secondary" type="button" onClick={()=>{setStaffDraft({userId:'',displayRole:'Support Executive',department:'Customer Support',permissions:[]});setStaffEditorOpen(false);}}>Cancel</button>
                           </div>
-                        </form>
+                        </form>}
                         <div className="tm-owner-panel-heading"><div><h3>Current staff access</h3><p>Pause access whenever a staff member leaves or changes responsibility.</p></div></div>
                         {adminStaff.length===0 ? <p className="tm-owner-empty">No staff members have been assigned yet.</p> : adminStaff.map(staff=>(
                           <div className="tm-owner-staff-row" key={staff.user_id}>
-                            <div><strong>{staff.profile?.full_name || staff.profile?.login_id || staff.user_id.slice(0,8)}</strong><small>{staff.display_role} · {staff.department} · {staff.permissions.length} permissions</small><div className="tm-owner-staff-tags">{staff.permissions.map(permission=><span key={permission}>{permission}</span>)}</div></div>
-                            <div><StatusBadge status={staff.is_active?'active':'suspended'}/><button type="button" className="tm-btn tm-btn-secondary" onClick={()=>setStaffActive(staff.user_id,!staff.is_active)}>{staff.is_active?'Pause access':'Enable access'}</button></div>
+                            <button type="button" className="tm-owner-staff-avatar" aria-label="Open staff permissions" onClick={()=>{setStaffDraft({userId:staff.user_id,displayRole:staff.display_role || '',department:staff.department || '',permissions:[...staff.permissions]});setStaffEditorOpen(true);}}><span>♙</span></button>
+                            <div className="tm-owner-staff-summary"><strong>{staff.profile?.full_name || staff.profile?.login_id || staff.user_id.slice(0,8)}</strong><small>{staff.display_role} · {staff.department} · {staff.permissions.length} permissions</small><div className="tm-owner-staff-tags">{staff.permissions.map(permission=><span key={permission}>{permission}</span>)}</div></div>
+                            <div className="tm-owner-staff-controls"><StatusBadge status={staff.is_active?'active':'suspended'}/><button type="button" className="tm-btn tm-btn-secondary" onClick={()=>{setStaffDraft({userId:staff.user_id,displayRole:staff.display_role || '',department:staff.department || '',permissions:[...staff.permissions]});setStaffEditorOpen(true);}}>Permissions</button><button type="button" className="tm-btn tm-btn-secondary" onClick={()=>setStaffActive(staff.user_id,!staff.is_active)}>{staff.is_active?'Pause access':'Enable access'}</button></div>
                           </div>
                         ))}
                         <p className="tm-display-settings-note">Staff permission records and Owner-only assignment are stored securely. The separate staff dashboard and permission-enforced access across all existing data actions are still being integrated; do not treat staff as active dashboard operators yet.</p>
