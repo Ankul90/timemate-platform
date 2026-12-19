@@ -567,3 +567,92 @@
   .tm-dashboard-page .tm-owner-side-link { min-height:36px !important; padding:8px 10px !important; }
   .tm-owner-nav-current { display:none !important; }
 }
+
+
+/* Phone layout: keep Owner Dashboard sectors close, readable and on-screen. */
+@media (max-width: 760px) {
+  .tm-dashboard-page .tm-owner-dashboard {
+    padding: 7px 6px 18px !important;
+  }
+  .tm-dashboard-page .tm-owner-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  .tm-dashboard-page .tm-owner-sidebar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 30 !important;
+    display: grid !important;
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 5px !important;
+    width: 100% !important;
+    max-height: 164px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding: 7px !important;
+    margin: 0 0 5px !important;
+    border-radius: 12px !important;
+    scrollbar-width: thin !important;
+  }
+  .tm-dashboard-page .tm-owner-side-link {
+    display: flex !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    min-height: 34px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 6px 8px !important;
+    gap: 6px !important;
+    border-radius: 8px !important;
+    white-space: normal !important;
+    text-align: left !important;
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+  }
+  .tm-dashboard-page .tm-owner-side-link svg {
+    flex: 0 0 14px !important;
+    width: 14px !important;
+    height: 14px !important;
+  }
+  .tm-dashboard-page .tm-owner-side-link.active {
+    box-shadow: inset 2px 0 #b49aff !important;
+  }
+  .tm-dashboard-page .tm-owner-content {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  .tm-dashboard-page .tm-owner-topbar {
+    margin-bottom: 8px !important;
+    padding: 10px !important;
+    gap: 7px !important;
+  }
+  .tm-dashboard-page .tm-owner-welcome {
+    margin: 2px 0 8px !important;
+  }
+  .tm-dashboard-page .tm-owner-metrics {
+    gap: 6px !important;
+    margin-bottom: 7px !important;
+  }
+  .tm-dashboard-page .tm-owner-grid-two {
+    gap: 7px !important;
+    margin-bottom: 7px !important;
+  }
+  .tm-dashboard-page .tm-owner-panel {
+    margin-bottom: 7px !important;
+    padding: 10px !important;
+  }
+}
+@media (max-width: 380px) {
+  .tm-dashboard-page .tm-owner-sidebar {
+    max-height: 154px !important;
+    gap: 4px !important;
+    padding: 6px !important;
+  }
+  .tm-dashboard-page .tm-owner-side-link {
+    min-height: 32px !important;
+    padding: 5px 6px !important;
+    font-size: 8px !important;
+  }
+}
