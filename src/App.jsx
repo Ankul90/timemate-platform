@@ -6951,6 +6951,7 @@ export default function App() {
                       ['activities','Activities & Categories',Star],
                       ['safety','Safety & Verification',ShieldCheck],
                       ['support','Support Center',MessageCircle],
+                      ['scaling','Capacity & Scaling',Activity],
                       ['settings','Platform Settings',Settings]
                     ].map(([id,label,Icon]) => (
                       <button key={id} aria-current={ownerSection === id ? 'page' : undefined} className={ownerSection === id ? 'tm-owner-side-link active' : 'tm-owner-side-link'} onClick={() => setOwnerSection(id)}>
@@ -7200,6 +7201,30 @@ export default function App() {
                       <article className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h2>Booking management</h2><p>Current booking records. Payment status will be connected with the payment engine.</p></div><span className="tm-owner-count">{adminBookings.length} bookings</span></div>
                         <div className="tm-owner-table-wrap"><table><thead><tr><th>Booking</th><th>Customer</th><th>Companion</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>{adminBookings.map(item => <tr key={item.id}><td>{String(item.id).slice(0,10)}…</td><td>{String(item.customer_id || '—').slice(0,10)}…</td><td>{String(item.companion_id || '—').slice(0,10)}…</td><td>{formatCurrency(item.total_amount)}</td><td><StatusBadge status={item.status}/></td><td>{formatDate(item.created_at)}</td></tr>)}</tbody></table></div>
                       </article>
+                    )}
+
+                    {ownerSection === 'scaling' && (
+                      <section className="tm-owner-capacity">
+                        <div className="tm-owner-panel tm-capacity-hero">
+                          <div className="tm-owner-panel-heading"><div><span className="tm-owner-eyebrow">PLATFORM ENGINEERING</span><h2>Capacity & Scaling Center</h2><p>Plan, measure and protect TimeMate as traffic grows from the first users to a crore-user platform.</p></div><span className="tm-owner-count">Architecture readiness</span></div>
+                          <div className="tm-capacity-notice"><strong>Important: no load test has been run from this dashboard.</strong><span>Numbers below are target test stages, not verified concurrent-user capacity. Live capacity must be measured against the deployed app, Supabase plan and real workloads.</span></div>
+                          <div className="tm-capacity-stages">
+                            {['1,000','10,000','1 lakh','10 lakh'].map((stage,index)=><div key={stage}><small>LOAD TEST {index+1}</small><strong>{stage}</strong><span>Concurrent-user target</span></div>)}
+                          </div>
+                        </div>
+                        <div className="tm-capacity-grid">
+                          <article className="tm-owner-panel"><h3>Database Capacity</h3><p>Supabase Postgres connection limits, CPU, RAM, IOPS, query latency, indexes, RLS overhead and read/write bottlenecks.</p><span className="tm-capacity-tag">Measure: DB CPU · connections · p95 query</span></article>
+                          <article className="tm-owner-panel"><h3>Server Scaling</h3><p>Cloudflare Workers request limits, CPU time, subrequests, concurrency, regional execution and Supabase connection pooling.</p><span className="tm-capacity-tag">Measure: Worker errors · CPU · p95 latency</span></article>
+                          <article className="tm-owner-panel"><h3>Performance</h3><p>Measure login, profile, search, chat, booking and Owner Dashboard separately on mobile and desktop.</p><span className="tm-capacity-tag">Target: p50 / p95 / p99 response time</span></article>
+                          <article className="tm-owner-panel"><h3>High Traffic Testing</h3><p>Ramp traffic in stages: 1,000 → 10,000 → 1 lakh → 10 lakh concurrent users. Include ramp-up, sustained load, spike and soak tests.</p><span className="tm-capacity-tag">Run only with a controlled test environment</span></article>
+                          <article className="tm-owner-panel"><h3>Crore Users Architecture</h3><p>Plan database partitioning, read replicas where supported, caching, CDN, queues, background jobs and stateless horizontal scaling.</p><span className="tm-capacity-tag">Architecture roadmap</span></article>
+                          <article className="tm-owner-panel"><h3>Crash Protection</h3><p>Verify backups and point-in-time recovery, restore drills, health alerts, error monitoring, rate limits and traffic-spike protection.</p><span className="tm-capacity-tag">Measure: RPO · RTO · recovery drill</span></article>
+                          <article className="tm-owner-panel"><h3>Cost Planning</h3><p>Build monthly cost estimates at each user stage using measured database compute, Worker usage, bandwidth, storage, egress and observability.</p><span className="tm-capacity-tag">No cost estimate until plan and usage are measured</span></article>
+                        </div>
+                        <article className="tm-owner-panel"><div className="tm-owner-panel-heading"><div><h3>Required test sequence</h3><p>Do not jump to one million or ten million users before the previous stage passes.</p></div></div>
+                          <ol className="tm-capacity-checklist"><li>Record current Supabase and Cloudflare plan limits and production baseline.</li><li>Instrument critical flows and capture p50, p95, p99, error rate and database saturation.</li><li>Run 1,000-user test in an isolated/staging environment and fix bottlenecks.</li><li>Repeat at 10,000, 1 lakh and 10 lakh only after safe pass criteria are met.</li><li>Run restore drills, spike tests and cost-per-active-user analysis.</li></ol>
+                        </article>
+                      </section>
                     )}
 
                     {ownerSection === 'settings' && (
