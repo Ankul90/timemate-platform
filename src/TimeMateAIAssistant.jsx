@@ -22,6 +22,11 @@ function getNavigationCommand(message) {
 }
 
 export default function TimeMateAIAssistant({ user, onNavigate, onSearch, compactTop = false, language = 'en' }) {
+  const isHindi = language === 'hi';
+  const text = (en, hi) => isHindi ? hi : en;
+  const quickPrompts = isHindi
+    ? ['कम्पैनियन की बुकिंग कैसे करें?', 'मेरी बुकिंग खोलें', 'मेरी प्रोफ़ाइल कैसे अपडेट करें?']
+    : QUICK_PROMPTS;
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
@@ -102,7 +107,7 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch, compac
 
   function speak(text) {
     if (!('speechSynthesis' in window) || !text) {
-      setNotice('Voice playback is not supported in this browser.');
+      setNotice(text('Voice playback is not supported in this browser.','इस ब्राउज़र में आवाज़ सुनाने की सुविधा उपलब्ध नहीं है।'));
       return;
     }
     window.speechSynthesis.cancel();
@@ -123,7 +128,7 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch, compac
   function startVoiceInput() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      setNotice('Voice input is not supported in this browser. Please use Chrome or type your message.');
+      setNotice(text('Voice input is not supported in this browser. Please use Chrome or type your message.','इस ब्राउज़र में आवाज़ से लिखने की सुविधा नहीं है। Chrome इस्तेमाल करें या संदेश टाइप करें।'));
       return;
     }
     const recognition = new SpeechRecognition();
@@ -133,21 +138,21 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch, compac
     recognition.onresult = (event) => {
       const spoken = event.results?.[0]?.[0]?.transcript || '';
       setDraft((current) => current ? `${current} ${spoken}` : spoken);
-      setNotice('Voice message captured. Press Send when ready.');
+      setNotice(text('Voice message captured. Press Send when ready.','आवाज़ से संदेश लिख लिया गया है। तैयार होने पर भेजें।'));
     };
-    recognition.onerror = () => setNotice('Microphone could not hear you. Check microphone permission and try again.');
+    recognition.onerror = () => setNotice(text('Microphone could not hear you. Check microphone permission and try again.','माइक्रोफ़ोन आपकी आवाज़ नहीं सुन पाया। अनुमति जाँचकर फिर कोशिश करें।'));
     recognition.onend = () => setListening(false);
     recognitionRef.current = recognition;
-    setNotice('Listening… Speak now.');
+    setNotice(text('Listening… Speak now.','सुन रहा हूँ… अब बोलें।'));
     setListening(true);
-    try { recognition.start(); } catch { setListening(false); setNotice('Could not start the microphone. Please try again.'); }
+    try { recognition.start(); } catch { setListening(false); setNotice(text('Could not start the microphone. Please try again.','माइक्रोफ़ोन शुरू नहीं हो सका। फिर कोशिश करें।')); }
   }
 
   async function sendMessage(value = draft) {
     const message = String(value || '').trim();
     if (!message || busy) return;
     if (!user?.id) {
-      setNotice('Please sign in to use your personal AI assistant.');
+      setNotice(text('Please sign in to use your personal AI assistant.','अपने AI सहायक का उपयोग करने के लिए लॉगिन करें।'));
       return;
     }
     const nextMessages = [...messages, { role: 'user', content: message, at: new Date().toISOString() }].slice(-20);
@@ -201,34 +206,34 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch, compac
   return (
     <>
       {open && (
-        <section className="tm-ai-panel" aria-label="TimeMate AI Assistant" style={compactTop ? { right: "12px", top: "68px", bottom: "auto" } : { right: position.right + "px", bottom: (position.bottom + 62) + "px" }}>
+        <section className="tm-ai-panel" aria-label={text('TimeMate AI Assistant','TimeMate AI सहायक')} style={compactTop ? { right: "12px", top: "68px", bottom: "auto" } : { right: position.right + "px", bottom: (position.bottom + 62) + "px" }}>
           <header className="tm-ai-header" onPointerDown={startDrag} style={{ touchAction: "none", cursor: "move" }}>
             <div className="tm-ai-avatar"><Bot size={21} /></div>
             <div className="tm-ai-heading">
               <strong>TimeMate AI</strong>
-              <span><i /> Your app guide</span>
+              <span><i /> {text('Your app guide','आपका ऐप सहायक')}</span>
             </div>
-            <button type="button" className="tm-ai-header-icon" title={speaking ? 'Stop speaking' : 'Read latest reply aloud'} onClick={() => {
+            <button type="button" className="tm-ai-header-icon" title={speaking ? text('Stop speaking','आवाज़ बंद करें') : text('Read latest reply aloud','नवीनतम जवाब सुनें')} onClick={() => {
               if (speaking) stopSpeaking();
               else {
                 const latestReply = [...messages].reverse().find((item) => item.role === 'assistant');
                 if (latestReply) speak(latestReply.content);
-                else setNotice(language === 'hi' ? 'अभी सुनाने के लिए कोई AI जवाब नहीं है।' : 'There is no AI reply to read yet.');
+                else setNotice(text('There is no AI reply to read yet.','अभी सुनाने के लिए कोई AI जवाब नहीं है।'));
               }
             }}>
               {speaking ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </button>
-            <button type="button" className="tm-ai-header-icon" title="Close assistant" onClick={() => { stopSpeaking(); setOpen(false); }}><X size={19} /></button>
+            <button type="button" className="tm-ai-header-icon" title={text('Close assistant','सहायक बंद करें')} onClick={() => { stopSpeaking(); setOpen(false); }}><X size={19} /></button>
           </header>
 
           <div className="tm-ai-messages" ref={scrollRef}>
             {messages.length === 0 && (
               <div className="tm-ai-welcome">
                 <div className="tm-ai-welcome-icon"><Sparkles size={23} /></div>
-                <h3>Hello! I’m your TimeMate AI.</h3>
-                <p>Ask me how to use TimeMate. You can type or use the microphone.</p>
+                <h3>{text('Hello! I’m your TimeMate AI.','नमस्ते! मैं आपका TimeMate AI हूँ।')}</h3>
+                <p>{text('Ask me how to use TimeMate. You can type or use the microphone.','TimeMate इस्तेमाल करने के बारे में पूछें। आप टाइप कर सकते हैं या माइक्रोफ़ोन से बोल सकते हैं।')}</p>
                 <div className="tm-ai-quick-prompts">
-                  {QUICK_PROMPTS.map((prompt) => <button type="button" key={prompt} onClick={() => sendMessage(prompt)}>{prompt}</button>)}
+                  {quickPrompts.map((prompt) => <button type="button" key={prompt} onClick={() => sendMessage(prompt)}>{prompt}</button>)}
                 </div>
               </div>
             )}
@@ -236,28 +241,28 @@ export default function TimeMateAIAssistant({ user, onNavigate, onSearch, compac
               <div className={`tm-ai-message tm-ai-${item.role}`} key={`${item.at || index}-${index}`}>
                 <span>{item.content}</span>
                 {item.role === 'assistant' && (
-                  <button type="button" className="tm-ai-read-button" title="Read this reply aloud" aria-label="Read this reply aloud" onClick={() => speak(item.content)}>
+                  <button type="button" className="tm-ai-read-button" title={text('Read this reply aloud','यह जवाब सुनें')} aria-label={text('Read this reply aloud','यह जवाब सुनें')} onClick={() => speak(item.content)}>
                     <Volume2 size={15} />
                   </button>
                 )}
               </div>
             ))}
-            {busy && <div className="tm-ai-message tm-ai-assistant"><span className="tm-ai-typing">Thinking…</span></div>}
+            {busy && <div className="tm-ai-message tm-ai-assistant"><span className="tm-ai-typing">{text('Thinking…','सोच रहा हूँ…')}</span></div>}
           </div>
 
           {notice && <div className="tm-ai-notice">{notice}</div>}
           <form className="tm-ai-composer" onSubmit={(event) => { event.preventDefault(); sendMessage(); }}>
-            <button type="button" className={`tm-ai-mic ${listening ? 'is-listening' : ''}`} title="Speak to TimeMate AI" onClick={listening ? () => recognitionRef.current?.stop() : startVoiceInput}>
+            <button type="button" className={`tm-ai-mic ${listening ? 'is-listening' : ''}`} title={text('Speak to TimeMate AI','TimeMate AI से बोलें')} onClick={listening ? () => recognitionRef.current?.stop() : startVoiceInput}>
               {listening ? <MicOff size={19} /> : <Mic size={19} />}
             </button>
-            <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask TimeMate anything…" maxLength={1200} />
-            <button type="submit" className="tm-ai-send" disabled={!draft.trim() || busy} title="Send message"><Send size={18} /></button>
+            <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={text('Ask TimeMate anything…','TimeMate से कुछ भी पूछें…')} maxLength={1200} />
+            <button type="submit" className="tm-ai-send" disabled={!draft.trim() || busy} title={text('Send message','संदेश भेजें')}><Send size={18} /></button>
           </form>
-          <div className="tm-ai-footer">AI answers may be imperfect. Sensitive actions always need confirmation.</div>
+          <div className="tm-ai-footer">{text('AI answers may be imperfect. Sensitive actions always need confirmation.','AI के जवाब हमेशा सही हों, यह ज़रूरी नहीं। संवेदनशील कार्रवाइयों के लिए पुष्टि आवश्यक है।')}</div>
         </section>
       )}
-      <button type="button" className={`tm-ai-launcher ${compactTop ? 'tm-ai-launcher-top' : ''} ${open ? 'is-open' : ''}`} onPointerDown={compactTop ? undefined : startDrag} onClick={() => { if (suppressClickRef.current) { suppressClickRef.current = false; return; } setOpen((value) => !value); }} style={compactTop ? undefined : { right: position.right + "px", bottom: position.bottom + "px", touchAction: "none", cursor: "move" }} aria-label="Open TimeMate AI Assistant" title="TimeMate AI Assistant">
-        {open ? <X size={24} /> : <><Bot size={23} /><span>AI Help</span></>}
+      <button type="button" className={`tm-ai-launcher ${compactTop ? 'tm-ai-launcher-top' : ''} ${open ? 'is-open' : ''}`} onPointerDown={compactTop ? undefined : startDrag} onClick={() => { if (suppressClickRef.current) { suppressClickRef.current = false; return; } setOpen((value) => !value); }} style={compactTop ? undefined : { right: position.right + "px", bottom: position.bottom + "px", touchAction: "none", cursor: "move" }} aria-label={text('Open TimeMate AI Assistant','TimeMate AI सहायक खोलें')} title={text('TimeMate AI Assistant','TimeMate AI सहायक')}>
+        {open ? <X size={24} /> : <><Bot size={23} /><span>{text('AI Help','AI सहायता')}</span></>}
       </button>
     </>
   );
