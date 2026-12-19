@@ -884,7 +884,7 @@ export default function App() {
       if (saveError) throw saveError;
       try { localStorage.setItem('timemate-fcm-token', token); } catch { /* local storage may be unavailable */ }
       setPushEnabled(true);
-      setSuccess(uiLanguage === 'hi' ? 'यह डिवाइस नोटिफ़िकेशन के लिए पंजीकृत है। वास्तविक डिलीवरी सुरक्षित sender सेटअप के बाद सक्रिय होगी।' : 'This device is registered for notifications. Actual delivery activates after the secure sender is configured.');
+      setSuccess(uiLanguage === 'hi' ? 'यह डिवाइस नोटिफ़िकेशन के लिए पंजीकृत है। वास्तविक डिलीवरी सुरक्षित sender सेटअप के बाद सक्रिय होगी।' : 'This device is registered and the secure push sender is configured. Send a test notification to verify delivery.');
     } catch (pushError) {
       console.error('Push notification setup failed:', pushError);
       const message = pushError?.message || 'Could not enable push notifications. Check browser permission and Firebase settings.';
