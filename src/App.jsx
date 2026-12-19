@@ -443,6 +443,7 @@ export default function App() {
   const typingTimerRef = useRef(null);
   const [messageActionTarget, setMessageActionTarget] = useState(null);
   const messageLongPressTimer = useRef(null);
+  const messageLoadSequenceRef = useRef(0);
 
   const [isAdmin, setIsAdmin] = useState(false);
   const [platformSettings, setPlatformSettings] = useState({
@@ -2947,6 +2948,8 @@ export default function App() {
 
   const loadMessages = useCallback(async (conversationId) => {
     if (!conversationId) return;
+    // Ignore late responses from an older chat when the user switches conversations quickly.
+    const requestSequence = ++messageLoadSequenceRef.current;
 
     try {
       const { data, error: messageError } = await supabase
@@ -2979,6 +2982,7 @@ export default function App() {
             receipts: (receipts || []).filter((receipt) => receipt.message_id === item.id)
           };
         }));
+        if (requestSequence !== messageLoadSequenceRef.current) return;
         setMessages(enriched);
         if (user?.id) {
           const unread = rows.filter((item) => item.sender_id !== user.id && !(receipts || []).some((receipt) => receipt.message_id === item.id && receipt.user_id === user.id && receipt.read_at));
@@ -2988,10 +2992,11 @@ export default function App() {
           }
         }
       } else {
+        if (requestSequence !== messageLoadSequenceRef.current) return;
         setMessages([]);
       }
     } catch (err) {
-      setError(getErrorMessage(err));
+      if (requestSequence === messageLoadSequenceRef.current) setError(getErrorMessage(err));
     }
   }, [user?.id]);
 
