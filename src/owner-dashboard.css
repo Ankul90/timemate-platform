@@ -500,3 +500,24 @@
   .tm-owner-staff-actions { flex-direction:column !important; }
   .tm-owner-staff-actions .tm-btn { width:100% !important; }
 }
+
+
+/* Staff access directory: compact cards, profile icon opens the permission editor. */
+.tm-owner-staff-heading-actions { display:flex; align-items:center; gap:10px; }
+.tm-owner-staff-form-title { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.tm-owner-staff-form-title h3 { margin:0 0 5px; }
+.tm-owner-staff-form-title p { margin:0; color:#aebbd5; font-size:11px; line-height:1.5; }
+.tm-owner-staff-row { display:grid; grid-template-columns:42px minmax(0,1fr) auto; align-items:center; gap:12px; padding:14px; margin:10px 0; border:1px solid rgba(130,145,205,.24); border-radius:14px; background:linear-gradient(135deg,rgba(18,29,57,.88),rgba(9,16,34,.94)); }
+.tm-owner-staff-avatar { width:40px; height:40px; display:grid; place-items:center; border-radius:12px; border:1px solid rgba(159,128,255,.55); color:#fff; background:linear-gradient(145deg,#6048b9,#282b60); font-size:22px; cursor:pointer; }
+.tm-owner-staff-summary { min-width:0; display:grid; gap:5px; }
+.tm-owner-staff-summary strong { color:#f7f6ff; font-size:13px; font-weight:900; }
+.tm-owner-staff-summary small { color:#aebbd5; font-size:10px; }
+.tm-owner-staff-controls { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:7px; }
+.tm-owner-staff-controls .tm-btn { min-height:32px; padding:6px 10px; font-size:10px; }
+@media(max-width:700px) {
+  .tm-owner-staff-heading-actions { width:100%; justify-content:space-between; }
+  .tm-owner-staff-row { grid-template-columns:38px minmax(0,1fr); gap:9px; }
+  .tm-owner-staff-avatar { width:36px; height:36px; }
+  .tm-owner-staff-controls { grid-column:1 / -1; justify-content:flex-start; }
+  .tm-owner-staff-summary .tm-owner-staff-tags { max-height:54px; overflow:auto; }
+}
