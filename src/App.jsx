@@ -3717,7 +3717,7 @@ export default function App() {
           if (!codes.length || invalid.length) throw new Error(invalid.length ? 'Unknown country code(s): ' + invalid.join(', ') : 'At least one country must remain enabled.');
           value = codes;
         } else if (normalizedKey==='activity_categories') {
-          value = [...new Set(raw.split(',').map(item=>item.trim()).filter(Boolean)];
+          value = [...new Set(raw.split(',').map(item=>item.trim()).filter(Boolean))];
           if (!value.length || value.length>40 || value.some(item=>item.length>80)) throw new Error('Enter 1–40 activity names, each no longer than 80 characters.');
         } else if (['maintenance_mode','allow_new_signups','public_feed_enabled','allow_companion_applications','require_companion_verification'].includes(normalizedKey)) {
           if (!['true','false'].includes(raw.trim().toLowerCase())) throw new Error('Enter true or false for this setting.');
