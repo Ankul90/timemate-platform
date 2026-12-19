@@ -6935,29 +6935,28 @@ export default function App() {
                   <aside className="tm-owner-sidebar">
                     <div className="tm-owner-side-label">BUSINESS MANAGEMENT</div>
                     {[
-                      ['overview','Overview','Home'],
-                      ['analytics','Analytics','Analytics'],
-                      ['activity','Live Activity','Activity'],
-                      ['reports','Reports & Security','Reports'],
-                      ['quickactions','Quick Actions','Actions'],
-                      ['staff','Staff & Permissions','Staff'],
-                      ['work','Work Management','Tasks'],
-
-                      ['users','Users','Users'],
-                      ['companions','Companions','Companions'],
-                      ['bookings','Bookings','Bookings'],
-                      ['finance','Revenue & Finance','Finance'],
-                      ['payouts','Payouts','Payouts'],
-                      ['countries','Countries & Currencies','Global'],
-                      ['activities','Activities & Categories','Activities'],
-                      ['safety','Safety & Verification','Safety'],
-                      ['support','Support Center','Support'],
-                      ['settings','Platform Settings','Settings']
-                    ].map(([id,label,shortLabel]) => (
-                      <button key={id} className={ownerSection === id ? 'tm-owner-side-link active' : 'tm-owner-side-link'} onClick={() => setOwnerSection(id)}>
-                        <span className="tm-owner-side-dot" />
+                      ['overview','Overview',Home],
+                      ['analytics','Analytics',Activity],
+                      ['activity','Live Activity',Activity],
+                      ['reports','Reports & Security',ShieldCheck],
+                      ['quickactions','Quick Actions',Star],
+                      ['staff','Staff & Permissions',Users],
+                      ['work','Work Management',Check],
+                      ['users','Users',User],
+                      ['companions','Companions',UserPlus],
+                      ['bookings','Bookings',CalendarDays],
+                      ['finance','Revenue & Finance',Wallet],
+                      ['payouts','Payouts',Wallet],
+                      ['countries','Countries & Currencies',Compass],
+                      ['activities','Activities & Categories',Star],
+                      ['safety','Safety & Verification',ShieldCheck],
+                      ['support','Support Center',MessageCircle],
+                      ['settings','Platform Settings',Settings]
+                    ].map(([id,label,Icon]) => (
+                      <button key={id} aria-current={ownerSection === id ? 'page' : undefined} className={ownerSection === id ? 'tm-owner-side-link active' : 'tm-owner-side-link'} onClick={() => setOwnerSection(id)}>
+                        <Icon size={16} strokeWidth={2.2} />
                         <span>{label}</span>
-
+                        {ownerSection === id && <span className="tm-owner-nav-current">OPEN</span>}
                       </button>
                     ))}
                     <div className="tm-owner-side-note">
