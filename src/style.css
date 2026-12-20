@@ -1,7 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+/* Use local system fonts to avoid blocking first paint on an external font request. */
 
 :root {
-  font-family: 'DM Sans', sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: #25334a;
   background: #f3f5fb;
   font-synthesis: none;
@@ -91,7 +91,7 @@ img {
   display: flex;
   align-items: center;
   gap: 11px;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 21px;
   font-weight: 800;
   color: #3b4c76;
@@ -1306,7 +1306,11 @@ textarea.tm-input {
 /* LOADING */
 
 .tm-loading-screen {
-  min-height: 100vh;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  width: 100%;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8967,3 +8971,18 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
 @media(max-width:520px){.tm-staff-country-stats{gap:6px}.tm-staff-country-stats>div{padding:9px 7px}.tm-staff-country-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
 @media(max-width:380px){.tm-staff-country-grid{grid-template-columns:1fr}.tm-staff-country-stats strong{font-size:12px}}
 @media(max-width:900px){body>.tm-dock-portal .tm-mobile-dock{grid-template-columns:repeat(5,minmax(0,1fr)) !important;column-gap:7px !important;padding-inline:9px !important}body>.tm-dock-portal .tm-mobile-dock button{width:100% !important;min-width:0 !important;max-width:none !important}}
+
+
+/* Keep the authentication screen theme in sync with the saved display preference. */
+.tm-auth-page.tm-theme-dark {
+  color-scheme: dark;
+  background: radial-gradient(ellipse at 20% 10%, rgba(74, 91, 155, .35), transparent 45%), linear-gradient(135deg, #080d19, #111b2d 58%, #17152b) !important;
+}
+.tm-auth-page.tm-theme-dark .tm-auth-card {
+  background: rgba(18, 27, 44, .78) !important;
+  border-color: rgba(148, 163, 184, .25) !important;
+  color: #f3f6ff !important;
+}
+.tm-auth-page.tm-theme-dark .tm-auth-card :is(h1,h2,h3,label,strong) { color: #f3f6ff !important; }
+.tm-auth-page.tm-theme-dark .tm-auth-card :is(p,small) { color: #bdc7d8 !important; }
+.tm-auth-page.tm-theme-dark .tm-auth-card .tm-input { color: #f3f6ff; background: #172338; border-color: #40516c; }
