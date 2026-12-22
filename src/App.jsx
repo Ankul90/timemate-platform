@@ -455,7 +455,7 @@ export default function App() {
     public_feed_enabled: true,
     comments_enabled: true,
     display_theme: 'dark',
-    display_accent: '#6d5dfc',
+    display_accent: '#18aab4',
     display_font_size: 'medium',
     display_density: 'comfortable',
     display_home: 'explore',
@@ -470,12 +470,12 @@ export default function App() {
     try {
       return {
         theme: (() => { const savedTheme = localStorage.getItem('timemate-personal-theme'); const themeVersion = localStorage.getItem('timemate-theme-version'); if (themeVersion !== '2') { localStorage.setItem('timemate-personal-theme', 'dark'); localStorage.setItem('timemate-theme-version', '2'); return 'dark'; } return ['dark', 'light'].includes(savedTheme) ? savedTheme : 'dark'; })(),
-        accent: localStorage.getItem('timemate-personal-accent') || '#6d5dfc',
+        accent: localStorage.getItem('timemate-personal-accent') || '#18aab4',
         fontSize: localStorage.getItem('timemate-personal-font-size') || 'medium',
         density: localStorage.getItem('timemate-personal-density') || 'comfortable'
       };
     } catch {
-      return { theme: 'dark', accent: '#6d5dfc', fontSize: 'medium', density: 'comfortable' };
+      return { theme: 'dark', accent: '#18aab4', fontSize: 'medium', density: 'comfortable' };
     }
   });
 
@@ -1890,7 +1890,7 @@ export default function App() {
         public_feed_enabled: Boolean(platformSettings.public_feed_enabled),
         comments_enabled: Boolean(platformSettings.comments_enabled),
         display_theme: ['dark', 'light', 'system'].includes(platformSettings.display_theme) ? platformSettings.display_theme : 'dark',
-        display_accent: /^#[0-9A-Fa-f]{6}$/.test(platformSettings.display_accent || '') ? platformSettings.display_accent : '#6d5dfc',
+        display_accent: /^#[0-9A-Fa-f]{6}$/.test(platformSettings.display_accent || '') ? platformSettings.display_accent : '#18aab4',
         display_font_size: ['small', 'medium', 'large'].includes(platformSettings.display_font_size) ? platformSettings.display_font_size : 'medium',
         display_density: ['compact', 'comfortable'].includes(platformSettings.display_density) ? platformSettings.display_density : 'comfortable',
         display_home: ['explore', 'feed'].includes(platformSettings.display_home) ? platformSettings.display_home : 'explore',
@@ -6890,7 +6890,7 @@ export default function App() {
                 <option value="compact">Compact</option>
               </select>
               <p className="tm-display-settings-note">Display preferences apply across the TimeMate website on this device. They do not change other members' settings.</p>
-              <button className="tm-btn tm-btn-secondary" type="button" onClick={() => setPersonalDisplay({ theme: 'dark', accent: '#6d5dfc', fontSize: 'medium', density: 'comfortable' })}>
+              <button className="tm-btn tm-btn-secondary" type="button" onClick={() => setPersonalDisplay({ theme: 'dark', accent: '#18aab4', fontSize: 'medium', density: 'comfortable' })}>
                 Reset Display Settings
               </button>
             </section></details>
@@ -7317,8 +7317,8 @@ export default function App() {
                               </select>
                               <label>Primary Accent Colour</label>
                               <div className="tm-display-color-control">
-                                <input type="color" aria-label="Primary accent colour" value={platformSettings.display_accent || '#6d5dfc'} onChange={(event) => updatePlatformSetting('display_accent', event.target.value)} />
-                                <span>{platformSettings.display_accent || '#6d5dfc'}</span>
+                                <input type="color" aria-label="Primary accent colour" value={platformSettings.display_accent || '#18aab4'} onChange={(event) => updatePlatformSetting('display_accent', event.target.value)} />
+                                <span>{platformSettings.display_accent || '#18aab4'}</span>
                               </div>
                               <label>Font Size</label>
                               <select className="tm-input" value={platformSettings.display_font_size || 'medium'} onChange={(event) => updatePlatformSetting('display_font_size', event.target.value)}>
