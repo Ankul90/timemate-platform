@@ -1037,6 +1037,32 @@ export default function App() {
     [notifications]
   );
 
+  /* ==========================================
+     LOAD NOTIFICATIONS
+  ========================================== */
+
+  const loadNotifications = useCallback(async () => {
+    if (!user?.id) return;
+
+    const { data, error: notificationError } = await supabase
+      .from('timemate_notifications')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(50);
+
+    if (notificationError) {
+      if (notificationError.code === '42P01') {
+        setNotifications([]);
+        return;
+      }
+
+      throw notificationError;
+    }
+
+    setNotifications(data || []);
+  }, [user?.id]);
+
   // Keep booking and other in-app notifications live while the member is online.
   useEffect(() => {
     if (!user?.id) return undefined;
@@ -1499,32 +1525,6 @@ export default function App() {
       };
     }));
   }, [user?.id, loadProfilePreviews]);
-
-  /* ==========================================
-     LOAD NOTIFICATIONS
-  ========================================== */
-
-  const loadNotifications = useCallback(async () => {
-    if (!user?.id) return;
-
-    const { data, error: notificationError } = await supabase
-      .from('timemate_notifications')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(50);
-
-    if (notificationError) {
-      if (notificationError.code === '42P01') {
-        setNotifications([]);
-        return;
-      }
-
-      throw notificationError;
-    }
-
-    setNotifications(data || []);
-  }, [user?.id]);
 
   /* ==========================================
      LOAD MY COMPANION APPLICATION
