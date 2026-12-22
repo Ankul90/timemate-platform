@@ -11,7 +11,7 @@ import './style.css';
 class TimeMateErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
-    this.state = { hasError: false };
+    this.state = { hasError: false, errorMessage: '' };
   }
 
   static getDerivedStateFromError() {
@@ -20,6 +20,7 @@ class TimeMateErrorBoundary extends React.Component {
 
   componentDidCatch(error, info) {
     console.error('TimeMate UI render failure:', error, info?.componentStack || '');
+    this.setState({ errorMessage: String(error?.message || 'Unknown screen error').slice(0, 240) });
   }
 
   handleReload = () => {
@@ -48,6 +49,11 @@ class TimeMateErrorBoundary extends React.Component {
               Something interrupted this screen. Your account data has not been
               intentionally changed. Reload TimeMate to try again.
             </p>
+            {this.state.errorMessage ? (
+              <p style={{ marginTop: '10px', color: '#fca5a5', fontSize: '13px', overflowWrap: 'anywhere' }} aria-live="polite">
+                Error details: {this.state.errorMessage}
+              </p>
+            ) : null}
             <button
               type="button"
               onClick={this.handleReload}
