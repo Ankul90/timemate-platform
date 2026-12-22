@@ -1041,31 +1041,48 @@ export default function App() {
   useEffect(() => {
     if (!user?.id) return undefined;
 
+    let active = true;
+    const refreshNotifications = () => {
+      loadNotifications().catch((error) => {
+        if (active) console.warn('TimeMate notification refresh failed:', error);
+      });
+    };
+
+    // Fetch immediately and keep a polling fallback for projects where
+    // Supabase Realtime is not enabled for the notifications table.
+    refreshNotifications();
+    const refreshTimer = window.setInterval(refreshNotifications, 15000);
+
     const channel = supabase
       .channel(`timemate-notifications-${user.id}`)
       .on(
         'postgres_changes',
         {
-          event: 'INSERT',
+          event: '*',
           schema: 'public',
           table: 'timemate_notifications',
           filter: `user_id=eq.${user.id}`
         },
         (payload) => {
           const incoming = payload.new;
-          if (!incoming?.id) return;
-          setNotifications((previous) => [
-            incoming,
-            ...previous.filter((item) => item.id !== incoming.id)
-          ].slice(0, 50));
+          if (payload.eventType === 'INSERT' && incoming?.id) {
+            setNotifications((previous) => [
+              incoming,
+              ...previous.filter((item) => item.id !== incoming.id)
+            ].slice(0, 50));
+          } else {
+            refreshNotifications();
+          }
         }
       )
       .subscribe();
 
     return () => {
+      active = false;
+      window.clearInterval(refreshTimer);
       supabase.removeChannel(channel);
     };
-  }, [user?.id]);
+  }, [user?.id, loadNotifications]);
 
   const companionCountryOptions = useMemo(() => {
     const codes = [...new Set(companions.map((item) =>
@@ -4797,9 +4814,11 @@ export default function App() {
           <button
             className="tm-icon-btn"
             title="Notifications"
-            onClick={() =>
-              setShowNotifications(!showNotifications)
-            }
+            onClick={() => {
+              const nextOpen = !showNotifications;
+              setShowNotifications(nextOpen);
+              if (nextOpen) loadNotifications().catch((notificationError) => setError(getErrorMessage(notificationError)));
+            }}
           >
             <Bell size={19} />
 
