@@ -9349,3 +9349,113 @@ body{color:#edf9fa!important}
   #root .tm-social-post,
   #root .tm-settings-card{border-radius:14px!important}
 }
+
+
+/* Owner dashboard readability correction: high contrast, bold labels, no faded text. */
+#root .tm-owner-dashboard{
+  color:#f5ffff!important;
+  background:transparent!important;
+  opacity:1!important;
+}
+#root .tm-owner-dashboard :where(h1,h2,h3,h4,h5,h6,strong,b,label,th,.tm-owner-eyebrow,.tm-owner-side-label,.tm-owner-nav-current,.tm-owner-metric>span,.tm-owner-metric>strong,.tm-owner-panel-heading button){
+  color:#f5ffff!important;
+  font-weight:800!important;
+  opacity:1!important;
+  -webkit-text-fill-color:#f5ffff!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.28)!important;
+}
+#root .tm-owner-dashboard :where(p,small,span,td,.tm-owner-empty,.tm-owner-side-note,.tm-owner-welcome p,.tm-owner-metric small,.tm-owner-list-row small){
+  color:#d4e9eb!important;
+  font-weight:650!important;
+  opacity:1!important;
+  -webkit-text-fill-color:#d4e9eb!important;
+}
+#root .tm-owner-dashboard .tm-owner-topbar h1,
+#root .tm-owner-dashboard .tm-owner-welcome h2,
+#root .tm-owner-dashboard .tm-owner-panel h2,
+#root .tm-owner-dashboard .tm-owner-panel h3{
+  color:#ffffff!important;
+  font-weight:850!important;
+  letter-spacing:-.02em!important;
+}
+#root .tm-owner-dashboard .tm-owner-eyebrow,
+#root .tm-owner-dashboard .tm-owner-welcome>div>span:first-child{
+  color:#72e2e2!important;
+  font-weight:900!important;
+  letter-spacing:.12em!important;
+}
+#root .tm-owner-dashboard .tm-owner-sidebar{
+  background:#0a2028!important;
+  border:1px solid #35616a!important;
+}
+#root .tm-owner-dashboard .tm-owner-side-link{
+  color:#e9fbfc!important;
+  background:transparent!important;
+  border:1px solid transparent!important;
+  opacity:1!important;
+  font-weight:800!important;
+}
+#root .tm-owner-dashboard .tm-owner-side-link :where(span,svg){
+  color:#e9fbfc!important;
+  opacity:1!important;
+  -webkit-text-fill-color:#e9fbfc!important;
+}
+#root .tm-owner-dashboard .tm-owner-side-link.active{
+  color:#ffffff!important;
+  background:linear-gradient(100deg,#087d87,#12616b)!important;
+  border:1px solid #42cbd0!important;
+  box-shadow:0 5px 18px rgba(0,145,155,.22)!important;
+}
+#root .tm-owner-dashboard .tm-owner-side-link.active :where(span,svg){
+  color:#ffffff!important;
+  -webkit-text-fill-color:#ffffff!important;
+}
+#root .tm-owner-dashboard .tm-owner-nav-current{
+  color:#9ff7ed!important;
+  background:#104b4e!important;
+  border:1px solid #2a9e9d!important;
+}
+#root .tm-owner-dashboard .tm-owner-topbar,
+#root .tm-owner-dashboard .tm-owner-welcome,
+#root .tm-owner-dashboard .tm-owner-panel,
+#root .tm-owner-dashboard .tm-owner-metric,
+#root .tm-owner-dashboard .tm-owner-side-note,
+#root .tm-owner-dashboard .tm-owner-table-wrap{
+  color:#f5ffff!important;
+  border-color:#315d65!important;
+}
+#root .tm-owner-dashboard .tm-owner-metric :where(span,strong,small),
+#root .tm-owner-dashboard .tm-owner-panel :where(p,span,strong,small,button),
+#root .tm-owner-dashboard .tm-owner-side-note :where(strong,span){
+  opacity:1!important;
+  text-shadow:none!important;
+}
+#root .tm-owner-dashboard .tm-owner-metric>strong{
+  color:#ffffff!important;
+  font-size:clamp(1.45rem,3vw,2rem)!important;
+  font-weight:900!important;
+}
+#root .tm-owner-dashboard .tm-owner-secure{
+  color:#baffef!important;
+  background:#103b3d!important;
+  border:1px solid #277b78!important;
+  font-weight:850!important;
+}
+#root .tm-owner-dashboard .tm-btn,
+#root .tm-owner-dashboard button{
+  font-weight:800!important;
+  opacity:1!important;
+}
+#root .tm-owner-dashboard .tm-btn-secondary{
+  color:#f4ffff!important;
+  background:#18333c!important;
+  border:1px solid #64818c!important;
+}
+#root .tm-owner-dashboard :where(input,select,textarea)::placeholder{
+  color:#b4d0d4!important;
+  opacity:1!important;
+}
+#root .tm-owner-dashboard :where(a,button):focus-visible{
+  outline:3px solid #65e6e7!important;
+  outline-offset:3px!important;
+}
