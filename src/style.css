@@ -9459,3 +9459,86 @@ body{color:#edf9fa!important}
   outline:3px solid #65e6e7!important;
   outline-offset:3px!important;
 }
+
+
+/* Functional personal theme overrides — light mode must win over global teal defaults. */
+#root .tm-page.tm-theme-light,
+#root .tm-page.tm-theme-light .tm-content-section,
+#root .tm-page.tm-theme-light .tm-social-feed{
+  color:#172638!important;
+  background:#f2f6fa!important;
+}
+#root .tm-page.tm-theme-light .tm-header,
+#root .tm-page.tm-theme-light .tm-mobile-dock,
+#root .tm-page.tm-theme-light .tm-desktop-nav,
+#root .tm-page.tm-theme-light .tm-mobile-menu,
+#root .tm-page.tm-theme-light .tm-owner-sidebar,
+#root .tm-page.tm-theme-light .tm-dock-portal{
+  color:#172638!important;background:#ffffff!important;
+  border-color:#d5e0e8!important;box-shadow:0 5px 20px rgba(22,42,58,.08)!important;
+}
+#root .tm-page.tm-theme-light :is(.tm-content-card,.tm-list-card,.tm-companion-card,.tm-stat-card,.tm-admin-section,.tm-owner-panel,.tm-owner-stat-card,.tm-admin-card,.tm-panel,.tm-settings-card,.tm-platform-settings-group,.tm-personal-settings-group,.tm-public-display-panel,.tm-calendar-panel,.tm-verification-panel,.tm-verification-admin-panel,.tm-profile-song-form,.tm-profile-song-player,.tm-music-share-panel,.tm-ai-panel,.tm-right-panel,.tm-gesture-panel,.tm-member-preview-section,.tm-discover-card,.tm-social-post,.tm-modal,.tm-table-wrap,.tm-owner-table-wrap,.tm-auth-card){
+  color:#172638!important;background:#ffffff!important;border-color:#d7e2e9!important;
+  box-shadow:0 6px 22px rgba(25,47,65,.07)!important;
+}
+#root .tm-page.tm-theme-light :is(h1,h2,h3,h4,h5,h6,strong,b,label,.tm-brand,.tm-nav-link,.tm-section-heading,.tm-owner-eyebrow,.tm-owner-side-label,.tm-owner-metric>span,.tm-owner-metric>strong){
+  color:#142638!important;-webkit-text-fill-color:#142638!important;opacity:1!important;
+}
+#root .tm-page.tm-theme-light :is(p,small,span,td,th,.tm-muted,.tm-section-subtitle,.tm-form-hint,.tm-display-settings-note,.tm-owner-topbar p,.tm-owner-welcome p,.tm-owner-metric small,.tm-owner-empty){
+  color:#42596b!important;-webkit-text-fill-color:#42596b!important;opacity:1!important;
+}
+#root .tm-page.tm-theme-light :is(.tm-owner-side-link,.tm-nav-link,.tm-drawer-nav-link,.tm-mobile-dock button,.tm-rail-link){
+  color:#263d50!important;background:transparent!important;
+}
+#root .tm-page.tm-theme-light .tm-owner-side-link.active,
+#root .tm-page.tm-theme-light :is(.tm-nav-link.active,.tm-drawer-nav-link.active,.tm-mobile-dock button.active){
+  color:#075f68!important;background:#d9f2f2!important;border-color:#75cbd0!important;
+}
+#root .tm-page.tm-theme-light :is(.tm-input,input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select){
+  color:#172638!important;background:#f7fafc!important;border-color:#bdccd7!important;
+}
+#root .tm-page.tm-theme-light :is(input,textarea)::placeholder{color:#687f90!important;opacity:1!important}
+#root .tm-page.tm-theme-light .tm-notification-panel{
+  color:#172638!important;background:#ffffff!important;border-color:#cadbe4!important;
+}
+#root .tm-page.tm-theme-light .tm-notification-panel :is(h3,strong,button){color:#172638!important}
+#root .tm-page.tm-theme-light .tm-notification-item{
+  color:#172638!important;background:#f1f7fa!important;border-color:#d3e0e7!important;
+}
+#root .tm-page.tm-theme-light .tm-notification-item small{color:#526a7b!important}
+#root .tm-page.tm-theme-light .tm-chat-page .tm-chat-sidebar,
+#root .tm-page.tm-theme-light .tm-chat-page .tm-chat-main,
+#root .tm-page.tm-theme-light .tm-chat-page .tm-chat-main>.tm-chat-window{
+  color:#172638!important;background:#ffffff!important;border-color:#d3e0e7!important;
+}
+#root .tm-page.tm-theme-light .tm-chat-page .tm-chat-messages{background:#f4f8fa!important}
+#root .tm-page.tm-theme-light .tm-chat-page .tm-message-other{color:#172638!important;background:#e7f0f4!important}
+#root .tm-page.tm-theme-light .tm-chat-page .tm-message-own{color:#ffffff!important;background:#087d87!important}
+#root .tm-page.tm-theme-light .tm-chat-page .tm-chat-list-copy strong,
+#root .tm-page.tm-theme-light .tm-chat-page .tm-chat-person-details strong{color:#172638!important}
+#root .tm-page.tm-theme-light .tm-chat-page .tm-chat-list-copy small,
+#root .tm-page.tm-theme-light .tm-chat-page .tm-chat-person-details small{color:#526a7b!important}
+#root .tm-page.tm-theme-light .tm-owner-dashboard .tm-owner-sidebar{background:#ffffff!important;border-color:#d3e0e7!important}
+#root .tm-page.tm-theme-light .tm-owner-dashboard :is(.tm-owner-side-link,.tm-owner-side-link span,.tm-owner-side-link svg){color:#263d50!important;-webkit-text-fill-color:#263d50!important}
+#root .tm-page.tm-theme-light .tm-owner-dashboard .tm-owner-side-link.active :is(span,svg){color:#075f68!important;-webkit-text-fill-color:#075f68!important}
+#root .tm-page.tm-theme-light .tm-owner-dashboard :is(.tm-owner-topbar,.tm-owner-welcome,.tm-owner-panel,.tm-owner-metric,.tm-owner-side-note,.tm-owner-table-wrap){color:#172638!important;background:#ffffff!important;border-color:#d3e0e7!important}
+#root .tm-page.tm-theme-light .tm-owner-dashboard :is(h1,h2,h3,h4,strong,b,label,.tm-owner-eyebrow,.tm-owner-side-label,.tm-owner-metric>span,.tm-owner-metric>strong){color:#142638!important;-webkit-text-fill-color:#142638!important}
+#root .tm-page.tm-theme-light .tm-owner-dashboard :is(p,small,span,td,.tm-owner-empty,.tm-owner-side-note,.tm-owner-welcome p,.tm-owner-metric small){color:#42596b!important;-webkit-text-fill-color:#42596b!important}
+#root .tm-page.tm-theme-light .tm-owner-dashboard .tm-owner-secure{color:#075f68!important;background:#e0f5f1!important;border-color:#9bd8ca!important}
+#root .tm-page.tm-theme-light .tm-owner-dashboard .tm-btn-secondary{color:#173447!important;background:#edf4f7!important;border-color:#b8cbd5!important}
+#root .tm-page.tm-theme-light .tm-owner-dashboard .tm-owner-nav-current{color:#075f68!important;background:#d9f2f2!important}
+#root .tm-page.tm-theme-light .tm-auth-page{color:#172638!important;background:#f2f6fa!important}
+#root .tm-page.tm-theme-light .tm-auth-card :is(h1,h2,h3,label,strong){color:#172638!important}
+#root .tm-page.tm-theme-light .tm-auth-card :is(p,small){color:#526a7b!important}
+#root .tm-page.tm-theme-light .tm-auth-card .tm-input{color:#172638!important;background:#f7fafc!important;border-color:#bdccd7!important}
+
+/* Device theme: follows OS appearance when the member selects System. */
+@media(prefers-color-scheme:light){
+  #root .tm-page.tm-theme-system,
+  #root .tm-page.tm-theme-system .tm-content-section,
+  #root .tm-page.tm-theme-system .tm-social-feed{color:#172638!important;background:#f2f6fa!important}
+  #root .tm-page.tm-theme-system :is(.tm-header,.tm-mobile-dock,.tm-desktop-nav,.tm-mobile-menu,.tm-owner-sidebar,.tm-content-card,.tm-list-card,.tm-owner-panel,.tm-panel,.tm-settings-card,.tm-personal-settings-group,.tm-social-post,.tm-modal,.tm-notification-panel){color:#172638!important;background:#ffffff!important;border-color:#d5e0e8!important}
+  #root .tm-page.tm-theme-system :is(h1,h2,h3,h4,h5,h6,strong,b,label,.tm-brand,.tm-nav-link,.tm-owner-eyebrow,.tm-owner-side-label){color:#142638!important;-webkit-text-fill-color:#142638!important}
+  #root .tm-page.tm-theme-system :is(p,small,span,td,th,.tm-muted,.tm-owner-welcome p){color:#42596b!important;-webkit-text-fill-color:#42596b!important}
+  #root .tm-page.tm-theme-system :is(.tm-input,input:not([type=checkbox]):not([type=radio]),textarea,select){color:#172638!important;background:#f7fafc!important;border-color:#bdccd7!important}
+}
