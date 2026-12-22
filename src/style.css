@@ -9100,3 +9100,252 @@ select,textarea,.tm-search-bar input,.tm-chat-searchbar input) {
   #root .tm-chat-page .tm-chat-main>.tm-chat-window{border-radius:13px!important}
   #root .tm-chat-page .tm-chat-list-item{padding:10px!important}
 }
+
+
+/* TimeMate complete-site dark teal theme — global palette rollout.
+   This is a visual layer only; no booking, payment, chat, auth, or data logic changes. */
+:root{
+  color-scheme:dark!important;
+  --primary:#18aab4!important;
+  --primary-dark:#087984!important;
+  --secondary:#42c4c8!important;
+  --pink:#58cbd0!important;
+  --text:#edf9fa!important;
+  --muted:#9ab9bd!important;
+  --border:rgba(73,177,184,.22)!important;
+  --surface:#0b252b!important;
+  --background:#06171c!important;
+  --success:#55c99b!important;
+  --danger:#f07883!important;
+  --shadow:0 14px 38px rgba(0,0,0,.28)!important;
+  --tm-accent:#18aab4!important;
+}
+html,body,#root{
+  min-height:100%;
+  background:#06171c!important;
+  color:#edf9fa!important;
+}
+body{color:#edf9fa!important}
+#root .tm-page,
+#root .tm-auth-page,
+#root .tm-dashboard-page,
+#root .tm-dashboard-wrap,
+#root .tm-content-section,
+#root .tm-social-feed,
+#root .tm-personal-settings-page{
+  color:#edf9fa!important;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(15,105,112,.20),transparent 36%),
+    radial-gradient(ellipse at 94% 12%,rgba(17,77,86,.17),transparent 34%),
+    #06171c!important;
+}
+#root .tm-header,
+#root .tm-dashboard-header,
+#root .tm-glass-header,
+#root .tm-luxury-header,
+#root .tm-desktop-nav,
+#root .tm-mobile-menu,
+#root .tm-mobile-dock,
+#root .tm-owner-sidebar,
+#root .tm-dock-portal{
+  color:#effbfc!important;
+  background:rgba(6,29,35,.96)!important;
+  border-color:rgba(65,174,182,.24)!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.22)!important;
+}
+#root .tm-brand,
+#root .tm-auth-heading h2,
+#root .tm-section-heading h1,
+#root .tm-section-heading h2,
+#root .tm-panel-heading h3,
+#root .tm-modal-heading h2,
+#root .tm-chat-header,
+#root .tm-ai-header,
+#root .tm-right-panel-heading,
+#root .tm-gesture-panel-head,
+#root .tm-rail-section-label{
+  color:#f1fbfc!important;
+}
+#root .tm-auth-card,
+#root .tm-content-card,
+#root .tm-list-card,
+#root .tm-companion-card,
+#root .tm-stat-card,
+#root .tm-admin-section,
+#root .tm-owner-panel,
+#root .tm-owner-stat-card,
+#root .tm-admin-card,
+#root .tm-panel,
+#root .tm-settings-card,
+#root .tm-platform-settings-group,
+#root .tm-personal-settings-group,
+#root .tm-public-display-panel,
+#root .tm-calendar-panel,
+#root .tm-verification-panel,
+#root .tm-verification-admin-panel,
+#root .tm-profile-song-form,
+#root .tm-profile-song-player,
+#root .tm-music-share-panel,
+#root .tm-ai-panel,
+#root .tm-right-panel,
+#root .tm-gesture-panel,
+#root .tm-member-preview-section,
+#root .tm-discover-card,
+#root .tm-social-post,
+#root .tm-modal,
+#root .tm-table-wrap,
+#root .tm-owner-table-wrap{
+  color:#edf9fa!important;
+  background:linear-gradient(150deg,#0b2930 0%,#081e24 100%)!important;
+  border-color:rgba(67,173,181,.24)!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.20)!important;
+}
+#root .tm-modal-overlay{background:rgba(0,8,11,.78)!important;backdrop-filter:blur(8px)}
+#root .tm-input,
+#root input:not([type=checkbox]):not([type=radio]),
+#root textarea,
+#root select,
+#root .tm-form input,
+#root .tm-form textarea,
+#root .tm-form select,
+#root .tm-chat-input input{
+  color:#f0fbfc!important;
+  background:#061a20!important;
+  border-color:rgba(77,180,188,.32)!important;
+}
+#root input::placeholder,
+#root textarea::placeholder{color:#86aeb3!important;opacity:1!important}
+#root .tm-input:focus,
+#root input:focus,
+#root textarea:focus,
+#root select:focus{
+  border-color:#21b5bd!important;
+  box-shadow:0 0 0 3px rgba(33,181,189,.13)!important;
+  outline:none!important;
+}
+#root .tm-btn-primary,
+#root .tm-search-bar button,
+#root .tm-social-comment-form button,
+#root .tm-header-action-button,
+#root .tm-auth-method-tabs button.active{
+  color:#fff!important;
+  background:linear-gradient(135deg,#087d87,#16aab4)!important;
+  border-color:rgba(75,220,223,.38)!important;
+}
+#root .tm-nav-link,
+#root .tm-drawer-nav-link,
+#root .tm-mobile-dock button,
+#root .tm-mobile-menu-button{
+  color:#b6d2d5!important;
+}
+#root .tm-nav-link:hover,
+#root .tm-nav-link.active,
+#root .tm-drawer-nav-link.active,
+#root .tm-mobile-dock button.active{
+  color:#55d6d8!important;
+  background:rgba(17,143,151,.16)!important;
+}
+#root .tm-list-row,
+#root .tm-list-card,
+#root .tm-calendar-booking-item,
+#root .tm-platform-setting-row,
+#root .tm-account-information,
+#root .tm-account-information-grid,
+#root .tm-settings-accordion,
+#root .tm-chat-list-item,
+#root .tm-notification-item,
+#root .tm-member-post{
+  border-color:rgba(67,173,181,.20)!important;
+}
+#root .tm-list-row:hover,
+#root .tm-calendar-day-button:hover,
+#root .tm-chat-list-item:hover,
+#root .tm-chat-list-item.is-active,
+#root .tm-notification-item:hover{
+  background:rgba(18,126,135,.18)!important;
+}
+#root .tm-table,
+#root .tm-table th,
+#root .tm-table td,
+#root .tm-owner-table-wrap table,
+#root .tm-owner-table-wrap th,
+#root .tm-owner-table-wrap td{
+  color:#eaf8f9!important;
+  border-color:rgba(67,173,181,.20)!important;
+}
+#root .tm-table th,
+#root .tm-owner-table-wrap th{background:#10343b!important;color:#c8f1f2!important}
+#root .tm-table tr:nth-child(even),
+#root .tm-owner-table-wrap tr:nth-child(even){background:rgba(17,65,72,.24)!important}
+#root .tm-section-heading p,
+#root .tm-section-subtitle,
+#root .tm-form-hint,
+#root .tm-display-settings-note,
+#root .tm-auth-heading p,
+#root .tm-auth-legal,
+#root .tm-profile-photo-section p,
+#root .tm-list-card-main p,
+#root .tm-social-post-body,
+#root .tm-chat-list-copy small,
+#root .tm-header-current-user-copy small{
+  color:#a5c3c6!important;
+}
+#root .tm-header-tag,
+#root .tm-profile-type-badge,
+#root .tm-profile-gender-badge,
+#root .tm-public-section-kicker,
+#root .tm-list-icon{
+  color:#70dadd!important;
+  background:rgba(20,139,147,.16)!important;
+  border-color:rgba(74,197,202,.24)!important;
+}
+#root .tm-auth-page::before,
+#root .tm-auth-page::after{opacity:.16!important}
+#root .tm-auth-hero h1,
+#root .tm-auth-hero h1 span,
+#root .tm-auth-hero>p,
+#root .tm-auth-features div,
+#root .tm-auth-features svg{color:#eaf9fa!important}
+#root .tm-auth-card{backdrop-filter:blur(18px)!important}
+#root .tm-calendar-day-button{
+  color:#e7f7f8!important;
+  background:#0b2930!important;
+  border-color:rgba(67,173,181,.24)!important;
+}
+#root .tm-calendar-day-button:disabled{color:#66858a!important;background:#081c21!important}
+#root .tm-notification-panel{
+  color:#edf9fa!important;background:#082129!important;
+  border-color:rgba(67,173,181,.28)!important;
+}
+#root .tm-notification-panel h3,
+#root .tm-notification-panel strong{color:#f2fcfc!important}
+#root .tm-notification-item{color:#eaf8f9!important;background:#103039!important}
+#root .tm-social-post-author,
+#root .tm-social-post-author-button{color:#f0fbfc!important}
+#root .tm-social-post-actions button,
+#root .tm-table-actions button{color:#a9dadd!important}
+#root .tm-chat-page .tm-chat-sidebar,
+#root .tm-chat-page .tm-chat-main,
+#root .tm-chat-page .tm-chat-main>.tm-chat-window{
+  background:linear-gradient(155deg,#0b2930,#061a20)!important;
+  border-color:rgba(67,173,181,.24)!important;
+}
+#root .tm-chat-page .tm-chat-messages{background:#06171c!important}
+#root .tm-chat-page .tm-message-other{background:#12323a!important;color:#eaf8f9!important}
+#root .tm-chat-page .tm-message-own{background:linear-gradient(135deg,#087d87,#16aab4)!important;color:#fff!important}
+#root .tm-chat-page .tm-chat-list-copy strong,
+#root .tm-chat-page .tm-chat-person-details strong{color:#f1fbfc!important}
+#root .tm-chat-page .tm-chat-list-copy small,
+#root .tm-chat-page .tm-chat-person-details small{color:#9abec2!important}
+#root .tm-page a,
+#root .tm-dashboard-page a{color:#65d5d8}
+#root .tm-page hr,
+#root .tm-dashboard-page hr{border-color:rgba(67,173,181,.22)!important}
+#root .tm-page :focus-visible,
+#root .tm-dashboard-page :focus-visible{outline-color:#39c7cb!important}
+@media(max-width:640px){
+  #root .tm-content-card,
+  #root .tm-owner-panel,
+  #root .tm-social-post,
+  #root .tm-settings-card{border-radius:14px!important}
+}
