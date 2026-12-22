@@ -1663,6 +1663,12 @@ export default function App() {
     const loginEmail = String(authForm.email || '').trim().toLowerCase();
     const recoveryEmail = String(authForm.email || '').trim().toLowerCase();
     if (authMode === 'signup' && !platformSettings.allow_new_signups) { setError('New registrations are temporarily disabled by TimeMate.'); return; }
+    if (authMode === 'signup') {
+      if (!String(authForm.fullName || '').trim()) { setError('Please enter your full name.'); return; }
+      if (!authForm.dateOfBirth || ageFromDate(authForm.dateOfBirth) < MINIMUM_AGE) { setError('TimeMate is available only for adults aged 18+. Enter a valid date of birth.'); return; }
+      if (!COUNTRY_BY_CODE[authForm.countryCode]) { setError('Please select a valid country.'); return; }
+      if (!isValidCountryTimezone(authForm.countryCode, authForm.timezone)) { setError('Please select a valid time zone for your selected country.'); return; }
+    }
     if (authMode === 'signup' || (authMode === 'login' && authLoginType === 'username') || (authMode === 'login' && authLoginType === 'email' && emailLoginNeedsUsername)) {
       if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(loginId)) { setError('Username must be 3–30 characters: letters, numbers, dot, underscore or hyphen.'); return; }
     }
@@ -1677,7 +1683,7 @@ export default function App() {
     try {
       if (authMode === 'signup' || authMode === 'login') {
         const payload = authMode === 'signup'
-          ? { action: 'signup', loginId, password, recoveryEmail: recoveryEmail || null }
+          ? { action: 'signup', loginId, password, recoveryEmail: recoveryEmail || null, profile: { full_name: authForm.fullName.trim(), date_of_birth: authForm.dateOfBirth, gender: authForm.gender || null, country_code: authForm.countryCode, timezone: authForm.timezone, city: authForm.city.trim(), region: authForm.region.trim() || null, account_mode: authForm.accountMode, preferred_currency: countryCurrency(authForm.countryCode) } }
           : authLoginType === 'email'
             ? { action: 'login_email', email: loginEmail, loginId: emailLoginNeedsUsername ? loginId : undefined, password }
             : { action: 'login', loginId, password };
@@ -1697,6 +1703,10 @@ export default function App() {
         if (data?.error) throw new Error(data.error);
         if (!data?.session) { setSuccess(data?.message || 'Account created. Sign in with your Username and password.'); if (authMode === 'signup') setAuthMode('login'); return; }
         const { error: sessionError } = await supabase.auth.setSession(data.session); if (sessionError) throw sessionError;
+        if (authMode === 'signup' && data.session.user?.id) {
+          const { error: profileSaveError } = await supabase.from('profiles').update({ full_name: authForm.fullName.trim(), date_of_birth: authForm.dateOfBirth, gender: authForm.gender || null, country_code: authForm.countryCode, timezone: authForm.timezone, city: authForm.city.trim(), region: authForm.region.trim() || null, account_mode: authForm.accountMode, preferred_currency: countryCurrency(authForm.countryCode), updated_at: new Date().toISOString() }).eq('id', data.session.user.id);
+          if (profileSaveError) throw profileSaveError;
+        }
         setSuccess(authMode === 'signup' ? 'Your TimeMate account is ready.' : 'Welcome back to TimeMate.');
       } else if (authMode === 'reset') {
         const { error: updateError } = await supabase.auth.updateUser({ password }); if (updateError) throw updateError;
@@ -4494,9 +4504,33 @@ export default function App() {
             <form onSubmit={handleAuth} className="tm-form">
               {authMode === 'signup' && (
                 <>
+                  <label>Full Name</label>
+                  <input className="tm-input" type="text" autoComplete="name" maxLength={100} placeholder="Enter your full name" value={authForm.fullName} onChange={(e) => setAuthForm({ ...authForm, fullName: e.target.value })} required />
                   <label>Username</label>
                   <input className="tm-input" type="text" autoComplete="username" minLength={3} maxLength={30} placeholder="Create your Username" value={authForm.loginId} onChange={(e) => setAuthForm({ ...authForm, loginId: e.target.value.toLowerCase().replace(/\s/g, '') })} required />
                   <small className="tm-form-hint">3–30 characters. Letters, numbers, dot, underscore or hyphen.</small>
+                  <label>Date of Birth (18+ only)</label>
+                  <input className="tm-input" type="date" max={new Date().toISOString().slice(0,10)} value={authForm.dateOfBirth} onChange={(e) => setAuthForm({ ...authForm, dateOfBirth: e.target.value })} required />
+                  <label>Gender</label>
+                  <select className="tm-input" value={authForm.gender} onChange={(e) => setAuthForm({ ...authForm, gender: e.target.value })}>
+                    <option value="">Select your gender</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option><option value="Prefer not to say">Prefer not to say</option>
+                  </select>
+                  <label>Country</label>
+                  {countryOptions(authForm.countryCode, (e) => { const countryCode = e.target.value; setAuthForm((current) => ({ ...current, countryCode, timezone: countryTimezone(countryCode) || '' })); })}
+                  <label>Time Zone</label>
+                  <select className="tm-input" value={authForm.timezone || ''} onChange={(e) => setAuthForm({ ...authForm, timezone: e.target.value })} required>
+                    <option value="">Select your city time zone</option>
+                    {(COUNTRY_BY_CODE[authForm.countryCode]?.timezones || []).map((zone) => <option key={zone} value={zone}>{zone}</option>)}
+                  </select>
+                  <label>State / Region</label>
+                  <input className="tm-input" type="text" maxLength={100} placeholder="State / Province / Region" value={authForm.region} onChange={(e) => setAuthForm({ ...authForm, region: e.target.value })} />
+                  <label>City</label>
+                  <input className="tm-input" type="text" maxLength={100} placeholder="Enter your city" value={authForm.city} onChange={(e) => setAuthForm({ ...authForm, city: e.target.value })} />
+                  <label>Account Type</label>
+                  <select className="tm-input" value={authForm.accountMode} onChange={(e) => setAuthForm({ ...authForm, accountMode: e.target.value })} required>
+                    <option value="customer">Customer — Find and book companions</option><option value="companion">Companion — Offer your time and services</option><option value="both">Both — Use both experiences</option>
+                  </select>
+                  <small className="tm-form-hint">You can change this choice later. Companion features remain subject to verification and approval.</small>
                 </>
               )}
               {authMode === 'login' && (
