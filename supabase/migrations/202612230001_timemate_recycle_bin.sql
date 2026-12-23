@@ -87,7 +87,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_owner uuid;
   v_bin_id uuid;
@@ -146,7 +146,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_item public.timemate_recycle_bin%rowtype;
 begin
@@ -183,7 +183,7 @@ returns boolean
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_item public.timemate_recycle_bin%rowtype;
 begin
