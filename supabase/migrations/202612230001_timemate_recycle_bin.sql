@@ -283,5 +283,29 @@ drop policy if exists "timemate_users_delete_own_companion_application" on publi
 drop policy if exists "Social posts own delete" on public.timemate_posts;
 drop policy if exists "Social comments own delete" on public.timemate_post_comments;
 
+-- Replace the existing read policies using their exact live names.
+drop policy if exists "TimeMate approved companions visible" on public.companion_profiles;
+create policy "TimeMate approved companions visible"
+on public.companion_profiles for select to anon, authenticated
+using (deleted_at is null and (status = 'approved' or user_id = (select auth.uid())));
+
+drop policy if exists "Social posts owner or approved profile access" on public.timemate_posts;
+create policy "Social posts owner or approved profile access"
+on public.timemate_posts for select to authenticated
+using (deleted_at is null and
+  (author_id = (select auth.uid()) or private.timemate_has_full_profile_access(author_id, (select auth.uid()))));
+
+drop policy if exists "Social comments public read" on public.timemate_post_comments;
+create policy "Social comments public read"
+on public.timemate_post_comments for select to authenticated
+using (deleted_at is null and status = 'active'
+  and exists (select 1 from public.timemate_posts p where p.id = post_id and p.deleted_at is null and p.status = 'active' and p.comments_enabled = true)
+  and exists (select 1 from public.profiles p where p.id = user_id and p.is_active = true)
+  and exists (select 1 from public.timemate_platform_settings ps where ps.id = 1
+    and coalesce((ps.settings ->> 'public_feed_enabled')::boolean, true) = true
+    and coalesce((ps.settings ->> 'comments_enabled')::boolean, true) = true));
+
+
+
 
 commit;
