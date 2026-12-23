@@ -521,6 +521,9 @@ export default function App() {
   const [mySupportTickets, setMySupportTickets] = useState([]);
   const [supportForm, setSupportForm] = useState({ subject: '', category: 'general', message: '' });
   const [supportSubmitting, setSupportSubmitting] = useState(false);
+  const [recycleItems, setRecycleItems] = useState([]);
+  const [recycleLoading, setRecycleLoading] = useState(false);
+
 
   const [uiLanguage, setUiLanguage] = useState(() => {
     try {
@@ -2043,19 +2046,60 @@ export default function App() {
      CREATE OR UPDATE COMPANION PROFILE
   ========================================== */
 
+  async function loadRecycleBin() {
+    if (!user?.id) return;
+    setRecycleLoading(true);
+    try {
+      let query = supabase.from('timemate_recycle_bin').select('*')
+        .is('restored_at', null).is('purged_at', null)
+        .order('deleted_at', { ascending: false }).limit(250);
+      if (!isAdmin) query = query.eq('owner_id', user.id);
+      const { data, error: loadError } = await query;
+      if (loadError) throw loadError;
+      setRecycleItems(data || []);
+    } catch (err) { setError(getErrorMessage(err)); }
+    finally { setRecycleLoading(false); }
+  }
+
+  async function restoreRecycleItem(item) {
+    if (!window.confirm('Restore this item?')) return;
+    try {
+      const { error: actionError } = await supabase.rpc('timemate_recycle_bin_restore', { p_bin_id: item.id });
+      if (actionError) throw actionError;
+      await loadRecycleBin();
+      await loadSocialFeed();
+      await loadCompanions();
+      setSuccess('Item restored successfully.');
+    } catch (err) { setError(getErrorMessage(err)); }
+  }
+
+  async function purgeRecycleItem(item) {
+    if (!window.confirm('Permanently delete this item? This cannot be undone. Protected booking-linked records will be blocked.')) return;
+    try {
+      const { error: actionError } = await supabase.rpc('timemate_recycle_bin_purge', { p_bin_id: item.id });
+      if (actionError) throw actionError;
+      await loadRecycleBin();
+      setSuccess('Item permanently deleted.');
+    } catch (err) { setError(getErrorMessage(err)); }
+  }
+
+  useEffect(() => {
+    if (activeTab === 'recycle-bin' && user?.id) loadRecycleBin();
+  }, [activeTab, user?.id, isAdmin]);
+
   async function deleteMyApplication() {
     if (!user?.id || !companionProfile?.id) return;
-    if (!window.confirm('Delete your companion application? This cannot be undone.')) return;
+    if (!window.confirm('Move your companion application to Recycle Bin? You can restore it later.')) return;
     setError(''); setSuccess('');
     try {
-      const { count, error: checkError } = await supabase.from('bookings').select('id', { count: 'exact', head: true }).eq('companion_id', companionProfile.id);
-      if (checkError) throw checkError;
-      if (count > 0) throw new Error('This application has booking history and cannot be deleted. Contact support.');
-      const { data, error: deleteError } = await supabase.from('companion_profiles').delete().eq('user_id', user.id).select('id');
+      const { error: deleteError } = await supabase.rpc('timemate_recycle_bin_delete', {
+        p_type: 'companion_application', p_id: companionProfile.id
+      });
       if (deleteError) throw deleteError;
-      if (!data?.length) throw new Error('Application was not deleted. Check database permissions.');
-      setCompanionProfile(null); setCompanionPhotoPath(''); setApplicationForm({ bio: '', city: profile?.city || '', hourlyRate: '', activities: [] });
-      await loadCompanions(); setSuccess('Your companion application has been deleted.'); setActiveTab('apply');
+      setCompanionProfile(null);
+      await loadCompanions();
+      setSuccess('Your companion application was moved to Recycle Bin.');
+      setActiveTab('recycle-bin');
     } catch (err) { setError(getErrorMessage(err)); }
   }
 
@@ -3476,25 +3520,16 @@ export default function App() {
 
   async function deleteSocialPost(post) {
     if (!user?.id || post.author_id !== user.id) return;
-    if (!window.confirm('Delete this post permanently?')) return;
+    if (!window.confirm('Move this post to Recycle Bin? You can restore it later.')) return;
     setError('');
     setSuccess('');
     try {
-      const { error: deleteError } = await supabase
-        .from('timemate_posts')
-        .delete()
-        .eq('id', post.id)
-        .eq('author_id', user.id);
+      const { error: deleteError } = await supabase.rpc('timemate_recycle_bin_delete', {
+        p_type: 'post', p_id: post.id
+      });
       if (deleteError) throw deleteError;
-      const postAssets = [post.media_path, post.song_audio_path].filter(Boolean);
-      if (postAssets.length) {
-        const { error: storageError } = await supabase.storage
-          .from('timemate-social-media')
-          .remove(postAssets);
-        if (storageError) console.warn('Post deleted but media cleanup failed:', storageError.message);
-      }
       await loadSocialFeed();
-      setSuccess('Your post has been deleted.');
+      setSuccess('Your post was moved to Recycle Bin.');
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -3541,16 +3576,14 @@ export default function App() {
 
   async function deleteSocialComment(comment) {
     if (!user?.id || comment.user_id !== user.id) return;
-    if (!window.confirm('Delete your comment?')) return;
+    if (!window.confirm('Move your comment to Recycle Bin? You can restore it later.')) return;
     try {
-      const { error: deleteError } = await supabase
-        .from('timemate_post_comments')
-        .delete()
-        .eq('id', comment.id)
-        .eq('user_id', user.id);
+      const { error: deleteError } = await supabase.rpc('timemate_recycle_bin_delete', {
+        p_type: 'comment', p_id: comment.id
+      });
       if (deleteError) throw deleteError;
       await loadSocialFeed();
-      setSuccess('Your comment has been deleted.');
+      setSuccess('Your comment was moved to Recycle Bin.');
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -4718,6 +4751,7 @@ export default function App() {
     ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: uiText.apply, icon: UserPlus }] : []),
     { id: 'application', label: uiText.application, icon: ShieldCheck },
     { id: 'profile', label: uiText.profile, icon: User },
+    { id: 'recycle-bin', label: 'Recycle Bin', icon: Trash2 },
     { id: 'settings', label: uiText.settings, icon: Settings }
   ];
 
@@ -6517,6 +6551,30 @@ export default function App() {
         {/* =================================
             PROFILE PAGE
         ================================= */}
+
+        {activeTab === 'recycle-bin' && (
+          <section className="tm-content-card tm-recycle-bin">
+            <div className="tm-section-heading">
+              <div><h1><Trash2 size={23}/> Recycle Bin</h1><p>{isAdmin ? 'Global deleted items across TimeMate users.' : 'Only your deleted items are shown here.'}</p></div>
+              <button type="button" className="tm-btn tm-btn-secondary" disabled={recycleLoading} onClick={loadRecycleBin}>Refresh</button>
+            </div>
+            {recycleLoading ? <p>Loading Recycle Bin…</p> : recycleItems.length === 0 ? (
+              <EmptyState icon={Trash2} title="Recycle Bin is empty" description="Deleted items that can be restored will appear here."/>
+            ) : (
+              <div className="tm-recycle-list">
+                {recycleItems.map((item) => (
+                  <article className="tm-recycle-item" key={item.id}>
+                    <div><strong>{item.item_label}</strong><p>{item.entity_type.replaceAll('_',' ')} · {new Date(item.deleted_at).toLocaleString()}</p>{isAdmin && <small>Owner: {item.owner_id}</small>}</div>
+                    <div className="tm-recycle-actions">
+                      <button type="button" className="tm-btn tm-btn-secondary tm-btn-small" onClick={() => restoreRecycleItem(item)}>Restore</button>
+                      <button type="button" className="tm-btn tm-btn-danger tm-btn-small" onClick={() => purgeRecycleItem(item)}>Delete permanently</button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
 
         {activeTab === 'profile' && (
           <section className="tm-content-card">
