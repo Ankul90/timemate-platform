@@ -276,4 +276,12 @@ $function$;
 revoke all on function public.timemate_get_public_feed(integer) from public, anon;
 grant execute on function public.timemate_get_public_feed(integer) to authenticated;
 
+
+-- Block direct row deletion: all supported deletes must go through the audited Recycle Bin RPC.
+drop policy if exists "timemate_admin_delete_companion_applications" on public.companion_profiles;
+drop policy if exists "timemate_users_delete_own_companion_application" on public.companion_profiles;
+drop policy if exists "Social posts own delete" on public.timemate_posts;
+drop policy if exists "Social comments own delete" on public.timemate_post_comments;
+
+
 commit;
