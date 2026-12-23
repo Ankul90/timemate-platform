@@ -656,3 +656,21 @@
     font-size: 8px !important;
   }
 }
+
+
+/* TimeMate Recycle Bin */
+.tm-recycle-bin { max-width: 1080px; margin: 0 auto; }
+.tm-recycle-bin .tm-section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.tm-recycle-bin .tm-section-heading h1 { display:flex; align-items:center; gap:9px; color:#fff; }
+.tm-recycle-bin .tm-section-heading p { color:#b7c2d8; }
+.tm-recycle-list { display:grid; gap:10px; margin-top:18px; }
+.tm-recycle-item { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px; border:1px solid rgba(148,163,184,.2); border-radius:13px; background:rgba(12,20,38,.72); }
+.tm-recycle-item strong { color:#fff; overflow-wrap:anywhere; }
+.tm-recycle-item p,.tm-recycle-item small { display:block; margin:5px 0 0; color:#aab8d0; overflow-wrap:anywhere; }
+.tm-recycle-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.tm-recycle-actions .tm-btn { min-height:34px; }
+@media(max-width:640px) {
+  .tm-recycle-item { align-items:stretch; flex-direction:column; padding:12px; }
+  .tm-recycle-actions { display:grid; grid-template-columns:1fr 1fr; }
+  .tm-recycle-actions .tm-btn { padding:8px 7px; font-size:12px; }
+}
