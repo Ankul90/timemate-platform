@@ -2046,6 +2046,20 @@ export default function App() {
      CREATE OR UPDATE COMPANION PROFILE
   ========================================== */
 
+  async function moveProfilePhotoToRecycleBin() {
+    if (!user?.id || !profile?.avatar_url) return;
+    if (!window.confirm('Move your current profile photo to Recycle Bin?')) return;
+    try {
+      const { error: actionError } = await supabase.rpc('timemate_recycle_bin_delete', {
+        p_type: 'profile_photo', p_id: user.id
+      });
+      if (actionError) throw actionError;
+      await loadProfile();
+      setShowProfilePhotoViewer(false);
+      setSuccess('Profile photo moved to Recycle Bin. You can restore it later.');
+    } catch (err) { setError(getErrorMessage(err)); }
+  }
+
   async function loadRecycleBin() {
     if (!user?.id) return;
     setRecycleLoading(true);
@@ -6631,6 +6645,7 @@ export default function App() {
                   <button type="button" className="tm-btn tm-btn-primary tm-photo-viewer-edit" onClick={() => { setShowProfilePhotoViewer(false); profilePhotoInputRef.current?.click(); }}>
                     <ImageIcon size={17} /> Edit photo
                   </button>
+                  {profile?.avatar_url && <button type="button" className="tm-btn tm-btn-secondary tm-photo-viewer-edit" onClick={moveProfilePhotoToRecycleBin}>Move photo to Recycle Bin</button>}
                 </div>
               </div>
             )}
