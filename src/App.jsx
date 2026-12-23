@@ -2092,17 +2092,8 @@ export default function App() {
   async function purgeRecycleItem(item) {
     if (!window.confirm('Permanently delete this item? This cannot be undone. Protected booking-linked records will be blocked.')) return;
     try {
-      // Remove the retained Storage object before deleting its Recycle Bin reference.
-      // Profile photo URLs are stored as public avatars URLs; keep the item if Storage removal fails.
-      if (item.entity_type === 'profile_photo' && item.item_path) {
-        const marker = '/storage/v1/object/public/avatars/';
-        const rawPath = String(item.item_path);
-        const objectPath = rawPath.includes(marker)
-          ? decodeURIComponent(rawPath.split(marker).pop().split('?')[0])
-          : rawPath.replace(/^avatars\//, '');
-        if (!objectPath || objectPath.startsWith('http')) throw new Error('Could not safely identify the stored profile photo.');
-        const { error: storageError } = await supabase.storage.from('avatars').remove([objectPath]);
-        if (storageError) throw storageError;
+      if (item.entity_type === 'profile_photo') {
+        throw new Error('Profile photo permanent deletion is temporarily disabled until secure Storage cleanup is configured. You can still restore this photo.');
       }
       const { error: actionError } = await supabase.rpc('timemate_recycle_bin_purge', { p_bin_id: item.id });
       if (actionError) throw actionError;
