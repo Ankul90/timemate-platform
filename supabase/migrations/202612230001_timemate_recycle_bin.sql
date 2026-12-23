@@ -38,18 +38,13 @@ create policy "Recycle bin owner read own"
 on public.timemate_recycle_bin for select to authenticated
 using (owner_id = auth.uid());
 
-drop policy if exists "Recycle bin owner delete own" on public.timemate_recycle_bin;
-create policy "Recycle bin owner delete own"
-on public.timemate_recycle_bin for delete to authenticated
-using (owner_id = auth.uid() and restored_at is null and purged_at is null);
-
 drop policy if exists "Recycle bin admin full access" on public.timemate_recycle_bin;
 create policy "Recycle bin admin full access"
 on public.timemate_recycle_bin for all to authenticated
 using (public.timemate_is_admin())
 with check (public.timemate_is_admin());
 
-grant select, delete on public.timemate_recycle_bin to authenticated;
+grant select on public.timemate_recycle_bin to authenticated;
 
 create or replace function public.timemate_recycle_bin_delete(p_type text, p_id uuid)
 returns uuid
