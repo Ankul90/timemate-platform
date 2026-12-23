@@ -57,6 +57,7 @@ declare
   v_owner uuid;
   v_bin_id uuid;
   v_label text;
+  v_path text;
 begin
   if auth.uid() is null then raise exception 'Authentication required.'; end if;
 
@@ -78,9 +79,10 @@ begin
     update public.timemate_posts set deleted_at = now(), deleted_by = auth.uid() where id = p_id;
   elsif p_type = 'profile_photo' then
     if p_id <> auth.uid() and not public.timemate_is_admin() then raise exception 'Not allowed.'; end if;
-    select id, avatar_url into v_owner, v_label
+    select id, avatar_url into v_owner, v_path
     from public.profiles where id = p_id and avatar_url is not null;
     if not found then raise exception 'Profile photo not found.'; end if;
+    v_label := 'Profile photo';
     update public.profiles set avatar_url = null, updated_at = now() where id = p_id;
   elsif p_type = 'comment' then
     select user_id, coalesce(nullif(left(body,100),''), 'Comment')
@@ -96,7 +98,7 @@ begin
 
   insert into public.timemate_recycle_bin(owner_id, entity_type, entity_id, item_label, item_path, deleted_by)
   values (v_owner, p_type, p_id, v_label,
-    case when p_type = 'profile_photo' then v_label else null end, auth.uid())
+    case when p_type = 'profile_photo' then v_path else null end, auth.uid())
   returning id into v_bin_id;
   return v_bin_id;
 end;
