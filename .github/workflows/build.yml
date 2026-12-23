@@ -7,6 +7,7 @@ on:
       - main
       - ui-final-review
       - quality-gate-20261218
+      - feature/recycle-bin-foundation
   pull_request:
     branches:
       - main
