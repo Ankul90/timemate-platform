@@ -203,4 +203,36 @@ using (deleted_at is null and status = 'active'
 -- Keep SECURITY DEFINER RPCs private to authenticated callers, never PUBLIC/anon.
 
 
+
+-- Public feed RPC must also exclude soft-deleted posts (SECURITY DEFINER bypasses table RLS).
+create or replace function public.timemate_get_public_feed(p_limit integer default 50)
+returns table(
+  id uuid, author_id uuid, author_name_snapshot text, author_avatar_url_snapshot text,
+  body text, media_path text, status text, comments_enabled boolean,
+  created_at timestamptz, updated_at timestamptz, song_title text, song_url text, song_audio_path text
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select p.id,p.author_id,p.author_name_snapshot,p.author_avatar_url_snapshot,
+         p.body,p.media_path,p.status,p.comments_enabled,p.created_at,p.updated_at,
+         p.song_title,p.song_url,p.song_audio_path
+  from public.timemate_posts p
+  join public.profiles author on author.id = p.author_id and author.is_active = true
+  where p.status = 'active'
+    and p.deleted_at is null
+    and exists (
+      select 1 from public.timemate_platform_settings ps
+      where ps.id = 1
+        and coalesce((ps.settings ->> 'public_feed_enabled')::boolean, true) = true
+    )
+  order by p.created_at desc
+  limit greatest(1, least(coalesce(p_limit,50),50));
+$function$;
+
+revoke all on function public.timemate_get_public_feed(integer) from public, anon;
+grant execute on function public.timemate_get_public_feed(integer) to authenticated;
+
 commit;
