@@ -50,7 +50,7 @@ create or replace function public.timemate_recycle_bin_delete(p_type text, p_id 
 returns uuid
 language plpgsql
 security definer
-set search_path = ''
+set search_path = public
 as $
 declare
   v_owner uuid;
