@@ -1371,6 +1371,7 @@ export default function App() {
       .from('companion_profiles')
       .select('*')
       .eq('status', 'approved')
+      .is('deleted_at', null)
       .order('created_at', { ascending: false });
 
     if (companionError) throw companionError;
@@ -1469,6 +1470,7 @@ export default function App() {
       .from('companion_profiles')
       .select('id')
       .eq('user_id', user.id)
+      .is('deleted_at', null)
       .maybeSingle();
 
     if (applicationError) throw applicationError;
@@ -2090,6 +2092,18 @@ export default function App() {
   async function purgeRecycleItem(item) {
     if (!window.confirm('Permanently delete this item? This cannot be undone. Protected booking-linked records will be blocked.')) return;
     try {
+      // Remove the retained Storage object before deleting its Recycle Bin reference.
+      // Profile photo URLs are stored as public avatars URLs; keep the item if Storage removal fails.
+      if (item.entity_type === 'profile_photo' && item.item_path) {
+        const marker = '/storage/v1/object/public/avatars/';
+        const rawPath = String(item.item_path);
+        const objectPath = rawPath.includes(marker)
+          ? decodeURIComponent(rawPath.split(marker).pop().split('?')[0])
+          : rawPath.replace(/^avatars\//, '');
+        if (!objectPath || objectPath.startsWith('http')) throw new Error('Could not safely identify the stored profile photo.');
+        const { error: storageError } = await supabase.storage.from('avatars').remove([objectPath]);
+        if (storageError) throw storageError;
+      }
       const { error: actionError } = await supabase.rpc('timemate_recycle_bin_purge', { p_bin_id: item.id });
       if (actionError) throw actionError;
       await loadRecycleBin();
@@ -2805,6 +2819,7 @@ export default function App() {
         .select('id,body,media_path,created_at,song_title')
         .eq('author_id', profileRow.id)
         .eq('status', 'active')
+        .is('deleted_at', null)
         .order('created_at', { ascending: false })
         .limit(20);
       if (postsError) throw postsError;
@@ -3403,7 +3418,7 @@ export default function App() {
 
       const [{ data: likes, error: likesError }, { data: comments, error: commentsError }] = await Promise.all([
         supabase.from('timemate_post_likes').select('post_id,user_id').in('post_id', postIds),
-        supabase.from('timemate_post_comments').select('*').in('post_id', postIds).eq('status', 'active').order('created_at', { ascending: true })
+        supabase.from('timemate_post_comments').select('*').in('post_id', postIds).eq('status', 'active').is('deleted_at', null).order('created_at', { ascending: true })
       ]);
       if (likesError) throw likesError;
       if (commentsError) throw commentsError;
@@ -3990,6 +4005,7 @@ export default function App() {
         supabase
           .from('companion_profiles')
           .select('*')
+          .is('deleted_at', null)
           .order('created_at', { ascending: false }),
 
         supabase
