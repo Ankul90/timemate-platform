@@ -46,12 +46,48 @@ using (public.timemate_is_admin());
 
 grant select on public.timemate_recycle_bin to authenticated;
 
+
+-- Prevent clients from bypassing Recycle Bin by directly changing soft-delete markers.
+create or replace function public.timemate_guard_recycle_bin_state()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $guard$
+declare
+  v_action text := current_setting('timemate.recycle_bin_action', true);
+begin
+  if new.deleted_at is distinct from old.deleted_at then
+    if (new.deleted_at is null and v_action is distinct from 'restore')
+       or (new.deleted_at is not null and v_action is distinct from 'delete') then
+      raise exception 'Use the TimeMate Recycle Bin action to change deleted state.';
+    end if;
+  end if;
+  return new;
+end;
+$guard$;
+
+drop trigger if exists timemate_guard_recycle_bin_state on public.companion_profiles;
+create trigger timemate_guard_recycle_bin_state
+before update of deleted_at on public.companion_profiles
+for each row execute function public.timemate_guard_recycle_bin_state();
+
+drop trigger if exists timemate_guard_recycle_bin_state on public.timemate_posts;
+create trigger timemate_guard_recycle_bin_state
+before update of deleted_at on public.timemate_posts
+for each row execute function public.timemate_guard_recycle_bin_state();
+
+drop trigger if exists timemate_guard_recycle_bin_state on public.timemate_post_comments;
+create trigger timemate_guard_recycle_bin_state
+before update of deleted_at on public.timemate_post_comments
+for each row execute function public.timemate_guard_recycle_bin_state();
+
 create or replace function public.timemate_recycle_bin_delete(p_type text, p_id uuid)
 returns uuid
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
 declare
   v_owner uuid;
   v_bin_id uuid;
@@ -59,6 +95,8 @@ declare
   v_path text;
 begin
   if auth.uid() is null then raise exception 'Authentication required.'; end if;
+
+  perform set_config('timemate.recycle_bin_action', 'delete', true);
 
   if p_type = 'companion_application' then
     select user_id, coalesce(nullif(city,''), 'Companion application')
@@ -107,8 +145,8 @@ create or replace function public.timemate_recycle_bin_restore(p_bin_id uuid)
 returns boolean
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
 declare
   v_item public.timemate_recycle_bin%rowtype;
 begin
@@ -117,6 +155,8 @@ begin
     and restored_at is null and purged_at is null for update;
   if not found then raise exception 'Recycle Bin item not found.'; end if;
   if v_item.owner_id <> (select auth.uid()) and not public.timemate_is_admin() then raise exception 'Not allowed.'; end if;
+
+  perform set_config('timemate.recycle_bin_action', 'restore', true);
 
   if v_item.entity_type = 'companion_application' then
     update public.companion_profiles set deleted_at = null, deleted_by = null where id = v_item.entity_id and deleted_at is not null;
@@ -142,8 +182,8 @@ create or replace function public.timemate_recycle_bin_purge(p_bin_id uuid)
 returns boolean
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
 declare
   v_item public.timemate_recycle_bin%rowtype;
 begin
@@ -172,6 +212,7 @@ begin
 end;
 $$;
 
+revoke all on function public.timemate_guard_recycle_bin_state() from public, anon, authenticated;
 revoke all on function public.timemate_recycle_bin_delete(text, uuid) from public, anon;
 revoke all on function public.timemate_recycle_bin_restore(uuid) from public, anon;
 revoke all on function public.timemate_recycle_bin_purge(uuid) from public, anon;
