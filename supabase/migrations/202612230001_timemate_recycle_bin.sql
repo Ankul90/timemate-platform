@@ -17,9 +17,10 @@ alter table public.timemate_post_comments
 create table if not exists public.timemate_recycle_bin (
   id uuid primary key default gen_random_uuid(),
   owner_id uuid not null references auth.users(id) on delete restrict,
-  entity_type text not null check (entity_type in ('companion_application','post','comment')),
+  entity_type text not null check (entity_type in ('companion_application','post','comment','profile_photo')),
   entity_id uuid not null,
   item_label text not null default 'Deleted item',
+  item_path text,
   deleted_at timestamptz not null default now(),
   deleted_by uuid not null references auth.users(id) on delete restrict,
   restored_at timestamptz,
@@ -75,6 +76,12 @@ begin
     if not found then raise exception 'Item not found or already deleted.'; end if;
     if v_owner <> auth.uid() and not public.timemate_is_admin() then raise exception 'Not allowed.'; end if;
     update public.timemate_posts set deleted_at = now(), deleted_by = auth.uid() where id = p_id;
+  elsif p_type = 'profile_photo' then
+    if p_id <> auth.uid() and not public.timemate_is_admin() then raise exception 'Not allowed.'; end if;
+    select id, avatar_url into v_owner, v_label
+    from public.profiles where id = p_id and avatar_url is not null;
+    if not found then raise exception 'Profile photo not found.'; end if;
+    update public.profiles set avatar_url = null, updated_at = now() where id = p_id;
   elsif p_type = 'comment' then
     select user_id, coalesce(nullif(left(body,100),''), 'Comment')
       into v_owner, v_label
@@ -87,8 +94,9 @@ begin
     raise exception 'Unsupported item type.';
   end if;
 
-  insert into public.timemate_recycle_bin(owner_id, entity_type, entity_id, item_label, deleted_by)
-  values (v_owner, p_type, p_id, v_label, auth.uid())
+  insert into public.timemate_recycle_bin(owner_id, entity_type, entity_id, item_label, item_path, deleted_by)
+  values (v_owner, p_type, p_id, v_label,
+    case when p_type = 'profile_photo' then v_label else null end, auth.uid())
   returning id into v_bin_id;
   return v_bin_id;
 end;
@@ -115,6 +123,9 @@ begin
     update public.timemate_posts set deleted_at = null, deleted_by = null where id = v_item.entity_id and deleted_at is not null;
   elsif v_item.entity_type = 'comment' then
     update public.timemate_post_comments set deleted_at = null, deleted_by = null where id = v_item.entity_id and deleted_at is not null;
+  elsif v_item.entity_type = 'profile_photo' then
+    update public.profiles set avatar_url = v_item.item_path, updated_at = now()
+    where id = v_item.entity_id and (id = auth.uid() or public.timemate_is_admin());
   end if;
 
   update public.timemate_recycle_bin set restored_at = now() where id = p_bin_id;
@@ -146,6 +157,10 @@ begin
     delete from public.timemate_posts where id = v_item.entity_id and deleted_at is not null;
   elsif v_item.entity_type = 'comment' then
     delete from public.timemate_post_comments where id = v_item.entity_id and deleted_at is not null;
+  elsif v_item.entity_type = 'profile_photo' then
+    -- The Storage object is removed by the authenticated client after this record is purged.
+    update public.profiles set avatar_url = null, updated_at = now()
+    where id = v_item.entity_id and (id = auth.uid() or public.timemate_is_admin());
   end if;
 
   delete from public.timemate_recycle_bin where id = p_bin_id;
