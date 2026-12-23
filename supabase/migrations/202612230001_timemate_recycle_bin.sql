@@ -37,13 +37,12 @@ alter table public.timemate_recycle_bin enable row level security;
 drop policy if exists "Recycle bin owner read own" on public.timemate_recycle_bin;
 create policy "Recycle bin owner read own"
 on public.timemate_recycle_bin for select to authenticated
-using (owner_id = auth.uid());
+using (owner_id = auth.uid() or public.timemate_is_admin());
 
 drop policy if exists "Recycle bin admin full access" on public.timemate_recycle_bin;
-create policy "Recycle bin admin full access"
-on public.timemate_recycle_bin for all to authenticated
-using (public.timemate_is_admin())
-with check (public.timemate_is_admin());
+create policy "Recycle bin admin read all"
+on public.timemate_recycle_bin for select to authenticated
+using (public.timemate_is_admin());
 
 grant select on public.timemate_recycle_bin to authenticated;
 
@@ -51,8 +50,8 @@ create or replace function public.timemate_recycle_bin_delete(p_type text, p_id 
 returns uuid
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = ''
+as $
 declare
   v_owner uuid;
   v_bin_id uuid;
@@ -117,17 +116,21 @@ begin
   select * into v_item from public.timemate_recycle_bin where id = p_bin_id
     and restored_at is null and purged_at is null for update;
   if not found then raise exception 'Recycle Bin item not found.'; end if;
-  if v_item.owner_id <> auth.uid() and not public.timemate_is_admin() then raise exception 'Not allowed.'; end if;
+  if v_item.owner_id <> (select auth.uid()) and not public.timemate_is_admin() then raise exception 'Not allowed.'; end if;
 
   if v_item.entity_type = 'companion_application' then
     update public.companion_profiles set deleted_at = null, deleted_by = null where id = v_item.entity_id and deleted_at is not null;
+    if not found then raise exception 'Companion application no longer exists or is already active.'; end if;
   elsif v_item.entity_type = 'post' then
     update public.timemate_posts set deleted_at = null, deleted_by = null where id = v_item.entity_id and deleted_at is not null;
+    if not found then raise exception 'Post no longer exists or is already active.'; end if;
   elsif v_item.entity_type = 'comment' then
     update public.timemate_post_comments set deleted_at = null, deleted_by = null where id = v_item.entity_id and deleted_at is not null;
+    if not found then raise exception 'Comment no longer exists or is already active.'; end if;
   elsif v_item.entity_type = 'profile_photo' then
     update public.profiles set avatar_url = v_item.item_path, updated_at = now()
-    where id = v_item.entity_id and (id = auth.uid() or public.timemate_is_admin());
+    where id = v_item.entity_id and (id = (select auth.uid()) or public.timemate_is_admin());
+    if not found then raise exception 'Profile no longer exists or photo could not be restored.'; end if;
   end if;
 
   update public.timemate_recycle_bin set restored_at = now() where id = p_bin_id;
@@ -160,9 +163,8 @@ begin
   elsif v_item.entity_type = 'comment' then
     delete from public.timemate_post_comments where id = v_item.entity_id and deleted_at is not null;
   elsif v_item.entity_type = 'profile_photo' then
-    -- The Storage object is removed by the authenticated client after this record is purged.
-    update public.profiles set avatar_url = null, updated_at = now()
-    where id = v_item.entity_id and (id = auth.uid() or public.timemate_is_admin());
+    -- Storage deletion must be completed by a trusted server workflow first.
+    raise exception 'Profile photo purge is disabled until secure Storage cleanup is configured.';
   end if;
 
   delete from public.timemate_recycle_bin where id = p_bin_id;
@@ -170,8 +172,35 @@ begin
 end;
 $$;
 
+revoke all on function public.timemate_recycle_bin_delete(text, uuid) from public, anon;
+revoke all on function public.timemate_recycle_bin_restore(uuid) from public, anon;
+revoke all on function public.timemate_recycle_bin_purge(uuid) from public, anon;
 grant execute on function public.timemate_recycle_bin_delete(text, uuid) to authenticated;
 grant execute on function public.timemate_recycle_bin_restore(uuid) to authenticated;
 grant execute on function public.timemate_recycle_bin_purge(uuid) to authenticated;
+
+-- Hide soft-deleted records from ordinary reads while preserving admin review and owner recovery.
+drop policy if exists "TimeMate approved companions visible" on public.companion_profiles;
+create policy "TimeMate approved companions visible"
+on public.companion_profiles for select to anon, authenticated
+using (deleted_at is null and (status = 'approved' or user_id = (select auth.uid())));
+
+drop policy if exists "Social posts owner or approved profile access" on public.timemate_posts;
+create policy "Social posts owner or approved profile access"
+on public.timemate_posts for select to authenticated
+using (deleted_at is null and (author_id = (select auth.uid()) or private.timemate_has_full_profile_access(author_id, (select auth.uid()))));
+
+drop policy if exists "Social comments public read" on public.timemate_post_comments;
+create policy "Social comments public read"
+on public.timemate_post_comments for select to anon, authenticated
+using (deleted_at is null and status = 'active'
+  and exists (select 1 from public.timemate_posts p where p.id = post_id and p.deleted_at is null and p.status = 'active' and p.comments_enabled = true)
+  and exists (select 1 from public.profiles p where p.id = user_id and p.is_active = true)
+  and exists (select 1 from public.timemate_platform_settings ps where ps.id = 1
+    and coalesce((ps.settings ->> 'public_feed_enabled')::boolean, true) = true
+    and coalesce((ps.settings ->> 'comments_enabled')::boolean, true) = true));
+
+-- Keep SECURITY DEFINER RPCs private to authenticated callers, never PUBLIC/anon.
+
 
 commit;
