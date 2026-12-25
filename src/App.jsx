@@ -192,7 +192,7 @@ function getZonedDateTimeParts(value, timeZone) {
 }
 
 function dateTimeLocalToUtc(value, timeZone) {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/.exec(String(value || ''));
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(value || ''));
   if (!match) return new Date(NaN);
   const target = {
     year: Number(match[1]), month: Number(match[2]), day: Number(match[3]),
