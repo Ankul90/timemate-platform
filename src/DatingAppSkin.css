@@ -284,3 +284,44 @@ body{overflow-y:auto!important;overflow-x:hidden!important}
 @media(max-width:900px){
  #root .tm-page.tm-dating-experience .tm-gesture-panel{width:min(88vw,390px)!important}
 }
+
+
+/* TimeMate theme contract v3: System follows OS; Black is true black with white text. Admin remains untouched. */
+#root .tm-page.tm-dating-experience.tm-theme-black{
+  color-scheme:dark!important;
+  background:#000!important;
+  color:#fff!important;
+  --tm-dating-panel:#090909;
+  --tm-dating-muted:#d0d0d0;
+}
+#root .tm-page.tm-dating-experience.tm-theme-black,
+#root .tm-page.tm-dating-experience.tm-theme-black :where(h1,h2,h3,h4,h5,h6,p,span,label,small,strong,em,li,dt,dd,legend,summary){
+  color:#fff;
+}
+#root .tm-page.tm-dating-experience.tm-theme-black :where(.tm-content-card,.tm-content-section,.tm-panel,.tm-list-card,.tm-settings-card,.tm-social-post,.tm-profile-card,.tm-companion-card,.tm-dating-stat,.tm-dating-shortcut,.tm-right-panel,.tm-right-note,.tm-rail-shortcut,.tm-discover-card,.tm-trend-row,.tm-search-bar,.tm-chat-window,.tm-chat-messages,.tm-chat-input,.tm-modal,.tm-notification-panel){
+  background:#090909!important;color:#fff!important;border-color:#292929!important;box-shadow:none!important;
+}
+#root .tm-page.tm-dating-experience.tm-theme-black :where(input,textarea,select,.tm-input){
+  color:#fff!important;background:#080808!important;border-color:#333!important;color-scheme:dark;
+}
+#root .tm-page.tm-dating-experience.tm-theme-black :where(input,textarea,select)::placeholder{color:#bdbdbd!important;opacity:1}
+#root .tm-page.tm-dating-experience.tm-theme-black :where(button,.tm-btn-secondary,.tm-nav-link,.tm-drawer-nav-link){color:#fff}
+#root .tm-page.tm-dating-experience.tm-theme-black .tm-header,
+#root .tm-page.tm-dating-experience.tm-theme-black .tm-mobile-dock,
+#root .tm-page.tm-dating-experience.tm-theme-black .tm-gesture-panel{background:#000!important;color:#fff!important;border-color:#292929!important}
+#root .tm-page.tm-dating-experience.tm-theme-black .tm-dating-hero{background:linear-gradient(135deg,#080808,#000)!important;border-color:#292929!important}
+#root .tm-page.tm-dating-experience.tm-theme-black .tm-muted,
+#root .tm-page.tm-dating-experience.tm-theme-black :where(.tm-location,.tm-companion-bio,.tm-section-heading p,.tm-display-settings-note){color:#d0d0d0!important}
+#root .tm-page.tm-dating-experience.tm-theme-black .tm-dating-primary,
+#root .tm-page.tm-dating-experience.tm-theme-black .tm-mobile-dock button.active,
+#root .tm-page.tm-dating-experience.tm-theme-black .tm-desktop-nav .tm-nav-link.active{color:#fff!important}
+@media(prefers-color-scheme:light){
+ #root .tm-page.tm-dating-experience.tm-theme-system{background:#f7f7f8!important;color:#171717!important;color-scheme:light}
+ #root .tm-page.tm-dating-experience.tm-theme-system :where(h1,h2,h3,h4,h5,h6,p,span,label,small,strong,li){color:inherit}
+ #root .tm-page.tm-dating-experience.tm-theme-system :where(.tm-content-card,.tm-content-section,.tm-panel,.tm-list-card,.tm-settings-card,.tm-social-post,.tm-profile-card,.tm-companion-card,.tm-dating-stat,.tm-dating-shortcut,.tm-right-panel,.tm-right-note,.tm-rail-shortcut,.tm-discover-card,.tm-trend-row,.tm-search-bar,.tm-chat-window,.tm-chat-messages,.tm-chat-input,.tm-modal,.tm-notification-panel){background:#fff!important;color:#171717!important;border-color:#e5e5e5!important}
+ #root .tm-page.tm-dating-experience.tm-theme-system :where(input,textarea,select,.tm-input){background:#fff!important;color:#171717!important;border-color:#d5d5d5!important;color-scheme:light}
+ #root .tm-page.tm-dating-experience.tm-theme-system .tm-header,
+ #root .tm-page.tm-dating-experience.tm-theme-system .tm-mobile-dock{background:rgba(255,255,255,.96)!important;color:#171717!important;border-color:#e5e5e5!important}
+ #root .tm-page.tm-dating-experience.tm-theme-system .tm-desktop-nav .tm-nav-link{color:#333}
+ #root .tm-page.tm-dating-experience.tm-theme-system .tm-muted{color:#555!important}
+}
