@@ -9544,131 +9544,16 @@ body{color:#edf9fa!important}
 }
 
 
-/* TimeMate mobile scroll root fix — appended after all global styles.
-   Scope is Customer/Companion only; Owner/Admin dashboard is untouched. */
-html:has(#root .tm-page.tm-dating-experience),
-body:has(#root .tm-page.tm-dating-experience),
-body:has(#root .tm-page.tm-dating-experience) #root{
-  height:auto!important;
-  min-height:100%!important;
-  overflow-y:auto!important;
-  overflow-x:hidden!important;
-  overscroll-behavior-y:auto!important;
-}
-body:has(#root .tm-page.tm-dating-experience){
-  min-height:100vh!important;
-  min-height:100dvh!important;
-  position:relative!important;
-  touch-action:pan-y!important;
-}
-#root .tm-page.tm-dashboard-page.tm-dating-experience{
-  display:flex!important;
-  flex-direction:column!important;
-  height:auto!important;
-  min-height:100vh!important;
-  min-height:100dvh!important;
-  overflow:visible!important;
-  overflow-x:clip!important;
-  contain:none!important;
-}
-#root .tm-page.tm-dashboard-page.tm-dating-experience .tm-dashboard-wrap{
-  display:block!important;
-  flex:0 0 auto!important;
-  height:auto!important;
-  min-height:0!important;
-  max-height:none!important;
-  overflow:visible!important;
-  overscroll-behavior:unset!important;
-  padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))!important;
-}
-#root .tm-page.tm-dashboard-page.tm-dating-experience .tm-header{
-  position:sticky!important;
-  top:0!important;
-}
-#root .tm-page.tm-dashboard-page.tm-dating-experience .tm-mobile-dock{
-  position:fixed!important;
-  left:0!important;
-  right:0!important;
-  bottom:0!important;
-  z-index:100!important;
-}
 
 
-/* FINAL MOBILE DOCUMENT SCROLL OVERRIDE.
-   The dashboard was inheriting desktop grid sizing and competing viewport
-   constraints from earlier stylesheets. Keep the document as the only
-   vertical scroll surface on phones; keep the dock fixed independently. */
+/* Single mobile scroll model for Customer/Companion.
+   The previous file contained three contradictory overrides (document scroll,
+   fixed body scroll, and nested workspace scroll). Replace them with one
+   bounded grid: fixed header + one independently scrollable content region.
+   Owner/Admin dashboard is deliberately excluded. */
 @media screen and (max-width: 900px) {
-  html,
-  body,
-  body #root {
-    display:block!important;
-    width:100%!important;
-    height:auto!important;
-    min-height:100%!important;
-    max-height:none!important;
-    overflow:visible!important;
-    overflow-x:hidden!important;
-    overflow-y:visible!important;
-    position:static!important;
-    overscroll-behavior: auto!important;
-    -webkit-overflow-scrolling:touch!important;
-  }
-  html { overflow-y:scroll!important; }
-  body {
-    min-height:100vh!important;
-    min-height:100dvh!important;
-    touch-action:pan-y pinch-zoom!important;
-  }
-  #root .tm-page.tm-dashboard-page.tm-dating-experience {
-    display:block!important;
-    position:relative!important;
-    width:100%!important;
-    height:auto!important;
-    min-height:100vh!important;
-    min-height:100dvh!important;
-    max-height:none!important;
-    overflow:visible!important;
-    overflow-x:clip!important;
-    overflow-y:visible!important;
-    contain: none!important;
-    transform:none!important;
-    touch-action:pan-y pinch-zoom!important;
-  }
-  #root .tm-page.tm-dashboard-page.tm-dating-experience > .tm-dashboard-wrap {
-    display:block!important;
-    position:relative!important;
-    width:100%!important;
-    height:auto!important;
-    min-height:0!important;
-    max-height:none!important;
-    overflow:visible!important;
-    overflow-y:visible!important;
-    flex:none!important;
-    contain:none!important;
-    padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important;
-  }
-  #root .tm-page.tm-dashboard-page.tm-dating-experience > .tm-dashboard-header {
-    position:relative!important;
-    top:auto!important;
-    z-index:20!important;
-  }
-  #root .tm-page.tm-dashboard-page.tm-dating-experience .tm-mobile-dock {
-    position:fixed!important;
-    inset:auto 0 0 0!important;
-    z-index:9999!important;
-  }
-}
-
-
-/* TimeMate mobile scroll architecture correction (Customer/Companion only).
-   Earlier document-scroll overrides conflicted with the fixed body portal and
-   the dashboard's inherited grid sizing. Use ONE explicit scroll container:
-   the main workspace below the header. */
-@media screen and (max-width: 900px) {
-  html:has(body #root .tm-page.tm-dating-experience),
-  body:has(#root .tm-page.tm-dating-experience),
-  body:has(#root .tm-page.tm-dating-experience) #root {
+  html:has(#root .tm-page.tm-dating-experience),
+  body:has(#root .tm-page.tm-dating-experience) {
     width:100%!important;
     height:100%!important;
     min-height:0!important;
@@ -9679,60 +9564,96 @@ body:has(#root .tm-page.tm-dating-experience){
   body:has(#root .tm-page.tm-dating-experience) {
     position:fixed!important;
     inset:0!important;
-    touch-action:pan-x pan-y!important;
+  }
+  body:has(#root .tm-page.tm-dating-experience) #root {
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    overflow:hidden!important;
   }
   #root .tm-page.tm-dashboard-page.tm-dating-experience {
+    position:fixed!important;
+    inset:0!important;
     box-sizing:border-box!important;
-    display:flex!important;
-    flex-direction:column!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto minmax(0,1fr)!important;
+    align-content:stretch!important;
     align-items:stretch!important;
     width:100%!important;
-    height:100vh!important;
-    height:100dvh!important;
+    height:100%!important;
     min-height:0!important;
     max-height:100%!important;
     margin:0!important;
     padding:calc(6px + env(safe-area-inset-top,0px)) 10px 0!important;
     overflow:hidden!important;
-    overscroll-behavior:none!important;
     contain:none!important;
     transform:none!important;
   }
   #root .tm-page.tm-dashboard-page.tm-dating-experience > .tm-dashboard-header {
+    grid-column:1!important;
+    grid-row:1!important;
     position:relative!important;
     inset:auto!important;
-    flex:0 0 auto!important;
+    align-self:start!important;
     width:100%!important;
+    min-width:0!important;
+    height:auto!important;
     min-height:66px!important;
+    max-height:none!important;
     margin:0!important;
     z-index:20!important;
   }
   #root .tm-page.tm-dashboard-page.tm-dating-experience > main.tm-dashboard-wrap {
+    grid-column:1!important;
+    grid-row:2!important;
     display:block!important;
     position:relative!important;
-    flex:1 1 0!important;
+    align-self:stretch!important;
     width:100%!important;
     min-width:0!important;
     min-height:0!important;
-    height:auto!important;
-    max-height:none!important;
-    margin:0 auto!important;
-    padding:12px 0 calc(150px + env(safe-area-inset-bottom,0px))!important;
+    height:100%!important;
+    max-height:100%!important;
+    margin:0!important;
+    padding:12px 0 calc(145px + env(safe-area-inset-bottom,0px))!important;
     overflow-x:hidden!important;
-    overflow-y:scroll!important;
+    overflow-y:auto!important;
     overscroll-behavior-y:contain!important;
     -webkit-overflow-scrolling:touch!important;
     touch-action:pan-y!important;
     scrollbar-width:thin!important;
-    scrollbar-color:rgba(142,160,196,.55) transparent!important;
   }
+  #root .tm-page.tm-dashboard-page.tm-dating-experience > .tm-social-left-rail,
+  #root .tm-page.tm-dashboard-page.tm-dating-experience > .tm-social-right-rail,
   #root .tm-page.tm-dashboard-page.tm-dating-experience > .tm-dashboard-footer {
     display:none!important;
+  }
+  #root .tm-page.tm-dashboard-page.tm-dating-experience .tm-gesture-shell {
+    position:fixed!important;
+    inset:0!important;
+    height:100%!important;
+    z-index:120!important;
+  }
+  #root .tm-page.tm-dashboard-page.tm-dating-experience .tm-gesture-panel {
+    position:absolute!important;
+    top:0!important;
+    right:0!important;
+    bottom:0!important;
+    height:100%!important;
+    max-height:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    touch-action:pan-y!important;
   }
   body > .tm-dock-portal {
     position:fixed!important;
     inset:0!important;
-    height:100dvh!important;
+    width:100%!important;
+    height:100%!important;
     pointer-events:none!important;
     z-index:2147483646!important;
   }
