@@ -763,6 +763,7 @@ export default function App() {
   const [messageFile, setMessageFile] = useState(null);
   const [voiceRecording, setVoiceRecording] = useState(false);
   const voiceRecorderRef = useRef(null);
+  const voiceStreamRef = useRef(null);
   const voiceChunksRef = useRef([]);
   const messageFileInputRef = useRef(null);
   const [replyToMessage, setReplyToMessage] = useState(null);
@@ -3180,11 +3181,13 @@ export default function App() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find((type) => MediaRecorder.isTypeSupported(type)) || '';
+      voiceStreamRef.current = stream;
       const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
       voiceChunksRef.current = [];
       recorder.ondataavailable = (event) => { if (event.data?.size) voiceChunksRef.current.push(event.data); };
       recorder.onstop = () => {
         stream.getTracks().forEach((track) => track.stop());
+        voiceStreamRef.current = null;
         if (!voiceChunksRef.current.length) return;
         const blob = new Blob(voiceChunksRef.current, { type: recorder.mimeType || 'audio/webm' });
         const extension = blob.type.includes('ogg') ? 'ogg' : 'webm';
@@ -3214,9 +3217,11 @@ export default function App() {
     const recorder = voiceRecorderRef.current;
     if (recorder && recorder.state !== 'inactive') {
       recorder.ondataavailable = null;
-      recorder.onstop = () => recorder.stream?.getTracks?.().forEach((track) => track.stop());
+      recorder.onstop = () => {};
       recorder.stop();
     }
+    voiceStreamRef.current?.getTracks?.().forEach((track) => track.stop());
+    voiceStreamRef.current = null;
     voiceRecorderRef.current = null;
     voiceChunksRef.current = [];
     setVoiceRecording(false);
