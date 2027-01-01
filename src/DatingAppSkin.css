@@ -46,3 +46,22 @@
 #root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-drawer-nav-link{border-radius:12px;background:#1b1820!important;color:#eee!important}
 #root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-drawer-nav-link.active{background:linear-gradient(135deg,#e83c9c,#a83de8)!important;color:#fff!important}
 @media(max-width:900px){#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-desktop-nav{display:none}#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-header{justify-content:space-between}}
+
+
+/* Customer/Companion shell cleanup — admin layout is intentionally unaffected */
+#root .tm-page.tm-dating-experience .tm-social-left-rail{display:none!important}
+#root .tm-page.tm-dating-experience .tm-dashboard-wrap{margin-left:0!important;width:100%!important;max-width:100%!important}
+#root .tm-page.tm-dating-experience .tm-desktop-nav{display:flex;flex:1;align-items:center;justify-content:center;gap:5px;min-width:0;overflow:hidden}
+#root .tm-page.tm-dating-experience .tm-desktop-nav .tm-nav-link{display:flex;align-items:center;gap:7px;padding:9px 11px;border-radius:12px;color:#c9c2d0;background:transparent;border:1px solid transparent;white-space:nowrap;font-size:12px}
+#root .tm-page.tm-dating-experience .tm-desktop-nav .tm-nav-link.active{color:#fff;background:linear-gradient(135deg,#e83c9c,#963ee7);border-color:#e77bd0}
+#root .tm-page.tm-dating-experience .tm-header-actions .tm-header-action-button{min-width:42px;padding:10px}
+#root .tm-page.tm-dating-experience .tm-header-actions .tm-header-action-button span{display:none}
+#root .tm-page.tm-dating-experience .tm-mobile-dock{grid-template-columns:repeat(5,minmax(0,1fr))}
+#root .tm-page.tm-dating-experience .tm-mobile-dock button{min-width:0}
+#root .tm-page.tm-dating-experience .tm-mobile-dock button.active{background:linear-gradient(135deg,#e83c9c,#963ee7);color:#fff}
+#root .tm-page.tm-dating-experience .tm-social-feed{display:none!important}
+@media(max-width:900px){
+ #root .tm-page.tm-dating-experience .tm-desktop-nav{display:none}
+ #root .tm-page.tm-dating-experience .tm-header{justify-content:space-between}
+ #root .tm-page.tm-dating-experience .tm-dashboard-wrap{padding-bottom:100px}
+}
