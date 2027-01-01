@@ -9592,3 +9592,70 @@ body:has(#root .tm-page.tm-dating-experience){
   bottom:0!important;
   z-index:100!important;
 }
+
+
+/* FINAL MOBILE DOCUMENT SCROLL OVERRIDE.
+   The dashboard was inheriting desktop grid sizing and competing viewport
+   constraints from earlier stylesheets. Keep the document as the only
+   vertical scroll surface on phones; keep the dock fixed independently. */
+@media screen and (max-width: 900px) {
+  html,
+  body,
+  body #root {
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:100%!important;
+    max-height:none!important;
+    overflow:visible!important;
+    overflow-x:hidden!important;
+    overflow-y:visible!important;
+    position:static!important;
+    overscroll-behavior: auto!important;
+    -webkit-overflow-scrolling:touch!important;
+  }
+  html { overflow-y:scroll!important; }
+  body {
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    touch-action:pan-y pinch-zoom!important;
+  }
+  #root .tm-page.tm-dashboard-page.tm-dating-experience {
+    display:block!important;
+    position:relative!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    overflow:visible!important;
+    overflow-x:clip!important;
+    overflow-y:visible!important;
+    contain: none!important;
+    transform:none!important;
+    touch-action:pan-y pinch-zoom!important;
+  }
+  #root .tm-page.tm-dashboard-page.tm-dating-experience > .tm-dashboard-wrap {
+    display:block!important;
+    position:relative!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    overflow-y:visible!important;
+    flex:none!important;
+    contain:none!important;
+    padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important;
+  }
+  #root .tm-page.tm-dashboard-page.tm-dating-experience > .tm-dashboard-header {
+    position:relative!important;
+    top:auto!important;
+    z-index:20!important;
+  }
+  #root .tm-page.tm-dashboard-page.tm-dating-experience .tm-mobile-dock {
+    position:fixed!important;
+    inset:auto 0 0 0!important;
+    z-index:9999!important;
+  }
+}
