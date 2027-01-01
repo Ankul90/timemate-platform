@@ -53,6 +53,7 @@ import { enableTimeMatePush, listenTimeMatePush } from './lib/firebase-messaging
 import './owner-dashboard.css';
 import TimeMateAIAssistant from './TimeMateAIAssistant.jsx';
 import ProfileAccountSettings from './components/ProfileAccountSettings.jsx';
+import RecycleBin from './components/RecycleBin.jsx';
 import DatingExperienceHome from './components/DatingExperienceHome.jsx';
 import DatingDiscover from './components/DatingDiscover.jsx';
 import './BookingExperience.css';
@@ -3324,9 +3325,7 @@ export default function App() {
           .eq('sender_id', user.id);
         if (deleteError) throw deleteError;
       } else if (action === 'delete_me') {
-        const { error: hideError } = await supabase
-          .from('message_hidden_for_me')
-          .upsert({ message_id: message.id, user_id: user.id }, { onConflict: 'message_id,user_id', ignoreDuplicates: true });
+        const { error: hideError } = await supabase.rpc('timemate_personal_trash', { p_source_table: 'messages', p_record_id: message.id });
         if (hideError) throw hideError;
       }
       if (selectedConversation?.id) await loadMessages(selectedConversation.id);
@@ -3564,25 +3563,14 @@ export default function App() {
 
   async function deleteSocialPost(post) {
     if (!user?.id || post.author_id !== user.id) return;
-    if (!window.confirm('Delete this post permanently?')) return;
+    if (!window.confirm('Move this post to your Recycle Bin?')) return;
     setError('');
     setSuccess('');
     try {
-      const { error: deleteError } = await supabase
-        .from('timemate_posts')
-        .delete()
-        .eq('id', post.id)
-        .eq('author_id', user.id);
+      const { error: deleteError } = await supabase.rpc('timemate_personal_trash', { p_source_table: 'timemate_posts', p_record_id: post.id });
       if (deleteError) throw deleteError;
-      const postAssets = [post.media_path, post.song_audio_path].filter(Boolean);
-      if (postAssets.length) {
-        const { error: storageError } = await supabase.storage
-          .from('timemate-social-media')
-          .remove(postAssets);
-        if (storageError) console.warn('Post deleted but media cleanup failed:', storageError.message);
-      }
       await loadSocialFeed();
-      setSuccess('Your post has been deleted.');
+      setSuccess('Your post was moved to your Recycle Bin.');
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -3629,16 +3617,12 @@ export default function App() {
 
   async function deleteSocialComment(comment) {
     if (!user?.id || comment.user_id !== user.id) return;
-    if (!window.confirm('Delete your comment?')) return;
+    if (!window.confirm('Move your comment to your Recycle Bin?')) return;
     try {
-      const { error: deleteError } = await supabase
-        .from('timemate_post_comments')
-        .delete()
-        .eq('id', comment.id)
-        .eq('user_id', user.id);
+      const { error: deleteError } = await supabase.rpc('timemate_personal_trash', { p_source_table: 'timemate_post_comments', p_record_id: comment.id });
       if (deleteError) throw deleteError;
       await loadSocialFeed();
-      setSuccess('Your comment has been deleted.');
+      setSuccess('Your comment was moved to your Recycle Bin.');
     } catch (err) {
       setError(getErrorMessage(err));
     }
@@ -4830,7 +4814,7 @@ export default function App() {
       ];
   // Universal drawer: show every role-authorized destination on every section.
   // The five-item bottom dock remains available as a shortcut.
-  const menuNavigation = allNavigation;
+  const menuNavigation = [...allNavigation, { id: 'recycle-bin', label: 'Recycle Bin', icon: Trash2 }];
 
 
   const displayName =
@@ -6756,6 +6740,8 @@ export default function App() {
         {/* =================================
             PERSONAL SETTINGS
         ================================= */}
+        {activeTab === 'recycle-bin' && <RecycleBin user={user} isAdmin={isAdmin} isOwner={isAdmin} onError={setError} onSuccess={setSuccess} />}
+
         {activeTab === 'settings' && (
           <>
           <details className="tm-settings-accordion">
@@ -6994,7 +6980,8 @@ export default function App() {
                       ['safety','Safety & Verification',ShieldCheck],
                       ['support','Support Center',MessageCircle],
                       ['scaling','Capacity & Scaling',Activity],
-                      ['settings','Platform Settings',Settings]
+                      ['settings','Platform Settings',Settings],
+                      ['recycle-bin','Management Recycle Bin',Trash2]
                     ].map(([id,label,Icon]) => (
                       <button key={id} aria-current={ownerSection === id ? 'page' : undefined} className={ownerSection === id ? 'tm-owner-side-link active' : 'tm-owner-side-link'} onClick={() => setOwnerSection(id)}>
                         <Icon size={16} strokeWidth={2.2} />
@@ -7010,6 +6997,8 @@ export default function App() {
                   </aside>
 
                   <div className="tm-owner-content">
+                    {ownerSection === 'recycle-bin' && <RecycleBin user={user} isAdmin={isAdmin} isOwner={isAdmin} onError={setError} onSuccess={setSuccess} />}
+
                     {ownerSection === 'overview' && (
                       <>
                         <div className="tm-owner-welcome">
