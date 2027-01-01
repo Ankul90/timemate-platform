@@ -5163,7 +5163,7 @@ export default function App() {
         {/* =================================
             SOCIAL HOME FEED
         ================================= */}
-        {activeTab === 'feed' && !isAdmin && (
+        {activeTab === 'feed' && (
           <DatingExperienceHome
             role={activeExperienceRole}
             canSwitchRole={canSwitchExperience}
@@ -5180,11 +5180,12 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'feed' && isAdmin && !platformSettings.public_feed_enabled && (
+        {/* Legacy community feed removed from the shared Home tab. Owner/Admin access remains available in the dedicated Admin Dashboard. */}
+        {false && activeTab === 'feed' && isAdmin && !platformSettings.public_feed_enabled && (
           <section className="tm-content-card"><EmptyState icon={Home} title="Home Feed is temporarily unavailable" description="The TimeMate Owner has temporarily disabled the community feed." /></section>
         )}
 
-        {activeTab === 'feed' && isAdmin && platformSettings.public_feed_enabled && (
+        {false && activeTab === 'feed' && isAdmin && platformSettings.public_feed_enabled && (
           <section className="tm-social-feed">
             <div className="tm-welcome-section">
               <div>
