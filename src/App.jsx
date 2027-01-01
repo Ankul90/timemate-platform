@@ -4875,7 +4875,7 @@ export default function App() {
 
   return (
     <div
-      className={`tm-page tm-dashboard-page ${!isAdmin ? "tm-dating-experience" : "tm-admin-experience"} tm-theme-${personalDisplay.theme} tm-font-${personalDisplay.fontSize} tm-density-${personalDisplay.density}`}
+      className={`tm-page tm-dashboard-page ${activeTab === "admin" ? "tm-admin-experience" : "tm-dating-experience"} tm-theme-${personalDisplay.theme} tm-font-${personalDisplay.fontSize} tm-density-${personalDisplay.density}`}
       style={{ '--tm-display-accent': personalDisplay.accent }}
       data-display-theme={personalDisplay.theme}
     >
