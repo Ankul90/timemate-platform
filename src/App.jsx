@@ -4801,12 +4801,12 @@ export default function App() {
     { id: 'feed', label: 'Home', icon: Home },
     { id: 'explore', label: 'Discover', icon: Compass },
     { id: 'connections', label: 'Likes & Matches', icon: Heart },
+    { id: 'chat', label: 'Private Chats', icon: MessageCircle },
+    { id: 'profile', label: 'My Profile', icon: User },
     { id: 'bookings', label: 'My Bookings', icon: CalendarDays },
     { id: 'payouts', label: 'Payments & Wallet', icon: Wallet },
-    { id: 'chat', label: 'Private Chats', icon: MessageCircle },
     ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: 'Become a Companion', icon: UserPlus }] : []),
     { id: 'application', label: 'My Application', icon: ShieldCheck },
-    { id: 'profile', label: 'My Profile', icon: User },
     { id: 'settings', label: 'Settings & Privacy', icon: Settings },
     { id: 'admin', label: 'Admin Dashboard', icon: ShieldCheck }
   ] : activeExperienceRole === 'companion' ? [
