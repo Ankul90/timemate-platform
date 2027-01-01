@@ -52,6 +52,7 @@ import './owner-dashboard.css';
 import TimeMateAIAssistant from './TimeMateAIAssistant.jsx';
 import ProfileAccountSettings from './components/ProfileAccountSettings.jsx';
 import RoleExperienceHome from './components/RoleExperienceHome.jsx';
+import './BookingExperience.css';
 
 /* ==========================================
    TIMEMATE CONFIGURATION
@@ -531,6 +532,7 @@ export default function App() {
   });
   const [activeTab, setActiveTab] = useState(() => { try { return localStorage.getItem('timemate-active-tab') || 'feed'; } catch { return 'feed'; } });
   const [activeExperienceRole, setActiveExperienceRole] = useState('customer');
+  const [bookingViewFilter, setBookingViewFilter] = useState('all');
   useEffect(() => {
     const mode = profile?.account_mode || user?.user_metadata?.account_mode || 'customer';
     if (mode === 'companion') setActiveExperienceRole('companion');
@@ -5721,8 +5723,8 @@ export default function App() {
           <section>
             <div className="tm-section-heading">
               <div>
-                <h1>{uiText.bookings}</h1>
-                <p>{uiLanguage === 'hi' ? 'अपने कम्पैनियन अपॉइंटमेंट प्रबंधित करें।' : 'Manage your companion appointments.'}</p>
+                <h1>{activeExperienceRole === 'companion' && !isAdmin ? 'Booking Requests & Schedule' : 'My Bookings'}</h1>
+                <p>{activeExperienceRole === 'companion' && !isAdmin ? 'Review customer requests and manage accepted bookings.' : 'Track your upcoming, active and completed experiences.'}</p>
               </div>
 
               <button
@@ -5745,6 +5747,32 @@ export default function App() {
               <BookingCalendarPanel bookings={bookings.filter((booking) => ['pending', 'confirmed'].includes(booking.status))} language={uiLanguage} timezone={profile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata'} />
             </details>
 
+            <div className="tm-booking-filter-bar" role="group" aria-label="Filter bookings">
+              {[
+                ['all', 'All'],
+                ['upcoming', 'Upcoming'],
+                ['active', 'Active'],
+                ['completed', 'Completed'],
+                ['cancelled', 'Cancelled'],
+                ['pending', 'Pending']
+              ].map(([key, label]) => (
+                <button key={key} type="button" className={bookingViewFilter === key ? 'active' : ''} aria-pressed={bookingViewFilter === key} onClick={() => setBookingViewFilter(key)}>
+                  {label}
+                  <span>{bookings.filter((booking) => {
+                    const now = Date.now();
+                    const start = new Date(booking.start_time).getTime();
+                    const end = new Date(booking.end_time).getTime();
+                    if (key === 'all') return true;
+                    if (key === 'upcoming') return booking.status === 'confirmed' && start > now;
+                    if (key === 'active') return booking.status === 'confirmed' && start <= now && end > now;
+                    if (key === 'completed') return booking.status === 'completed' || (booking.status === 'confirmed' && Boolean(booking.customer_completed_at && booking.companion_completed_at));
+                    if (key === 'cancelled') return ['cancelled', 'rejected', 'expired'].includes(booking.status);
+                    return booking.status === key;
+                  }).length}</span>
+                </button>
+              ))}
+            </div>
+
             {bookings.length === 0 ? (
               <EmptyState
                 icon={CalendarDays}
@@ -5753,7 +5781,17 @@ export default function App() {
               />
             ) : (
               <div className="tm-list">
-                {bookings.map((booking) => {
+                {bookings.filter((booking) => {
+                  const now = Date.now();
+                  const start = new Date(booking.start_time).getTime();
+                  const end = new Date(booking.end_time).getTime();
+                  if (bookingViewFilter === 'all') return true;
+                  if (bookingViewFilter === 'upcoming') return booking.status === 'confirmed' && start > now;
+                  if (bookingViewFilter === 'active') return booking.status === 'confirmed' && start <= now && end > now;
+                  if (bookingViewFilter === 'completed') return booking.status === 'completed' || (booking.status === 'confirmed' && Boolean(booking.customer_completed_at && booking.companion_completed_at));
+                  if (bookingViewFilter === 'cancelled') return ['cancelled', 'rejected', 'expired'].includes(booking.status);
+                  return booking.status === bookingViewFilter;
+                }).map((booking) => {
                   const isCustomer =
                     booking.customer_id === user.id;
 
