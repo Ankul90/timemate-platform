@@ -7006,7 +7006,7 @@ export default function App() {
                   </aside>
 
                   <div className="tm-owner-content">
-                    {ownerSection === 'recycle-bin' && <RecycleBin user={user} isAdmin={isAdmin} isOwner={isAdmin} onError={setError} onSuccess={setSuccess} />}
+                    {ownerSection === 'recycle-bin' && <RecycleBin user={user} isAdmin={isAdmin} isOwner={isOwner} onError={setError} onSuccess={setSuccess} />}
 
                     {ownerSection === 'overview' && (
                       <>
