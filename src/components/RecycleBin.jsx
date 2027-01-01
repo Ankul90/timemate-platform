@@ -52,7 +52,7 @@ export default function RecycleBin({ user, isAdmin, isOwner = false, onError, on
     setBusy(item.id);
     try {
       const { error } = managementItem
-        ? await supabase.rpc('timemate_owner_permanent_delete', { p_bin_id: item.id })
+        ? await supabase.rpc('timemate_personal_recycle_permanently_delete', { p_bin_id: item.id })
         : await supabase.rpc('timemate_personal_recycle_permanently_delete', { p_bin_id: item.id });
       if (error) throw error;
       onSuccess?.('Recycle Bin entry permanently deleted.');
