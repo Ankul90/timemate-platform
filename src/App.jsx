@@ -51,6 +51,7 @@ import { enableTimeMatePush, listenTimeMatePush } from './lib/firebase-messaging
 import './owner-dashboard.css';
 import TimeMateAIAssistant from './TimeMateAIAssistant.jsx';
 import ProfileAccountSettings from './components/ProfileAccountSettings.jsx';
+import RoleExperienceHome from './components/RoleExperienceHome.jsx';
 
 /* ==========================================
    TIMEMATE CONFIGURATION
@@ -529,6 +530,18 @@ export default function App() {
     } catch { return 'en'; }
   });
   const [activeTab, setActiveTab] = useState(() => { try { return localStorage.getItem('timemate-active-tab') || 'feed'; } catch { return 'feed'; } });
+  const [activeExperienceRole, setActiveExperienceRole] = useState('customer');
+  useEffect(() => {
+    const mode = profile?.account_mode || user?.user_metadata?.account_mode || 'customer';
+    if (mode === 'companion') setActiveExperienceRole('companion');
+    else if (mode === 'customer') setActiveExperienceRole('customer');
+    else if (mode === 'both') {
+      try {
+        const savedRole = localStorage.getItem('timemate-active-experience-role');
+        setActiveExperienceRole(savedRole === 'companion' ? 'companion' : 'customer');
+      } catch { setActiveExperienceRole('customer'); }
+    }
+  }, [profile?.account_mode, user?.user_metadata?.account_mode]);
   const [ownerSection, setOwnerSection] = useState(() => { try { return localStorage.getItem('timemate-owner-section') || 'overview'; } catch { return 'overview'; } });
 
   useEffect(() => {
@@ -4708,7 +4721,9 @@ export default function App() {
      NAVIGATION
   ========================================== */
 
-  const navigation = [
+  const accountMode = profile?.account_mode || user.user_metadata?.account_mode || 'customer';
+  const canSwitchExperience = accountMode === 'both';
+  const navigation = isAdmin ? [
     { id: 'feed', label: uiText.feed, icon: Home },
     { id: 'explore', label: uiText.explore, icon: Compass },
     { id: 'connections', label: uiText.connections, icon: Users },
@@ -4718,11 +4733,29 @@ export default function App() {
     ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: uiText.apply, icon: UserPlus }] : []),
     { id: 'application', label: uiText.application, icon: ShieldCheck },
     { id: 'profile', label: uiText.profile, icon: User },
+    { id: 'settings', label: uiText.settings, icon: Settings },
+    { id: 'admin', label: 'Admin Dashboard', icon: Settings }
+  ] : activeExperienceRole === 'companion' ? [
+    { id: 'feed', label: 'My Workspace', icon: Home },
+    { id: 'bookings', label: 'Booking Requests', icon: CalendarDays },
+    { id: 'chat', label: 'Private Messages', icon: MessageCircle },
+    { id: 'payouts', label: 'Earnings & Payments', icon: Wallet },
+    { id: 'profile', label: 'My Profile & Reviews', icon: User },
+    { id: 'application', label: 'Verification', icon: ShieldCheck },
+    { id: 'settings', label: uiText.settings, icon: Settings }
+  ] : [
+    { id: 'feed', label: 'Home', icon: Home },
+    { id: 'explore', label: uiText.explore, icon: Compass },
+    { id: 'connections', label: uiText.connections, icon: Users },
+    { id: 'bookings', label: 'My Bookings', icon: CalendarDays },
+    { id: 'payouts', label: 'Payments & Receipts', icon: Wallet },
+    { id: 'chat', label: 'Private Messages', icon: MessageCircle },
+    ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: uiText.apply, icon: UserPlus }] : []),
+    { id: 'profile', label: uiText.profile, icon: User },
     { id: 'settings', label: uiText.settings, icon: Settings }
   ];
 
   if (isStaff && !isAdmin) navigation.push({ id: 'my-work', label: 'My Work', icon: Activity });
-  if (isAdmin) navigation.push({ id: 'admin', label: 'Admin Dashboard', icon: Settings });
 
   const displayName =
     profile?.full_name ||
@@ -5035,11 +5068,28 @@ export default function App() {
         {/* =================================
             SOCIAL HOME FEED
         ================================= */}
-        {activeTab === 'feed' && !platformSettings.public_feed_enabled && (
+        {activeTab === 'feed' && !isAdmin && (
+          <RoleExperienceHome
+            role={activeExperienceRole}
+            canSwitchRole={canSwitchExperience}
+            onSwitchRole={(nextRole) => {
+              if (!canSwitchExperience || !['customer', 'companion'].includes(nextRole)) return;
+              setActiveExperienceRole(nextRole);
+              try { localStorage.setItem('timemate-active-experience-role', nextRole); } catch { /* storage unavailable */ }
+              setActiveTab('feed');
+            }}
+            name={displayName}
+            companionStatus={companionProfile?.status || ''}
+            bookings={bookings}
+            onNavigate={setActiveTab}
+          />
+        )}
+
+        {activeTab === 'feed' && isAdmin && !platformSettings.public_feed_enabled && (
           <section className="tm-content-card"><EmptyState icon={Home} title="Home Feed is temporarily unavailable" description="The TimeMate Owner has temporarily disabled the community feed." /></section>
         )}
 
-        {activeTab === 'feed' && platformSettings.public_feed_enabled && (
+        {activeTab === 'feed' && isAdmin && platformSettings.public_feed_enabled && (
           <section className="tm-social-feed">
             <div className="tm-welcome-section">
               <div>
