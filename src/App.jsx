@@ -4842,7 +4842,10 @@ export default function App() {
         { id: 'chat', label: 'Chats', icon: MessageCircle },
         { id: 'profile', label: 'Profile', icon: User }
       ];
-  const menuNavigation = allNavigation.filter(item => !primaryIds.includes(item.id) && item.id !== 'admin');
+  const menuNavigation = [
+    ...allNavigation.filter(item => !primaryIds.includes(item.id) && item.id !== 'admin'),
+    ...(isAdmin ? [{ id: 'admin', label: 'Admin Dashboard', icon: ShieldCheck }] : [])
+  ];
 
 
   const displayName =
@@ -5044,7 +5047,7 @@ export default function App() {
 
       {mobileMenuOpen && (
         <div className="tm-mobile-menu">
-          {allNavigation.filter((item) => item.id !== 'admin' && item.id !== 'feed').map((item) => {
+          {menuNavigation.map((item) => {
             const Icon = item.icon;
 
             return (
