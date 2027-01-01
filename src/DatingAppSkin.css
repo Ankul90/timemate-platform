@@ -104,3 +104,13 @@
 @media(min-width:901px){
  #root .tm-page.tm-dating-experience .tm-mobile-dock{display:none!important}
 }
+
+
+/* Final header cleanup: compact customer/companion header; logout and settings stay in drawer. */
+#root .tm-page.tm-dating-experience .tm-header-actions>.tm-header-action-button{display:none!important}
+#root .tm-page.tm-dating-experience .tm-header-actions{gap:9px}
+#root .tm-page.tm-dating-experience .tm-desktop-nav .tm-nav-link{justify-content:center;min-width:82px}
+#root .tm-page.tm-dating-experience .tm-gesture-shell{z-index:120!important}
+#root .tm-page.tm-dating-experience .tm-gesture-panel{z-index:121!important}
+#root .tm-page.tm-dating-experience .tm-mobile-dock{z-index:100!important}
+#root .tm-page.tm-dating-experience .tm-dashboard-wrap>.tm-loading-inline{max-width:1440px;margin:12px auto}
