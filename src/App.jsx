@@ -4640,15 +4640,16 @@ export default function App() {
               )}
               {authMode === 'login' && (
                 <>
-                  <div c              {authMode === 'login' && (
-                <>
                   <label>Gmail or TimeMate User ID</label>
                   <input className="tm-input" type="text" autoComplete="username" placeholder="Enter your Gmail or User ID" value={authForm.loginId} onChange={(e) => setAuthForm({ ...authForm, loginId: e.target.value.trim().toLowerCase() })} required />
                   <small className="tm-form-hint">Use your registered Gmail or the unique TimeMate ID shown on your customer profile (for example, TM10234).</small>
                   <label>Password</label>
                   <input className="tm-input" type="password" autoComplete="current-password" minLength={8} placeholder="Enter your password" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
                 </>
-              )}el>Password (minimum 8 characters)</label>
+              )}
+              {authMode === 'signup' && (
+                <>
+                  <label>Password (minimum 8 characters)</label>
                   <input className="tm-input" type="password" autoComplete="new-password" minLength={8} maxLength={128} placeholder="Create your password" value={authForm.password} onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })} required />
                   <label>Gmail / Email (optional)</label>
                   <input className="tm-input" type="email" autoComplete="email" placeholder="you@gmail.com (you can add later)" value={authForm.email} onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })} />
