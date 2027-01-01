@@ -347,3 +347,117 @@ body{overflow-y:auto!important;overflow-x:hidden!important}
 #root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-gesture-panel .tm-gesture-account-actions{flex-shrink:0!important;min-height:max-content!important}
 #root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-gesture-account-actions>button{min-height:68px!important}
 #root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-gesture-panel-foot span{color:#78a8ff!important}
+
+
+/* Premium navy + blue authentication screen refresh. Auth-only; app/admin screens untouched. */
+#root .tm-page.tm-auth-page{
+  --tm-auth-blue:#4388ff;
+  --tm-auth-cyan:#35c5e8;
+  background:
+    radial-gradient(ellipse at 86% 12%,rgba(47,103,220,.24),transparent 34%),
+    radial-gradient(ellipse at 8% 72%,rgba(29,105,173,.16),transparent 38%),
+    linear-gradient(145deg,#070d1a 0%,#0b1730 52%,#08101f 100%)!important;
+  color:#f4f7ff!important;
+}
+#root .tm-page.tm-auth-page .tm-header{
+  background:rgba(8,16,33,.88)!important;
+  border:1px solid rgba(117,163,239,.18)!important;
+  border-bottom:1px solid rgba(76,139,255,.55)!important;
+  box-shadow:0 14px 38px rgba(0,0,0,.22)!important;
+  backdrop-filter:blur(18px)!important;
+}
+#root .tm-page.tm-auth-page .tm-brand>span{
+  color:#f6f9ff!important;
+  letter-spacing:.09em!important;
+  font-weight:850!important;
+}
+#root .tm-page.tm-auth-page .tm-front-discovery button{
+  background:linear-gradient(145deg,rgba(22,39,70,.94),rgba(13,24,46,.96))!important;
+  border:1px solid rgba(112,158,231,.27)!important;
+  color:#e5efff!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.16)!important;
+  border-radius:18px!important;
+}
+#root .tm-page.tm-auth-page .tm-front-discovery button svg{color:#7db5ff!important}
+#root .tm-page.tm-auth-page .tm-front-discovery button.active{
+  background:linear-gradient(135deg,#245fc4,#287fba)!important;
+  border-color:#78b8ff!important;
+}
+#root .tm-page.tm-auth-page .tm-auth-layout{
+  gap:clamp(22px,4vw,54px)!important;
+  align-items:center!important;
+}
+#root .tm-page.tm-auth-page .tm-auth-card{
+  background:linear-gradient(155deg,rgba(17,32,59,.98),rgba(9,18,36,.98))!important;
+  border:1px solid rgba(111,158,239,.48)!important;
+  border-top:3px solid #4388ff!important;
+  border-radius:26px!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.045)!important;
+  color:#f4f7ff!important;
+  padding:clamp(22px,4vw,38px)!important;
+}
+#root .tm-page.tm-auth-page .tm-auth-heading h2{color:#f7faff!important;letter-spacing:-.035em!important}
+#root .tm-page.tm-auth-page .tm-auth-heading p{color:#b8c9e5!important}
+#root .tm-page.tm-auth-page .tm-auth-card .tm-logo-large{
+  background:linear-gradient(145deg,#2d78ee,#6257d9)!important;
+  border:2px solid rgba(165,201,255,.8)!important;
+  box-shadow:0 10px 28px rgba(48,111,226,.25)!important;
+}
+#root .tm-page.tm-auth-page .tm-form label{
+  color:#e4edff!important;
+  font-weight:700!important;
+  letter-spacing:.01em!important;
+}
+#root .tm-page.tm-auth-page .tm-form .tm-input{
+  min-height:56px!important;
+  border-radius:14px!important;
+  border:1px solid rgba(133,164,211,.42)!important;
+  background:#0b162b!important;
+  color:#f7faff!important;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.2)!important;
+  padding:14px 17px!important;
+}
+#root .tm-page.tm-auth-page .tm-form .tm-input:focus{
+  outline:none!important;
+  border-color:#5b9cff!important;
+  box-shadow:0 0 0 3px rgba(67,136,255,.18)!important;
+}
+#root .tm-page.tm-auth-page .tm-form .tm-input::placeholder{color:#8498b9!important;opacity:1!important}
+#root .tm-page.tm-auth-page .tm-form-hint{color:#9fb2d2!important;line-height:1.6!important}
+#root .tm-page.tm-auth-page .tm-btn-primary{
+  min-height:58px!important;
+  border-radius:15px!important;
+  background:linear-gradient(110deg,#286de0,#277fbd)!important;
+  border:1px solid rgba(151,196,255,.48)!important;
+  color:#fff!important;
+  box-shadow:0 12px 28px rgba(34,103,210,.28)!important;
+  font-weight:800!important;
+}
+#root .tm-page.tm-auth-page .tm-btn-primary:active{transform:translateY(1px)}
+#root .tm-page.tm-auth-page .tm-auth-switch button{
+  background:rgba(34,72,128,.34)!important;
+  border:1px solid rgba(112,163,239,.35)!important;
+  color:#a9caff!important;
+  border-radius:12px!important;
+  padding:12px 18px!important;
+}
+#root .tm-page.tm-auth-page .tm-auth-card .tm-alert-success{
+  background:#102f35!important;
+  border:1px solid rgba(78,202,169,.38)!important;
+  color:#b8f2df!important;
+  border-radius:14px!important;
+}
+#root .tm-page.tm-auth-page .tm-auth-card .tm-alert-error{
+  background:#351d2a!important;
+  border:1px solid rgba(238,116,146,.35)!important;
+  color:#ffd5df!important;
+  border-radius:14px!important;
+}
+#root .tm-page.tm-auth-page .tm-auth-footer,
+#root .tm-page.tm-auth-page footer{color:#91a5c5!important}
+@media(max-width:700px){
+ #root .tm-page.tm-auth-page .tm-auth-card{padding:22px 18px!important;border-radius:22px!important}
+ #root .tm-page.tm-auth-page .tm-auth-layout{padding-left:14px!important;padding-right:14px!important}
+ #root .tm-page.tm-auth-page .tm-front-discovery{gap:8px!important}
+ #root .tm-page.tm-auth-page .tm-front-discovery button{min-height:76px!important;border-radius:15px!important}
+}
