@@ -475,7 +475,7 @@ export default function App() {
   const [personalDisplay, setPersonalDisplay] = useState(() => {
     try {
       return {
-        theme: (() => { const savedTheme = localStorage.getItem('timemate-personal-theme'); const themeVersion = localStorage.getItem('timemate-theme-version'); if (themeVersion !== '2') { localStorage.setItem('timemate-personal-theme', 'dark'); localStorage.setItem('timemate-theme-version', '2'); return 'dark'; } return ['dark', 'light', 'system'].includes(savedTheme) ? savedTheme : 'dark'; })(),
+        theme: (() => { const savedTheme = localStorage.getItem('timemate-personal-theme'); localStorage.setItem('timemate-theme-version', '3'); return savedTheme === 'system' ? 'system' : 'black'; })(),
         accent: localStorage.getItem('timemate-personal-accent') || '#18aab4',
         fontSize: localStorage.getItem('timemate-personal-font-size') || 'medium',
         density: localStorage.getItem('timemate-personal-density') || 'comfortable'
@@ -6890,9 +6890,8 @@ export default function App() {
               <h2>{t('Display Settings','डिस्प्ले सेटिंग्स')}</h2>
               <label>Website Theme</label>
               <select className="tm-input" value={personalDisplay.theme} onChange={(event) => updatePersonalDisplay('theme', event.target.value)}>
-                <option value="system">Use device setting</option>
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
+                <option value="system">System</option>
+                <option value="black">Black</option>
               </select>
 
               <label>Accent Colour</label>
@@ -6914,7 +6913,7 @@ export default function App() {
                 <option value="compact">Compact</option>
               </select>
               <p className="tm-display-settings-note">Display preferences apply across the TimeMate website on this device. They do not change other members' settings.</p>
-              <button className="tm-btn tm-btn-secondary" type="button" onClick={() => setPersonalDisplay({ theme: 'dark', accent: '#18aab4', fontSize: 'medium', density: 'comfortable' })}>
+              <button className="tm-btn tm-btn-secondary" type="button" onClick={() => setPersonalDisplay({ theme: 'black', accent: '#18aab4', fontSize: 'medium', density: 'comfortable' })}>
                 Reset Display Settings
               </button>
             </section></details>
