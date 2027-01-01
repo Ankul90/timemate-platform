@@ -53,7 +53,7 @@ import { enableTimeMatePush, listenTimeMatePush } from './lib/firebase-messaging
 import './owner-dashboard.css';
 import TimeMateAIAssistant from './TimeMateAIAssistant.jsx';
 import ProfileAccountSettings from './components/ProfileAccountSettings.jsx';
-import RoleExperienceHome from './components/RoleExperienceHome.jsx';
+import DatingExperienceHome from './components/DatingExperienceHome.jsx';
 import './BookingExperience.css';
 
 /* ==========================================
@@ -5141,7 +5141,7 @@ export default function App() {
             SOCIAL HOME FEED
         ================================= */}
         {activeTab === 'feed' && !isAdmin && (
-          <RoleExperienceHome
+          <DatingExperienceHome
             role={activeExperienceRole}
             canSwitchRole={canSwitchExperience}
             onSwitchRole={(nextRole) => {
