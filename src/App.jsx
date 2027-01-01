@@ -4456,8 +4456,13 @@ export default function App() {
       } catch (err) { setError(getErrorMessage(err)); }
       return;
     }
-    if (!isOwner) { setError('Only the protected Owner can permanently delete records.'); return; }
-    if (!window.confirm('Permanently delete this ' + displayLabel + '? This action cannot be undone.')) return;
+    if (action === 'delete_user') {
+      if (!isOwner) { setError('Only the protected Owner can archive user accounts.'); return; }
+      if (!window.confirm('Move this account to the Management Recycle Bin? The account and its history will remain recoverable.')) return;
+    } else {
+      if (!isOwner) { setError('Only the protected Owner can permanently delete records.'); return; }
+      if (!window.confirm('Permanently delete this ' + displayLabel + '? This action cannot be undone.')) return;
+    }
     setError(''); setSuccess('');
     try {
       const { data, error: invokeError } = await supabase.functions.invoke('timemate-owner-delete', { body: { action, recordId } });
