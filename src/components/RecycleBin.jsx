@@ -39,7 +39,8 @@ export default function RecycleBin({ user, isAdmin, isOwner = false, onError, on
   async function restore(item) {
     setBusy(item.id);
     try {
-      const { error } = await supabase.rpc('timemate_personal_recycle_restore', { p_bin_id: item.id });
+      const rpcName = isAdmin ? 'timemate_management_restore' : 'timemate_personal_recycle_restore';
+      const { error } = await supabase.rpc(rpcName, { p_bin_id: item.id });
       if (error) throw error;
       onSuccess?.('Item restored. Open its original section to view it.');
       await load();
@@ -51,9 +52,7 @@ export default function RecycleBin({ user, isAdmin, isOwner = false, onError, on
     if (!window.confirm('Permanently delete this Recycle Bin entry? This cannot be undone.')) return;
     setBusy(item.id);
     try {
-      const { error } = managementItem
-        ? await supabase.rpc('timemate_personal_recycle_permanently_delete', { p_bin_id: item.id })
-        : await supabase.rpc('timemate_personal_recycle_permanently_delete', { p_bin_id: item.id });
+      const { error } = await supabase.rpc('timemate_personal_recycle_permanently_delete', { p_bin_id: item.id });
       if (error) throw error;
       onSuccess?.('Recycle Bin entry permanently deleted.');
       await load();
