@@ -27,6 +27,8 @@ import {
   Menu,
   Music,
   MessageCircle,
+  Mic,
+  Square,
   MoreHorizontal,
   Pencil,
   Paperclip,
@@ -51,6 +53,10 @@ import { enableTimeMatePush, listenTimeMatePush } from './lib/firebase-messaging
 import './owner-dashboard.css';
 import TimeMateAIAssistant from './TimeMateAIAssistant.jsx';
 import ProfileAccountSettings from './components/ProfileAccountSettings.jsx';
+import DatingExperienceHome from './components/DatingExperienceHome.jsx';
+import DatingDiscover from './components/DatingDiscover.jsx';
+import './BookingExperience.css';
+import './DatingAppSkin.css';
 
 /* ==========================================
    TIMEMATE CONFIGURATION
@@ -529,6 +535,19 @@ export default function App() {
     } catch { return 'en'; }
   });
   const [activeTab, setActiveTab] = useState(() => { try { return localStorage.getItem('timemate-active-tab') || 'feed'; } catch { return 'feed'; } });
+  const [activeExperienceRole, setActiveExperienceRole] = useState('customer');
+  const [bookingViewFilter, setBookingViewFilter] = useState('all');
+  useEffect(() => {
+    const mode = profile?.account_mode || user?.user_metadata?.account_mode || 'customer';
+    if (mode === 'companion') setActiveExperienceRole('companion');
+    else if (mode === 'customer') setActiveExperienceRole('customer');
+    else if (mode === 'both') {
+      try {
+        const savedRole = localStorage.getItem('timemate-active-experience-role');
+        setActiveExperienceRole(savedRole === 'companion' ? 'companion' : 'customer');
+      } catch { setActiveExperienceRole('customer'); }
+    }
+  }, [profile?.account_mode, user?.user_metadata?.account_mode]);
   const [ownerSection, setOwnerSection] = useState(() => { try { return localStorage.getItem('timemate-owner-section') || 'overview'; } catch { return 'overview'; } });
 
   useEffect(() => {
@@ -744,6 +763,11 @@ export default function App() {
 
   const [messageText, setMessageText] = useState('');
   const [messageFile, setMessageFile] = useState(null);
+  const [messageSending, setMessageSending] = useState(false);
+  const [voiceRecording, setVoiceRecording] = useState(false);
+  const voiceRecorderRef = useRef(null);
+  const voiceStreamRef = useRef(null);
+  const voiceChunksRef = useRef([]);
   const messageFileInputRef = useRef(null);
   const [replyToMessage, setReplyToMessage] = useState(null);
   const [chatSearchText, setChatSearchText] = useState('');
@@ -3015,7 +3039,11 @@ export default function App() {
           const unread = rows.filter((item) => item.sender_id !== user.id && !(receipts || []).some((receipt) => receipt.message_id === item.id && receipt.user_id === user.id && receipt.read_at));
           if (unread.length) {
             const now = new Date().toISOString();
-            await supabase.from('message_receipts').upsert(unread.map((item) => ({ message_id: item.id, user_id: user.id, delivered_at: now, read_at: now })), { onConflict: 'message_id,user_id' });
+            const { error: receiptUpdateError } = await supabase.from('message_receipts').upsert(
+              unread.map((item) => ({ message_id: item.id, user_id: user.id, delivered_at: now, read_at: now })),
+              { onConflict: 'message_id,user_id' }
+            );
+            if (receiptUpdateError) throw receiptUpdateError;
           }
         }
       } else {
@@ -3152,6 +3180,61 @@ export default function App() {
     } catch (err) { setError(getErrorMessage(err)); }
   }
 
+  async function startVoiceRecording() {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setError('Voice recording is not supported in this browser. You can attach an audio file instead.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find((type) => MediaRecorder.isTypeSupported(type)) || '';
+      voiceStreamRef.current = stream;
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      voiceChunksRef.current = [];
+      recorder.ondataavailable = (event) => { if (event.data?.size) voiceChunksRef.current.push(event.data); };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((track) => track.stop());
+        voiceStreamRef.current = null;
+        if (!voiceChunksRef.current.length) return;
+        const blob = new Blob(voiceChunksRef.current, { type: recorder.mimeType || 'audio/webm' });
+        const extension = blob.type.includes('ogg') ? 'ogg' : 'webm';
+        const file = new File([blob], 'voice-message-' + Date.now() + '.' + extension, { type: blob.type });
+        if (file.size > 25 * 1024 * 1024) { setError('Voice message is too large. Please record a shorter message.'); return; }
+        setMessageFile(file);
+        setSuccess('Voice message recorded. Review it and press Send.');
+      };
+      voiceRecorderRef.current = recorder;
+      recorder.start();
+      setVoiceRecording(true);
+      setError('');
+      setSuccess('Recording voice message… Press Stop when finished.');
+    } catch (recordError) {
+      setError(recordError?.name === 'NotAllowedError' ? 'Microphone permission was denied. Allow microphone access to record a voice message.' : getErrorMessage(recordError));
+    }
+  }
+
+  function stopVoiceRecording() {
+    const recorder = voiceRecorderRef.current;
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    voiceRecorderRef.current = null;
+    setVoiceRecording(false);
+  }
+
+  function cancelVoiceRecording() {
+    const recorder = voiceRecorderRef.current;
+    if (recorder && recorder.state !== 'inactive') {
+      recorder.ondataavailable = null;
+      recorder.onstop = () => {};
+      recorder.stop();
+    }
+    voiceStreamRef.current?.getTracks?.().forEach((track) => track.stop());
+    voiceStreamRef.current = null;
+    voiceRecorderRef.current = null;
+    voiceChunksRef.current = [];
+    setVoiceRecording(false);
+    setSuccess('');
+  }
+
   async function sendMessage(event) {
     event.preventDefault();
     if (!user?.id || !selectedConversation?.id) return;
@@ -3161,6 +3244,8 @@ export default function App() {
     if (content.length > 3000) { setError('Message is too long. Maximum 3000 characters.'); return; }
     if (file && file.size > 25 * 1024 * 1024) { setError('Chat attachments must be 25 MB or smaller.'); return; }
     setError('');
+    if (messageSending) return;
+    setMessageSending(true);
     let uploadedMediaPath = null;
     try {
       let mediaPath = null;
@@ -3197,7 +3282,9 @@ export default function App() {
       if (uploadedMediaPath) {
         try { await supabase.storage.from('timemate-chat-media').remove([uploadedMediaPath]); } catch { /* orphan cleanup is best-effort */ }
       }
-      setError(getErrorMessage(err));
+      setError(getErrorMessage(err) + ' Your message is still here; check the connection and press Send to retry.');
+    } finally {
+      setMessageSending(false);
     }
   }
 
@@ -4708,21 +4795,55 @@ export default function App() {
      NAVIGATION
   ========================================== */
 
-  const navigation = [
-    { id: 'feed', label: uiText.feed, icon: Home },
-    { id: 'explore', label: uiText.explore, icon: Compass },
-    { id: 'connections', label: uiText.connections, icon: Users },
-    { id: 'bookings', label: uiText.bookings, icon: CalendarDays },
+  const accountMode = profile?.account_mode || user.user_metadata?.account_mode || 'customer';
+  const canSwitchExperience = accountMode === 'both';
+  const allNavigation = isAdmin ? [
+    { id: 'feed', label: 'Home', icon: Home },
+    { id: 'explore', label: 'Discover', icon: Compass },
+    { id: 'connections', label: 'Likes & Matches', icon: Heart },
+    { id: 'chat', label: 'Private Chats', icon: MessageCircle },
+    { id: 'profile', label: 'My Profile', icon: User },
+    { id: 'bookings', label: 'My Bookings', icon: CalendarDays },
     { id: 'payouts', label: 'Payments & Wallet', icon: Wallet },
-    { id: 'chat', label: uiText.chat, icon: MessageCircle },
-    ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: uiText.apply, icon: UserPlus }] : []),
-    { id: 'application', label: uiText.application, icon: ShieldCheck },
-    { id: 'profile', label: uiText.profile, icon: User },
-    { id: 'settings', label: uiText.settings, icon: Settings }
+    ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: 'Become a Companion', icon: UserPlus }] : []),
+    { id: 'application', label: 'My Application', icon: ShieldCheck },
+    { id: 'settings', label: 'Settings & Privacy', icon: Settings },
+    { id: 'admin', label: 'Admin Dashboard', icon: ShieldCheck }
+  ] : activeExperienceRole === 'companion' ? [
+    { id: 'feed', label: 'Home', icon: Home },
+    { id: 'explore', label: 'Discover', icon: Compass },
+    { id: 'connections', label: 'Likes & Matches', icon: Heart },
+    { id: 'bookings', label: 'Booking Requests', icon: CalendarDays },
+    { id: 'chat', label: 'Private Chats', icon: MessageCircle },
+    { id: 'payouts', label: 'Earnings & Payments', icon: Wallet },
+    { id: 'profile', label: 'My Profile & Reviews', icon: User },
+    { id: 'application', label: 'Verification', icon: ShieldCheck },
+    { id: 'settings', label: 'Settings & Privacy', icon: Settings }
+  ] : [
+    { id: 'feed', label: 'Home', icon: Home },
+    { id: 'explore', label: 'Discover', icon: Compass },
+    { id: 'connections', label: 'Likes & Matches', icon: Heart },
+    { id: 'chat', label: 'Private Chats', icon: MessageCircle },
+    { id: 'profile', label: 'My Profile', icon: User },
+    { id: 'bookings', label: 'My Bookings', icon: CalendarDays },
+    { id: 'payouts', label: 'Payments & Wallet', icon: Wallet },
+    ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: 'Become a Companion', icon: UserPlus }] : []),
+    { id: 'settings', label: 'Settings & Privacy', icon: Settings }
   ];
 
-  if (isStaff && !isAdmin) navigation.push({ id: 'my-work', label: 'My Work', icon: Activity });
-  if (isAdmin) navigation.push({ id: 'admin', label: 'Admin Dashboard', icon: Settings });
+  if (isStaff && !isAdmin) allNavigation.push({ id: 'my-work', label: 'My Work', icon: Activity });
+  const primaryIds = ['feed', 'explore', 'connections', 'chat', 'profile'];
+  const navigation = isAdmin
+    ? allNavigation.filter(item => primaryIds.includes(item.id))
+    : [
+        { id: 'feed', label: 'Home', icon: Home },
+        { id: 'explore', label: 'Explore', icon: Compass },
+        { id: 'connections', label: 'Likes', icon: Heart },
+        { id: 'chat', label: 'Chats', icon: MessageCircle },
+        { id: 'profile', label: 'Profile', icon: User }
+      ];
+  const menuNavigation = allNavigation.filter(item => !primaryIds.includes(item.id) && item.id !== 'admin');
+
 
   const displayName =
     profile?.full_name ||
@@ -4751,7 +4872,7 @@ export default function App() {
 
   return (
     <div
-      className={`tm-page tm-dashboard-page tm-theme-${personalDisplay.theme} tm-font-${personalDisplay.fontSize} tm-density-${personalDisplay.density}`}
+      className={`tm-page tm-dashboard-page ${!isAdmin ? "tm-dating-experience" : "tm-admin-experience"} tm-theme-${personalDisplay.theme} tm-font-${personalDisplay.fontSize} tm-density-${personalDisplay.density}`}
       style={{ '--tm-display-accent': personalDisplay.accent }}
       data-display-theme={personalDisplay.theme}
     >
@@ -4830,7 +4951,7 @@ export default function App() {
           </button>
 
           <button
-            className="tm-header-action-button"
+            className="tm-header-action-button tm-header-settings-action"
             title="Personal settings"
             aria-label="Personal settings"
             onClick={() => setActiveTab('settings')}
@@ -4889,7 +5010,7 @@ export default function App() {
             </div>
             <div className="tm-gesture-panel-hint">Explore every section</div>
             <div className="tm-gesture-links">
-              {navigation.map((item) => {
+              {menuNavigation.map((item) => {
                 const Icon = item.icon;
                 return (
                   <button
@@ -4923,7 +5044,7 @@ export default function App() {
 
       {mobileMenuOpen && (
         <div className="tm-mobile-menu">
-          {navigation.map((item) => {
+          {allNavigation.filter((item) => item.id !== 'admin' && item.id !== 'feed').map((item) => {
             const Icon = item.icon;
 
             return (
@@ -4981,27 +5102,31 @@ export default function App() {
         </div>
       )}
 
-      <aside className="tm-social-left-rail" aria-label="TimeMate navigation">
-        <div className="tm-rail-section-label">MENU</div>
-        {[
-          { id: 'feed', label: 'Feed', icon: Home },
-          { id: 'explore', label: 'Explore', icon: Compass },
-          { id: 'connections', label: 'Connections', icon: Users },
-          { id: 'bookings', label: 'Bookings', icon: CalendarDays },
-          { id: 'chat', label: 'Messages', icon: MessageCircle },
-          { id: 'profile', label: 'My Profile', icon: User },
-          { id: 'settings', label: 'Settings', icon: Settings }
-        ].map((item) => {
-          const Icon = item.icon;
-          return <button type="button" key={item.id} className={activeTab === item.id ? 'tm-rail-link active' : 'tm-rail-link'} onClick={() => setActiveTab(item.id)}><Icon size={18}/><span>{item.label}</span>{item.id === 'chat' && conversations.length > 0 && <small>{conversations.length}</small>}</button>;
-        })}
-        <button type="button" className="tm-rail-create" onClick={() => { setActiveTab('feed'); document.querySelector('.tm-social-compose textarea')?.focus(); }}><span>＋</span> Create Post</button>
-        <div className="tm-rail-section-label tm-rail-shortcuts-title">QUICK ACCESS</div>
-        <button type="button" className="tm-rail-shortcut" onClick={() => setActiveTab('explore')}><span className="tm-rail-shortcut-icon">✦</span><span>Discover people</span><i/></button>
-        <button type="button" className="tm-rail-shortcut" onClick={() => setActiveTab('connections')}><span className="tm-rail-shortcut-icon">◎</span><span>My connections</span><i/></button>
-        <button type="button" className="tm-rail-shortcut" onClick={() => setActiveTab('bookings')}><span className="tm-rail-shortcut-icon">▦</span><span>My bookings</span><i/></button>
-        <div className="tm-rail-safety"><ShieldCheck size={19}/><strong>Meet respectfully</strong><p>TimeMate is for safe, respectful 18+ companionship.</p></div>
-      </aside>
+      {isAdmin && (
+        <>
+        <aside className="tm-social-left-rail" aria-label="TimeMate navigation">
+          <div className="tm-rail-section-label">MENU</div>
+          {[
+            { id: 'feed', label: 'Feed', icon: Home },
+            { id: 'explore', label: 'Explore', icon: Compass },
+            { id: 'connections', label: 'Connections', icon: Users },
+            { id: 'bookings', label: 'Bookings', icon: CalendarDays },
+            { id: 'chat', label: 'Messages', icon: MessageCircle },
+            { id: 'profile', label: 'My Profile', icon: User },
+            { id: 'settings', label: 'Settings', icon: Settings }
+          ].map((item) => {
+            const Icon = item.icon;
+            return <button type="button" key={item.id} className={activeTab === item.id ? 'tm-rail-link active' : 'tm-rail-link'} onClick={() => setActiveTab(item.id)}><Icon size={18}/><span>{item.label}</span>{item.id === 'chat' && conversations.length > 0 && <small>{conversations.length}</small>}</button>;
+          })}
+          <button type="button" className="tm-rail-create" onClick={() => { setActiveTab('feed'); document.querySelector('.tm-social-compose textarea')?.focus(); }}><span>＋</span> Create Post</button>
+          <div className="tm-rail-section-label tm-rail-shortcuts-title">QUICK ACCESS</div>
+          <button type="button" className="tm-rail-shortcut" onClick={() => setActiveTab('explore')}><span className="tm-rail-shortcut-icon">✦</span><span>Discover people</span><i/></button>
+          <button type="button" className="tm-rail-shortcut" onClick={() => setActiveTab('connections')}><span className="tm-rail-shortcut-icon">◎</span><span>My connections</span><i/></button>
+          <button type="button" className="tm-rail-shortcut" onClick={() => setActiveTab('bookings')}><span className="tm-rail-shortcut-icon">▦</span><span>My bookings</span><i/></button>
+          <div className="tm-rail-safety"><ShieldCheck size={19}/><strong>Meet respectfully</strong><p>TimeMate is for safe, respectful 18+ companionship.</p></div>
+        </aside>
+        </>
+      )}
 
       <main className="tm-dashboard-wrap">
 
@@ -5035,11 +5160,28 @@ export default function App() {
         {/* =================================
             SOCIAL HOME FEED
         ================================= */}
-        {activeTab === 'feed' && !platformSettings.public_feed_enabled && (
+        {activeTab === 'feed' && !isAdmin && (
+          <DatingExperienceHome
+            role={activeExperienceRole}
+            canSwitchRole={canSwitchExperience}
+            onSwitchRole={(nextRole) => {
+              if (!canSwitchExperience || !['customer', 'companion'].includes(nextRole)) return;
+              setActiveExperienceRole(nextRole);
+              try { localStorage.setItem('timemate-active-experience-role', nextRole); } catch { /* storage unavailable */ }
+              setActiveTab('feed');
+            }}
+            name={displayName}
+            companionStatus={companionProfile?.status || ''}
+            bookings={bookings}
+            onNavigate={setActiveTab}
+          />
+        )}
+
+        {activeTab === 'feed' && isAdmin && !platformSettings.public_feed_enabled && (
           <section className="tm-content-card"><EmptyState icon={Home} title="Home Feed is temporarily unavailable" description="The TimeMate Owner has temporarily disabled the community feed." /></section>
         )}
 
-        {activeTab === 'feed' && platformSettings.public_feed_enabled && (
+        {activeTab === 'feed' && isAdmin && platformSettings.public_feed_enabled && (
           <section className="tm-social-feed">
             <div className="tm-welcome-section">
               <div>
@@ -5231,203 +5373,19 @@ export default function App() {
             EXPLORE PAGE
         ================================= */}
 
-        {activeTab === 'explore' && (
-          <section>
-            <div className="tm-welcome-section">
-              <div>
-                <span className="tm-eyebrow">
-                  DISCOVER NEW EXPERIENCES
-                </span>
-
-                <h1>
-                  Find your next
-                  <span> TimeMate.</span>
-                </h1>
-
-                <p>
-                  Discover companions and plan
-                  meaningful activities together.
-                </p>
-              </div>
-
-              <button
-                className="tm-btn tm-btn-primary"
-                onClick={() => setActiveTab('apply')}
-              >
-                Become a Companion
-                <ChevronRight size={17} />
-              </button>
-            </div>
-
-            <div className="tm-search-bar">
-              <Search size={20} />
-
-              <input
-                type="search"
-                placeholder="Search by name, city or interest..."
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-              />
-
-              <button onClick={loadCompanions}>
-                Search
-              </button>
-            </div>
-
-            <div className="tm-explore-filters" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:10,marginTop:12}}>
-              <label className="tm-filter-field">
-                <span>Filter by country</span>
-                <select className="tm-input" value={selectedCountryFilter} onChange={(event) => setSelectedCountryFilter(event.target.value)}>
-                  <option value="all">All countries</option>
-                  {companionCountryOptions.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}
-                </select>
-              </label>
-              <label className="tm-filter-field">
-                <span>Filter by activity</span>
-                <select className="tm-input" value={selectedActivityFilter} onChange={(event) => setSelectedActivityFilter(event.target.value)}>
-                  <option value="all">All activities</option>
-                  {companionActivityOptions.map((activity) => <option key={activity} value={activity}>{activity}</option>)}
-                </select>
-              </label>
-              <div style={{display:'flex',alignItems:'end'}}>
-                <button
-                  type="button"
-                  className="tm-btn tm-btn-secondary tm-btn-small"
-                  onClick={() => {
-                    setSearchText('');
-                    setSelectedCountryFilter('all');
-                    setSelectedActivityFilter('all');
-                  }}
-                  disabled={!searchText && selectedCountryFilter === 'all' && selectedActivityFilter === 'all'}
-                >
-                  Clear filters
-                </button>
-              </div>
-            </div>
-
-            <div className="tm-section-heading">
-              <div>
-                <h2>Explore Companions</h2>
-                <p>
-                  {filteredCompanions.length} companions available
-                </p>
-              </div>
-            </div>
-
-            {filteredCompanions.length === 0 ? (
-              <EmptyState
-                icon={Users}
-                title="No companions found"
-                description="Try another search or check back later."
-              />
-            ) : (
-              <div className="tm-companion-grid">
-                {filteredCompanions.map((companion) => {
-                  const name =
-                    companion.profiles?.full_name ||
-                    'TimeMate Companion';
-
-                  const existingConnectionRequest = connectionRequests.find((item) =>
-                    item.sender_id === user?.id &&
-                    item.receiver_id === companion.user_id &&
-                    ['pending', 'accepted'].includes(item.status)
-                  );
-
-                  return (
-                    <article
-                      className="tm-companion-card"
-                      key={companion.id}
-                    >
-                      <div className="tm-companion-cover">
-                        <div className="tm-verified-label">
-                          <ShieldCheck size={15} />
-                          Approved
-                        </div>
-
-                        <Avatar
-                          name={name}
-                          image={companion.profile_photo_path ? supabase.storage.from('avatars').getPublicUrl(companion.profile_photo_path).data.publicUrl : companion.profiles?.avatar_url}
-                          size="large"
-                        />
-
-                        <button
-                          className="tm-favorite-btn"
-                          title="Add to favorites"
-                          onClick={() =>
-                            toggleFavorite(companion.id)
-                          }
-                        >
-                          <Heart size={18} />
-                        </button>
-                      </div>
-
-                      <div className="tm-companion-body">
-                        <h3>{name}</h3>
-
-                        <div className="tm-profile-type-line">
-                          <span className="tm-profile-type-badge">Companion</span>
-                          {companion.profiles?.gender && <span className="tm-profile-gender-badge">{companion.profiles.gender}</span>}
-                        </div>
-
-                        <p className="tm-location">
-                          <MapPin size={15} />
-                          {[companion.city || companion.profiles?.city, COUNTRY_BY_CODE[companion.country_code || companion.profiles?.country_code]?.name || companion.country_code].filter(Boolean).join(', ') || 'Location not provided'}
-                        </p>
-
-                        <p className="tm-companion-bio">
-                          {companion.bio ||
-                            'Discover activities and shared experiences.'}
-                        </p>
-
-                        <div className="tm-activity-tags">
-                          {(companion.activities || [])
-                            .slice(0, 3)
-                            .map((activity) => (
-                              <span key={activity}>
-                                {activity}
-                              </span>
-                            ))}
-                        </div>
-
-                        <div className="tm-companion-bottom">
-                          <div>
-                            <strong>
-                              {formatCurrency(companion.hourly_rate, companion.currency_code || 'INR')}
-                            </strong>
-                            <small> / hour</small>
-                          </div>
-
-                          <div className="tm-companion-card-actions">
-                            <button
-                              className="tm-btn tm-btn-secondary tm-btn-small"
-                              disabled={Boolean(existingConnectionRequest)}
-                              onClick={() => sendConnectionRequest(companion.user_id)}
-                            >
-                              {existingConnectionRequest?.status === 'accepted'
-                                ? 'Connected'
-                                : existingConnectionRequest?.status === 'pending'
-                                  ? 'Request Sent'
-                                  : 'Connect'}
-                            </button>
-                            <button
-                              className="tm-btn tm-btn-primary tm-btn-small"
-                              disabled={companion.is_available === false}
-                              onClick={() =>
-                                setSelectedCompanion(companion)
-                              }
-                            >
-                              {companion.is_available === false
-                                ? 'Unavailable'
-                                : 'Book Now'}
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
+        {activeTab === 'explore' && !isAdmin && (
+          <DatingDiscover
+            profiles={filteredCompanions}
+            requests={connectionRequests}
+            currentUserId={user?.id}
+            onConnect={sendConnectionRequest}
+            onBook={(companion) => setSelectedCompanion(companion)}
+            onOpenProfile={(companion) => setSelectedCompanion(companion)}
+          />
+        )}
+        {activeTab === 'explore' && isAdmin && (
+          <section className="tm-content-card">
+            <EmptyState icon={ShieldCheck} title="Customer discovery preview" description="Customer profile discovery is available to customer accounts. Owner tools remain in the Admin Dashboard." />
           </section>
         )}
 
@@ -5671,8 +5629,8 @@ export default function App() {
           <section>
             <div className="tm-section-heading">
               <div>
-                <h1>{uiText.bookings}</h1>
-                <p>{uiLanguage === 'hi' ? 'अपने कम्पैनियन अपॉइंटमेंट प्रबंधित करें।' : 'Manage your companion appointments.'}</p>
+                <h1>{activeExperienceRole === 'companion' && !isAdmin ? 'Booking Requests & Schedule' : 'My Bookings'}</h1>
+                <p>{activeExperienceRole === 'companion' && !isAdmin ? 'Review customer requests and manage accepted bookings.' : 'Track your upcoming, active and completed experiences.'}</p>
               </div>
 
               <button
@@ -5695,6 +5653,32 @@ export default function App() {
               <BookingCalendarPanel bookings={bookings.filter((booking) => ['pending', 'confirmed'].includes(booking.status))} language={uiLanguage} timezone={profile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata'} />
             </details>
 
+            <div className="tm-booking-filter-bar" role="group" aria-label="Filter bookings">
+              {[
+                ['all', 'All'],
+                ['upcoming', 'Upcoming'],
+                ['active', 'Active'],
+                ['completed', 'Completed'],
+                ['cancelled', 'Cancelled'],
+                ['pending', 'Pending']
+              ].map(([key, label]) => (
+                <button key={key} type="button" className={bookingViewFilter === key ? 'active' : ''} aria-pressed={bookingViewFilter === key} onClick={() => setBookingViewFilter(key)}>
+                  {label}
+                  <span>{bookings.filter((booking) => {
+                    const now = Date.now();
+                    const start = new Date(booking.start_time).getTime();
+                    const end = new Date(booking.end_time).getTime();
+                    if (key === 'all') return true;
+                    if (key === 'upcoming') return booking.status === 'confirmed' && start > now;
+                    if (key === 'active') return booking.status === 'confirmed' && start <= now && end > now;
+                    if (key === 'completed') return booking.status === 'completed' || (booking.status === 'confirmed' && Boolean(booking.customer_completed_at && booking.companion_completed_at));
+                    if (key === 'cancelled') return ['cancelled', 'rejected', 'expired'].includes(booking.status);
+                    return booking.status === key;
+                  }).length}</span>
+                </button>
+              ))}
+            </div>
+
             {bookings.length === 0 ? (
               <EmptyState
                 icon={CalendarDays}
@@ -5703,7 +5687,17 @@ export default function App() {
               />
             ) : (
               <div className="tm-list">
-                {bookings.map((booking) => {
+                {bookings.filter((booking) => {
+                  const now = Date.now();
+                  const start = new Date(booking.start_time).getTime();
+                  const end = new Date(booking.end_time).getTime();
+                  if (bookingViewFilter === 'all') return true;
+                  if (bookingViewFilter === 'upcoming') return booking.status === 'confirmed' && start > now;
+                  if (bookingViewFilter === 'active') return booking.status === 'confirmed' && start <= now && end > now;
+                  if (bookingViewFilter === 'completed') return booking.status === 'completed' || (booking.status === 'confirmed' && Boolean(booking.customer_completed_at && booking.companion_completed_at));
+                  if (bookingViewFilter === 'cancelled') return ['cancelled', 'rejected', 'expired'].includes(booking.status);
+                  return booking.status === bookingViewFilter;
+                }).map((booking) => {
                   const isCustomer =
                     booking.customer_id === user.id;
 
@@ -6213,6 +6207,14 @@ export default function App() {
                   className="tm-chat-input"
                   onSubmit={sendMessage}
                 >
+                  {voiceRecording ? (
+                    <>
+                      <button type="button" className="tm-chat-attach-button tm-voice-stop" title="Stop recording" aria-label="Stop recording" onClick={stopVoiceRecording}><Square size={18}/></button>
+                      <button type="button" className="tm-chat-attach-button" title="Cancel recording" aria-label="Cancel recording" onClick={cancelVoiceRecording}><X size={18}/></button>
+                    </>
+                  ) : (
+                    <button type="button" className="tm-chat-attach-button" title="Record voice message" aria-label="Record voice message" disabled={Boolean(messageFile)} onClick={startVoiceRecording}><Mic size={19}/></button>
+                  )}
                   <label className="tm-chat-attach-button" title="Attach image, video, audio or document">
                     <Paperclip size={19}/>
                     <input ref={messageFileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,audio/webm,audio/ogg,audio/mpeg,application/pdf,text/plain" hidden onChange={(event) => setMessageFile(event.target.files?.[0] || null)}/>
@@ -6233,9 +6235,9 @@ export default function App() {
                   <button
                     type="submit"
                     className="tm-btn tm-btn-primary"
-                    disabled={!messageText.trim() && !messageFile}
+                    disabled={messageSending || voiceRecording || (!messageText.trim() && !messageFile)}
                   >
-                    <Send size={18} />
+                    {messageSending ? <span className="tm-chat-send-progress">Sending…</span> : <Send size={18} />}
                   </button>
                 </form>
               </div>
@@ -7668,18 +7670,22 @@ export default function App() {
         )}
       </main>
 
-      <aside className="tm-social-right-rail" aria-label="TimeMate discovery">
-        <section className="tm-right-panel">
-          <div className="tm-right-panel-heading"><h3>Trending Topics</h3><button type="button" onClick={() => setActiveTab('explore')}>Explore</button></div>
-          {['#CoffeeAndConversation','#CityExploration','#TravelTogether','#FoodAndDining','#WeekendPlans'].map((tag,index) => <button type="button" className="tm-trend-row" key={tag} onClick={() => { setSearchText(tag.slice(1)); setActiveTab('explore'); }}><span className="tm-trend-rank">{index+1}</span><span><strong>{tag}</strong><small>Explore this topic</small></span><span className="tm-trend-spark">{['⌁','〰','⌁','〰','⌁'][index]}</span></button>)}
-        </section>
-        <section className="tm-right-panel">
-          <div className="tm-right-panel-heading"><h3>Discover TimeMate</h3><button type="button" onClick={() => setActiveTab('explore')}>View all</button></div>
-          <button type="button" className="tm-discover-card" onClick={() => setActiveTab('explore')}><span className="tm-discover-icon">✦</span><span><strong>Find your next connection</strong><small>Explore companions and activities near you.</small></span><ChevronRight size={17}/></button>
-          <button type="button" className="tm-discover-card" onClick={() => setActiveTab('bookings')}><span className="tm-discover-icon">▦</span><span><strong>Plan something together</strong><small>View and manage your bookings.</small></span><ChevronRight size={17}/></button>
-        </section>
-        <section className="tm-right-note"><ShieldCheck size={18}/><div><strong>Your safety matters</strong><p>Keep conversations respectful. Report anything that makes you uncomfortable.</p><button type="button" onClick={() => setActiveTab('settings')}>Safety & settings</button></div></section>
-      </aside>
+      {isAdmin && (
+        <>
+        <aside className="tm-social-right-rail" aria-label="TimeMate discovery">
+          <section className="tm-right-panel">
+            <div className="tm-right-panel-heading"><h3>Trending Topics</h3><button type="button" onClick={() => setActiveTab('explore')}>Explore</button></div>
+            {['#CoffeeAndConversation','#CityExploration','#TravelTogether','#FoodAndDining','#WeekendPlans'].map((tag,index) => <button type="button" className="tm-trend-row" key={tag} onClick={() => { setSearchText(tag.slice(1)); setActiveTab('explore'); }}><span className="tm-trend-rank">{index+1}</span><span><strong>{tag}</strong><small>Explore this topic</small></span><span className="tm-trend-spark">{['⌁','〰','⌁','〰','⌁'][index]}</span></button>)}
+          </section>
+          <section className="tm-right-panel">
+            <div className="tm-right-panel-heading"><h3>Discover TimeMate</h3><button type="button" onClick={() => setActiveTab('explore')}>View all</button></div>
+            <button type="button" className="tm-discover-card" onClick={() => setActiveTab('explore')}><span className="tm-discover-icon">✦</span><span><strong>Find your next connection</strong><small>Explore companions and activities near you.</small></span><ChevronRight size={17}/></button>
+            <button type="button" className="tm-discover-card" onClick={() => setActiveTab('bookings')}><span className="tm-discover-icon">▦</span><span><strong>Plan something together</strong><small>View and manage your bookings.</small></span><ChevronRight size={17}/></button>
+          </section>
+          <section className="tm-right-note"><ShieldCheck size={18}/><div><strong>Your safety matters</strong><p>Keep conversations respectful. Report anything that makes you uncomfortable.</p><button type="button" onClick={() => setActiveTab('settings')}>Safety & settings</button></div></section>
+        </aside>
+        </>
+      )}
 
       <footer className="tm-footer tm-dashboard-footer">
         <span>© {new Date().getFullYear()} TimeMate</span>
@@ -7694,8 +7700,8 @@ export default function App() {
           {[
             { id: 'feed', icon: Home, label: 'Home' },
             { id: 'explore', icon: Compass, label: 'Explore' },
-            { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
-            { id: 'chat', icon: MessageCircle, label: 'Chat' },
+            { id: 'connections', icon: Heart, label: 'Likes' },
+            { id: 'chat', icon: MessageCircle, label: 'Chats' },
             { id: 'profile', icon: User, label: 'Profile' }
           ].map((item) => {
             const Icon = item.icon;

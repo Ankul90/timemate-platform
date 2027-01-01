@@ -1,0 +1,116 @@
+/* TimeMate dating redesign — visual layer only. Shared data/actions and Owner Dashboard rules stay intact. */
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)){min-height:100vh;color:#f5f3f7;background:#08080b;--tm-dating-pink:#f34eb5;--tm-dating-muted:#aaa5b1;--tm-dating-panel:#151519}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-header.tm-dashboard-header{position:sticky;top:0;z-index:60;min-height:66px;padding:8px clamp(14px,3vw,38px);background:rgba(9,9,12,.91);border-bottom:1px solid rgba(255,255,255,.08);backdrop-filter:blur(22px);color:#f6f2f7}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-header .tm-brand{color:#fff}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-header .tm-logo{background:#18181d;border:1px solid rgba(255,255,255,.1);box-shadow:none}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-social-left-rail{position:fixed;top:82px;left:18px;bottom:18px;width:218px;overflow:auto;padding:16px 12px;border:1px solid rgba(255,255,255,.08);border-radius:20px;background:#111115;color:#e9e5ed}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-social-right-rail{position:fixed;top:82px;right:18px;bottom:18px;width:250px;overflow:auto;padding:14px;border:1px solid rgba(255,255,255,.08);border-radius:20px;background:#111115;color:#e9e5ed}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-dashboard-wrap{width:min(100% - 560px,1050px);max-width:1050px;margin:0 auto;padding:24px 10px 110px;color:#f4f1f6}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-rail-section-label{color:#77717d}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-rail-link{color:#c5bfca;border-radius:12px}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-rail-link.active{color:#ff71c8;background:rgba(243,78,181,.12)}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-rail-shortcut,#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-discover-card,#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-trend-row{color:#dcd6e0;background:#19191f;border-color:rgba(255,255,255,.07)}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-right-panel,#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-right-note{background:#17171c;border:1px solid rgba(255,255,255,.07);border-radius:16px;color:#e8e2ec}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-right-panel h3,#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-right-note strong{color:#fff}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-welcome-section h1,#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-section-heading h1,#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-section-heading h2{color:#fff}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-welcome-section h1 span{color:var(--tm-dating-pink)}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-input,#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) input:not([type=checkbox]):not([type=radio]),#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) textarea,#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) select{color:#f5f2f7;background:#1a1a20;border-color:rgba(255,255,255,.12)}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-content-card,#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-content-section,#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-panel,#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-list-card,#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-settings-card,#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-social-post{color:#f2eff4;background:#141418;border-color:rgba(255,255,255,.08);box-shadow:none}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-btn-primary{background:linear-gradient(135deg,#ed43a9,#a72e85);color:#fff;box-shadow:0 8px 22px rgba(220,43,150,.18)}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-btn-secondary{color:#e9e3ec;background:#202027;border:1px solid rgba(255,255,255,.1)}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-social-left-rail .tm-rail-safety{background:#1b1b22;border:1px solid rgba(255,255,255,.07);color:#aaa4b0}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-mobile-dock{background:rgba(15,15,19,.94);border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 40px rgba(0,0,0,.5);backdrop-filter:blur(24px)}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-mobile-dock button{color:#a8a2ad}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-mobile-dock button.active{color:#ff62c5}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-mobile-dock button.active svg{background:rgba(243,78,181,.17);border-radius:10px;box-sizing:content-box;padding:5px}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-dashboard-footer{color:#77717d}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-search-bar{background:#19191f;border:1px solid rgba(255,255,255,.1);border-radius:18px}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-explore-filters .tm-filter-field{color:#c7c1cb}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-profile-card,#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-companion-card{background:#16161b;border:1px solid rgba(255,255,255,.1);color:#f7f3f8}
+@media(max-width:1180px){#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-social-right-rail{display:none}#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-dashboard-wrap{width:min(100% - 290px,1050px);margin-left:250px;margin-right:24px}}
+@media(max-width:760px){#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-social-left-rail{display:none}#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-dashboard-wrap{width:100%;margin:0;padding:14px 13px 105px}#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-header.tm-dashboard-header{min-height:58px;padding:7px 13px}#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-dashboard-footer{display:none}}
+
+
+/* Final compact dating navigation: five primary destinations + one all-features drawer */
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-desktop-nav{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-width:0;flex-wrap:nowrap;overflow:hidden}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-desktop-nav .tm-nav-link{display:flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid transparent;border-radius:13px;background:transparent;color:#bcb5c2;font-size:12px;font-weight:650;white-space:nowrap}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-desktop-nav .tm-nav-link.active{background:linear-gradient(135deg,#e83c9c,#a83de8);color:#fff;box-shadow:0 5px 18px #d52c8a35}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-desktop-nav .tm-nav-link:nth-child(n+6){display:none}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-social-left-rail{display:none!important}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-dashboard-wrap{margin-left:0!important;width:100%!important;max-width:none!important}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-mobile-menu-button{display:grid!important;place-items:center;border:1px solid #39313f;border-radius:13px;background:#211b28;color:#fff}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-header{display:flex;align-items:center;gap:12px}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-header-actions{display:flex;align-items:center;gap:7px}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-gesture-panel{background:#111016!important;border:1px solid #38283a!important;color:#f8f4fa!important}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-gesture-links{display:grid;grid-template-columns:1fr;gap:7px}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-drawer-nav-link{border-radius:12px;background:#1b1820!important;color:#eee!important}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-drawer-nav-link.active{background:linear-gradient(135deg,#e83c9c,#a83de8)!important;color:#fff!important}
+@media(max-width:900px){#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-desktop-nav{display:none}#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-header{justify-content:space-between}}
+
+
+/* Customer/Companion shell cleanup — admin layout is intentionally unaffected */
+#root .tm-page.tm-dating-experience .tm-social-left-rail{display:none!important}
+#root .tm-page.tm-dating-experience .tm-dashboard-wrap{margin-left:0!important;width:100%!important;max-width:100%!important}
+#root .tm-page.tm-dating-experience .tm-desktop-nav{display:flex;flex:1;align-items:center;justify-content:center;gap:5px;min-width:0;overflow:hidden}
+#root .tm-page.tm-dating-experience .tm-desktop-nav .tm-nav-link{display:flex;align-items:center;gap:7px;padding:9px 11px;border-radius:12px;color:#c9c2d0;background:transparent;border:1px solid transparent;white-space:nowrap;font-size:12px}
+#root .tm-page.tm-dating-experience .tm-desktop-nav .tm-nav-link.active{color:#fff;background:linear-gradient(135deg,#e83c9c,#963ee7);border-color:#e77bd0}
+#root .tm-page.tm-dating-experience .tm-header-actions .tm-header-action-button{min-width:42px;padding:10px}
+#root .tm-page.tm-dating-experience .tm-header-actions .tm-header-action-button span{display:none}
+#root .tm-page.tm-dating-experience .tm-mobile-dock{grid-template-columns:repeat(5,minmax(0,1fr))}
+#root .tm-page.tm-dating-experience .tm-mobile-dock button{min-width:0}
+#root .tm-page.tm-dating-experience .tm-mobile-dock button.active{background:linear-gradient(135deg,#e83c9c,#963ee7);color:#fff}
+#root .tm-page.tm-dating-experience .tm-social-feed{display:none!important}
+@media(max-width:900px){
+ #root .tm-page.tm-dating-experience .tm-desktop-nav{display:none}
+ #root .tm-page.tm-dating-experience .tm-header{justify-content:space-between}
+ #root .tm-page.tm-dating-experience .tm-dashboard-wrap{padding-bottom:100px}
+}
+
+
+/* Rebuild correction: enforce the requested dating shell for customer/companion only. */
+#root .tm-page.tm-dating-experience .tm-social-left-rail,
+#root .tm-page.tm-dating-experience .tm-social-right-rail,
+#root .tm-page.tm-dating-experience .tm-dashboard-footer,
+#root .tm-page.tm-dating-experience .tm-social-feed{display:none!important}
+#root .tm-page.tm-dating-experience .tm-dashboard-wrap{width:100%!important;max-width:1440px!important;margin:0 auto!important;padding:22px clamp(14px,2.5vw,36px) 104px!important}
+#root .tm-page.tm-dating-experience .tm-header{position:sticky;top:0;z-index:70;background:rgba(12,12,17,.96);border-bottom:1px solid rgba(226,75,174,.34);backdrop-filter:blur(18px)}
+#root .tm-page.tm-dating-experience .tm-desktop-nav{display:flex!important;flex:1;justify-content:center;gap:clamp(3px,.8vw,12px);overflow:visible}
+#root .tm-page.tm-dating-experience .tm-desktop-nav .tm-nav-link{padding:10px clamp(7px,1vw,14px);font-size:clamp(10px,.85vw,13px);color:#c9c3ce}
+#root .tm-page.tm-dating-experience .tm-desktop-nav .tm-nav-link.active{background:linear-gradient(135deg,#ed4aa9,#9d43e7);color:#fff;border-color:rgba(255,128,209,.5)}
+#root .tm-page.tm-dating-experience .tm-header-settings-action{display:none!important}
+#root .tm-page.tm-dating-experience .tm-dating-home{--tm-dating-accent:#f04cae}
+#root .tm-page.tm-dating-experience .tm-dating-hero{border-color:rgba(240,76,174,.3);background:radial-gradient(ellipse at 82% 40%,rgba(218,53,151,.2),transparent 38%),linear-gradient(125deg,#19131e,#0b0b11 76%)}
+#root .tm-page.tm-dating-experience .tm-dating-kicker,
+#root .tm-page.tm-dating-experience .tm-dating-section-heading span,
+#root .tm-page.tm-dating-experience .tm-dating-safety svg{color:#ff77c8}
+#root .tm-page.tm-dating-experience .tm-dating-primary{border-color:#ef58b3;background:linear-gradient(135deg,#ed4aa9,#a43ee5)}
+#root .tm-page.tm-dating-experience .tm-dating-stat,
+#root .tm-page.tm-dating-experience .tm-dating-shortcut{background:#17151d;border-color:rgba(255,255,255,.1)}
+#root .tm-page.tm-dating-experience .tm-dating-stat>span,
+#root .tm-page.tm-dating-experience .tm-dating-shortcut-icon{background:rgba(235,72,173,.13);color:#ff78c9}
+#root .tm-page.tm-dating-experience .tm-dating-shortcut>svg{color:#ff78c9}
+#root .tm-page.tm-dating-experience .tm-mobile-dock{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#root .tm-page.tm-dating-experience .tm-mobile-dock button.active{background:linear-gradient(135deg,#ed4aa9,#9d43e7);color:#fff}
+#root .tm-page.tm-dating-experience .tm-gesture-panel{background:#111016!important;border:1px solid rgba(240,76,174,.28)!important}
+#root .tm-page.tm-dating-experience .tm-gesture-panel .tm-gesture-links{grid-template-columns:1fr}
+#root .tm-page.tm-dating-experience .tm-drawer-nav-link{background:#1c1821!important;color:#eee!important}
+#root .tm-page.tm-dating-experience .tm-drawer-nav-link.active{background:linear-gradient(135deg,#ed4aa9,#9d43e7)!important}
+@media(max-width:900px){
+ #root .tm-page.tm-dating-experience .tm-desktop-nav{display:none!important}
+ #root .tm-page.tm-dating-experience .tm-header{justify-content:space-between}
+ #root .tm-page.tm-dating-experience .tm-dashboard-wrap{padding:14px 13px 110px!important}
+ #root .tm-page.tm-dating-experience .tm-mobile-menu-button{display:grid!important}
+}
+@media(min-width:901px){
+ #root .tm-page.tm-dating-experience .tm-mobile-dock{display:none!important}
+}
+
+
+/* Final header cleanup: compact customer/companion header; logout and settings stay in drawer. */
+#root .tm-page.tm-dating-experience .tm-header-actions>.tm-header-action-button{display:none!important}
+#root .tm-page.tm-dating-experience .tm-header-actions{gap:9px}
+#root .tm-page.tm-dating-experience .tm-desktop-nav .tm-nav-link{justify-content:center;min-width:82px}
+#root .tm-page.tm-dating-experience .tm-gesture-shell{z-index:120!important}
+#root .tm-page.tm-dating-experience .tm-gesture-panel{z-index:121!important}
+#root .tm-page.tm-dating-experience .tm-mobile-dock{z-index:100!important}
+#root .tm-page.tm-dating-experience .tm-dashboard-wrap>.tm-loading-inline{max-width:1440px;margin:12px auto}

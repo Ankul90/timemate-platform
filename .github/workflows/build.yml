@@ -1,5 +1,5 @@
 name: TimeMate build check
-# Run the production build for the current quality-gate branch before release.
+# Run the production build for release and rebuild branches.
 
 on:
   push:
@@ -7,6 +7,8 @@ on:
       - main
       - ui-final-review
       - quality-gate-20261218
+      - feature/customer-companion-experience
+      - rebuild/customer-companion-v2
   pull_request:
     branches:
       - main
