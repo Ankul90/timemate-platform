@@ -4863,7 +4863,7 @@ export default function App() {
 
   return (
     <div
-      className={`tm-page tm-dashboard-page tm-theme-${personalDisplay.theme} tm-font-${personalDisplay.fontSize} tm-density-${personalDisplay.density}`}
+      className={`tm-page tm-dashboard-page ${!isAdmin ? "tm-dating-experience" : "tm-admin-experience"} tm-theme-${personalDisplay.theme} tm-font-${personalDisplay.fontSize} tm-density-${personalDisplay.density}`}
       style={{ '--tm-display-accent': personalDisplay.accent }}
       data-display-theme={personalDisplay.theme}
     >
@@ -4889,7 +4889,7 @@ export default function App() {
         </div>
 
         <nav className="tm-desktop-nav">
-          {allNavigation.map((item) => {
+          {navigation.map((item) => {
             const Icon = item.icon;
 
             return (
