@@ -4797,39 +4797,44 @@ export default function App() {
 
   const accountMode = profile?.account_mode || user.user_metadata?.account_mode || 'customer';
   const canSwitchExperience = accountMode === 'both';
-  const navigation = isAdmin ? [
-    { id: 'feed', label: uiText.feed, icon: Home },
-    { id: 'explore', label: uiText.explore, icon: Compass },
-    { id: 'connections', label: uiText.connections, icon: Users },
-    { id: 'bookings', label: uiText.bookings, icon: CalendarDays },
+  const allNavigation = isAdmin ? [
+    { id: 'feed', label: 'Home', icon: Home },
+    { id: 'explore', label: 'Discover', icon: Compass },
+    { id: 'connections', label: 'Likes & Matches', icon: Heart },
+    { id: 'bookings', label: 'My Bookings', icon: CalendarDays },
     { id: 'payouts', label: 'Payments & Wallet', icon: Wallet },
-    { id: 'chat', label: uiText.chat, icon: MessageCircle },
-    ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: uiText.apply, icon: UserPlus }] : []),
-    { id: 'application', label: uiText.application, icon: ShieldCheck },
-    { id: 'profile', label: uiText.profile, icon: User },
-    { id: 'settings', label: uiText.settings, icon: Settings },
-    { id: 'admin', label: 'Admin Dashboard', icon: Settings }
+    { id: 'chat', label: 'Private Chats', icon: MessageCircle },
+    ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: 'Become a Companion', icon: UserPlus }] : []),
+    { id: 'application', label: 'My Application', icon: ShieldCheck },
+    { id: 'profile', label: 'My Profile', icon: User },
+    { id: 'settings', label: 'Settings & Privacy', icon: Settings },
+    { id: 'admin', label: 'Admin Dashboard', icon: ShieldCheck }
   ] : activeExperienceRole === 'companion' ? [
-    { id: 'feed', label: 'My Workspace', icon: Home },
+    { id: 'feed', label: 'Home', icon: Home },
+    { id: 'explore', label: 'Discover', icon: Compass },
+    { id: 'connections', label: 'Likes & Matches', icon: Heart },
     { id: 'bookings', label: 'Booking Requests', icon: CalendarDays },
-    { id: 'chat', label: 'Private Messages', icon: MessageCircle },
+    { id: 'chat', label: 'Private Chats', icon: MessageCircle },
     { id: 'payouts', label: 'Earnings & Payments', icon: Wallet },
     { id: 'profile', label: 'My Profile & Reviews', icon: User },
     { id: 'application', label: 'Verification', icon: ShieldCheck },
-    { id: 'settings', label: uiText.settings, icon: Settings }
+    { id: 'settings', label: 'Settings & Privacy', icon: Settings }
   ] : [
     { id: 'feed', label: 'Home', icon: Home },
-    { id: 'explore', label: uiText.explore, icon: Compass },
-    { id: 'connections', label: uiText.connections, icon: Users },
+    { id: 'explore', label: 'Discover', icon: Compass },
+    { id: 'connections', label: 'Likes & Matches', icon: Heart },
+    { id: 'chat', label: 'Private Chats', icon: MessageCircle },
+    { id: 'profile', label: 'My Profile', icon: User },
     { id: 'bookings', label: 'My Bookings', icon: CalendarDays },
-    { id: 'payouts', label: 'Payments & Receipts', icon: Wallet },
-    { id: 'chat', label: 'Private Messages', icon: MessageCircle },
-    ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: uiText.apply, icon: UserPlus }] : []),
-    { id: 'profile', label: uiText.profile, icon: User },
-    { id: 'settings', label: uiText.settings, icon: Settings }
+    { id: 'payouts', label: 'Payments & Wallet', icon: Wallet },
+    ...(platformSettings.allow_companion_applications ? [{ id: 'apply', label: 'Become a Companion', icon: UserPlus }] : []),
+    { id: 'settings', label: 'Settings & Privacy', icon: Settings }
   ];
 
-  if (isStaff && !isAdmin) navigation.push({ id: 'my-work', label: 'My Work', icon: Activity });
+  if (isStaff && !isAdmin) allNavigation.push({ id: 'my-work', label: 'My Work', icon: Activity });
+  const primaryIds = ['feed', 'explore', 'connections', 'chat', 'profile'];
+  const navigation = allNavigation.filter(item => primaryIds.includes(item.id));
+
 
   const displayName =
     profile?.full_name ||
@@ -4884,7 +4889,7 @@ export default function App() {
         </div>
 
         <nav className="tm-desktop-nav">
-          {navigation.map((item) => {
+          {allNavigation.map((item) => {
             const Icon = item.icon;
 
             return (
