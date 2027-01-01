@@ -9659,3 +9659,90 @@ body:has(#root .tm-page.tm-dating-experience){
     z-index:9999!important;
   }
 }
+
+
+/* TimeMate mobile scroll architecture correction (Customer/Companion only).
+   Earlier document-scroll overrides conflicted with the fixed body portal and
+   the dashboard's inherited grid sizing. Use ONE explicit scroll container:
+   the main workspace below the header. */
+@media screen and (max-width: 900px) {
+  html:has(body #root .tm-page.tm-dating-experience),
+  body:has(#root .tm-page.tm-dating-experience),
+  body:has(#root .tm-page.tm-dating-experience) #root {
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:100%!important;
+    overflow:hidden!important;
+    overscroll-behavior:none!important;
+  }
+  body:has(#root .tm-page.tm-dating-experience) {
+    position:fixed!important;
+    inset:0!important;
+    touch-action:pan-x pan-y!important;
+  }
+  #root .tm-page.tm-dashboard-page.tm-dating-experience {
+    box-sizing:border-box!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    width:100%!important;
+    height:100vh!important;
+    height:100dvh!important;
+    min-height:0!important;
+    max-height:100%!important;
+    margin:0!important;
+    padding:calc(6px + env(safe-area-inset-top,0px)) 10px 0!important;
+    overflow:hidden!important;
+    overscroll-behavior:none!important;
+    contain:none!important;
+    transform:none!important;
+  }
+  #root .tm-page.tm-dashboard-page.tm-dating-experience > .tm-dashboard-header {
+    position:relative!important;
+    inset:auto!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-height:66px!important;
+    margin:0!important;
+    z-index:20!important;
+  }
+  #root .tm-page.tm-dashboard-page.tm-dating-experience > main.tm-dashboard-wrap {
+    display:block!important;
+    position:relative!important;
+    flex:1 1 0!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:0!important;
+    height:auto!important;
+    max-height:none!important;
+    margin:0 auto!important;
+    padding:12px 0 calc(150px + env(safe-area-inset-bottom,0px))!important;
+    overflow-x:hidden!important;
+    overflow-y:scroll!important;
+    overscroll-behavior-y:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    touch-action:pan-y!important;
+    scrollbar-width:thin!important;
+    scrollbar-color:rgba(142,160,196,.55) transparent!important;
+  }
+  #root .tm-page.tm-dashboard-page.tm-dating-experience > .tm-dashboard-footer {
+    display:none!important;
+  }
+  body > .tm-dock-portal {
+    position:fixed!important;
+    inset:0!important;
+    height:100dvh!important;
+    pointer-events:none!important;
+    z-index:2147483646!important;
+  }
+  body > .tm-dock-portal .tm-mobile-dock {
+    position:fixed!important;
+    left:9px!important;
+    right:9px!important;
+    top:auto!important;
+    bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+    z-index:2147483647!important;
+    pointer-events:auto!important;
+  }
+}
