@@ -761,6 +761,7 @@ export default function App() {
 
   const [messageText, setMessageText] = useState('');
   const [messageFile, setMessageFile] = useState(null);
+  const [messageSending, setMessageSending] = useState(false);
   const [voiceRecording, setVoiceRecording] = useState(false);
   const voiceRecorderRef = useRef(null);
   const voiceStreamRef = useRef(null);
@@ -3036,7 +3037,11 @@ export default function App() {
           const unread = rows.filter((item) => item.sender_id !== user.id && !(receipts || []).some((receipt) => receipt.message_id === item.id && receipt.user_id === user.id && receipt.read_at));
           if (unread.length) {
             const now = new Date().toISOString();
-            await supabase.from('message_receipts').upsert(unread.map((item) => ({ message_id: item.id, user_id: user.id, delivered_at: now, read_at: now })), { onConflict: 'message_id,user_id' });
+            const { error: receiptUpdateError } = await supabase.from('message_receipts').upsert(
+              unread.map((item) => ({ message_id: item.id, user_id: user.id, delivered_at: now, read_at: now })),
+              { onConflict: 'message_id,user_id' }
+            );
+            if (receiptUpdateError) throw receiptUpdateError;
           }
         }
       } else {
@@ -3237,6 +3242,8 @@ export default function App() {
     if (content.length > 3000) { setError('Message is too long. Maximum 3000 characters.'); return; }
     if (file && file.size > 25 * 1024 * 1024) { setError('Chat attachments must be 25 MB or smaller.'); return; }
     setError('');
+    if (messageSending) return;
+    setMessageSending(true);
     let uploadedMediaPath = null;
     try {
       let mediaPath = null;
@@ -3273,7 +3280,9 @@ export default function App() {
       if (uploadedMediaPath) {
         try { await supabase.storage.from('timemate-chat-media').remove([uploadedMediaPath]); } catch { /* orphan cleanup is best-effort */ }
       }
-      setError(getErrorMessage(err));
+      setError(getErrorMessage(err) + ' Your message is still here; check the connection and press Send to retry.');
+    } finally {
+      setMessageSending(false);
     }
   }
 
@@ -6390,9 +6399,9 @@ export default function App() {
                   <button
                     type="submit"
                     className="tm-btn tm-btn-primary"
-                    disabled={voiceRecording || (!messageText.trim() && !messageFile)}
+                    disabled={messageSending || voiceRecording || (!messageText.trim() && !messageFile)}
                   >
-                    <Send size={18} />
+                    {messageSending ? <span className="tm-chat-send-progress">Sending…</span> : <Send size={18} />}
                   </button>
                 </form>
               </div>
