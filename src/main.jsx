@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import './style.css';
+import './AuthReferenceStyle.css';
 
 /**
  * Keep a runtime rendering failure from leaving users with an unexplained
