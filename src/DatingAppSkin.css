@@ -325,3 +325,25 @@ body{overflow-y:auto!important;overflow-x:hidden!important}
  #root .tm-page.tm-dating-experience.tm-theme-system .tm-desktop-nav .tm-nav-link{color:#333}
  #root .tm-page.tm-dating-experience.tm-theme-system .tm-muted{color:#555!important}
 }
+
+/* Customer/Companion final mobile drawer + blue accent correction. Admin dashboard excluded. */
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)){--tm-dating-accent:#4f8cff!important;--tm-dating-pink:#4f8cff!important}
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-dating-kicker,
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-dating-section-heading>div>span,
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-dating-safety svg,
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-dating-shortcut>svg{color:#78a8ff!important}
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-dating-hero{border-color:rgba(79,140,255,.38)!important;background:radial-gradient(ellipse at 82% 40%,rgba(55,112,226,.22),transparent 40%),linear-gradient(125deg,#121b30,#0b0d16 76%)!important}
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-dating-primary,
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-mobile-dock button.active,
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-desktop-nav .tm-nav-link.active,
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-drawer-nav-link.active{background:linear-gradient(135deg,#3979f6,#6655df)!important;border-color:rgba(132,170,255,.55)!important;color:#fff!important}
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-dating-stat>span,
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-dating-shortcut-icon{background:rgba(65,126,239,.16)!important;color:#83adff!important}
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-dating-shortcut{border-color:rgba(120,160,235,.18)!important}
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-gesture-shell{position:fixed!important;inset:0!important;height:100dvh!important;overflow:hidden!important;z-index:120!important}
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) aside.tm-gesture-panel{position:absolute!important;top:env(safe-area-inset-top,0px)!important;right:0!important;bottom:calc(88px + env(safe-area-inset-bottom,0px))!important;width:min(88vw,390px)!important;height:auto!important;max-height:none!important;min-height:0!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;padding:12px 13px 22px!important;scrollbar-width:thin!important;scrollbar-color:#526b9a transparent!important}
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-gesture-panel-head{position:sticky!important;top:0!important;z-index:2!important;background:linear-gradient(120deg,#1b2944,#172036)!important}
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-gesture-panel .tm-gesture-links,
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-gesture-panel .tm-gesture-account-actions{flex-shrink:0!important;min-height:max-content!important}
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-gesture-account-actions>button{min-height:68px!important}
+#root .tm-page.tm-dating-experience:not(:has(.tm-owner-dashboard)) .tm-gesture-panel-foot span{color:#78a8ff!important}
