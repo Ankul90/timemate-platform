@@ -452,6 +452,7 @@ export default function App() {
   const messageLoadSequenceRef = useRef(0);
 
   const [isAdmin, setIsAdmin] = useState(false);
+  const isOwner = user?.id === 'b7772ad0-6d8e-4f17-a211-e2361c3dfd37';
   const [platformSettings, setPlatformSettings] = useState({
     site_name: 'TimeMate',
     support_email: '',
@@ -6740,7 +6741,7 @@ export default function App() {
         {/* =================================
             PERSONAL SETTINGS
         ================================= */}
-        {activeTab === 'recycle-bin' && <RecycleBin user={user} isAdmin={isAdmin} isOwner={isAdmin} onError={setError} onSuccess={setSuccess} />}
+        {activeTab === 'recycle-bin' && <RecycleBin user={user} isAdmin={isAdmin} isOwner={isOwner} onError={setError} onSuccess={setSuccess} />}
 
         {activeTab === 'settings' && (
           <>
