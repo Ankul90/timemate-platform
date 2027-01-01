@@ -5011,7 +5011,7 @@ export default function App() {
               </div>
               <button type="button" className="tm-gesture-close" onClick={() => setGesturePanel(null)} aria-label="Close panel"><X size={20}/></button>
             </div>
-            <div className="tm-gesture-panel-hint">Explore every section</div>
+            <div className="tm-gesture-panel-hint">Your TimeMate space · Everything in one place</div>
             <div className="tm-gesture-links">
               {menuNavigation.map((item) => {
                 const Icon = item.icon;
@@ -5028,19 +5028,19 @@ export default function App() {
                 );
               })}
             </div>
-            <div className="tm-gesture-panel-section-title">Account & preferences</div>
+            <div className="tm-gesture-panel-section-title">Your account</div>
             <div className="tm-gesture-account-actions">
               <button type="button" onClick={() => { setGesturePanel(null); setActiveTab('settings'); }}>
-                <Settings size={18}/><span>Settings & preferences</span><ChevronRight size={16}/>
+                <Settings size={18}/><span><strong>Settings & privacy</strong><small>Profile, language and preferences</small></span><ChevronRight size={16}/>
               </button>
               <button type="button" disabled={pushBusy || pushEnabled} onClick={() => { setGesturePanel(null); enablePushNotifications(); }}>
-                <Bell size={18}/><span>{pushEnabled ? 'Device registered' : 'Enable notifications'}</span><ChevronRight size={16}/>
+                <Bell size={18}/><span><strong>{pushEnabled ? 'Notifications on' : 'Turn on notifications'}</strong><small>{pushEnabled ? 'This device is connected' : 'Get booking and chat updates'}</small></span><ChevronRight size={16}/>
               </button>
               <button type="button" className="tm-gesture-logout" onClick={() => { setGesturePanel(null); logout(); }}>
-                <LogOut size={18}/><span>Log out</span><ChevronRight size={16}/>
+                <LogOut size={18}/><span><strong>Sign out</strong><small>Leave your account safely</small></span><ChevronRight size={16}/>
               </button>
             </div>
-            <div className="tm-gesture-panel-foot">TimeMate · Connect. Explore. Enjoy.</div>
+            <div className="tm-gesture-panel-foot">Made for your connections <span>♥</span></div>
           </aside>
         </div>
       )}
