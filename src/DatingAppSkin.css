@@ -29,3 +29,20 @@
 #root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-profile-card,#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-companion-card{background:#16161b;border:1px solid rgba(255,255,255,.1);color:#f7f3f8}
 @media(max-width:1180px){#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-social-right-rail{display:none}#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-dashboard-wrap{width:min(100% - 290px,1050px);margin-left:250px;margin-right:24px}}
 @media(max-width:760px){#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-social-left-rail{display:none}#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-dashboard-wrap{width:100%;margin:0;padding:14px 13px 105px}#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-header.tm-dashboard-header{min-height:58px;padding:7px 13px}#root .tm-page.tm-dashboard-page:not(.tm-theme-light):not(:has(.tm-owner-dashboard)) .tm-dashboard-footer{display:none}}
+
+
+/* Final compact dating navigation: five primary destinations + one all-features drawer */
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-desktop-nav{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-width:0;flex-wrap:nowrap;overflow:hidden}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-desktop-nav .tm-nav-link{display:flex;align-items:center;gap:7px;padding:10px 12px;border:1px solid transparent;border-radius:13px;background:transparent;color:#bcb5c2;font-size:12px;font-weight:650;white-space:nowrap}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-desktop-nav .tm-nav-link.active{background:linear-gradient(135deg,#e83c9c,#a83de8);color:#fff;box-shadow:0 5px 18px #d52c8a35}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-desktop-nav .tm-nav-link:nth-child(n+6){display:none}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-social-left-rail{display:none!important}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-dashboard-wrap{margin-left:0!important;width:100%!important;max-width:none!important}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-mobile-menu-button{display:grid!important;place-items:center;border:1px solid #39313f;border-radius:13px;background:#211b28;color:#fff}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-header{display:flex;align-items:center;gap:12px}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-header-actions{display:flex;align-items:center;gap:7px}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-gesture-panel{background:#111016!important;border:1px solid #38283a!important;color:#f8f4fa!important}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-gesture-links{display:grid;grid-template-columns:1fr;gap:7px}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-drawer-nav-link{border-radius:12px;background:#1b1820!important;color:#eee!important}
+#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-drawer-nav-link.active{background:linear-gradient(135deg,#e83c9c,#a83de8)!important;color:#fff!important}
+@media(max-width:900px){#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-desktop-nav{display:none}#root .tm-page.tm-dashboard-page:not(:has(.tm-owner-dashboard)) .tm-header{justify-content:space-between}}
