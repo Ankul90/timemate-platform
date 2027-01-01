@@ -2075,7 +2075,7 @@ export default function App() {
     if (!window.confirm('Move your companion application to your Personal Recycle Bin?')) return;
     setError(''); setSuccess('');
     try {
-      const { error: deleteError } = await supabase.rpc('timemate_personal_trash', { p_source_table: 'companion_profiles', p_record_id: companionProfile.id });
+      const { error: deleteError } = await supabase.rpc('timemate_personal_recycle_delete', { p_source_table: 'companion_profiles', p_record_id: companionProfile.id });
       if (deleteError) throw deleteError;
       setCompanionProfile(null); setCompanionPhotoPath(''); setApplicationForm({ bio: '', city: profile?.city || '', hourlyRate: '', activities: [] });
       await loadCompanions(); setSuccess('Your companion application was moved to your Personal Recycle Bin.'); setActiveTab('recycle-bin');
@@ -3322,7 +3322,7 @@ export default function App() {
           .eq('sender_id', user.id);
         if (deleteError) throw deleteError;
       } else if (action === 'delete_me') {
-        const { error: hideError } = await supabase.rpc('timemate_personal_trash', { p_source_table: 'messages', p_record_id: message.id });
+        const { error: hideError } = await supabase.rpc('timemate_personal_recycle_delete', { p_source_table: 'messages', p_record_id: message.id });
         if (hideError) throw hideError;
       }
       if (selectedConversation?.id) await loadMessages(selectedConversation.id);
@@ -3564,7 +3564,7 @@ export default function App() {
     setError('');
     setSuccess('');
     try {
-      const { error: deleteError } = await supabase.rpc('timemate_personal_trash', { p_source_table: 'timemate_posts', p_record_id: post.id });
+      const { error: deleteError } = await supabase.rpc('timemate_personal_recycle_delete', { p_source_table: 'timemate_posts', p_record_id: post.id });
       if (deleteError) throw deleteError;
       await loadSocialFeed();
       setSuccess('Your post was moved to your Recycle Bin.');
@@ -3616,7 +3616,7 @@ export default function App() {
     if (!user?.id || comment.user_id !== user.id) return;
     if (!window.confirm('Move your comment to your Recycle Bin?')) return;
     try {
-      const { error: deleteError } = await supabase.rpc('timemate_personal_trash', { p_source_table: 'timemate_post_comments', p_record_id: comment.id });
+      const { error: deleteError } = await supabase.rpc('timemate_personal_recycle_delete', { p_source_table: 'timemate_post_comments', p_record_id: comment.id });
       if (deleteError) throw deleteError;
       await loadSocialFeed();
       setSuccess('Your comment was moved to your Recycle Bin.');
