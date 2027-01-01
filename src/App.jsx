@@ -4449,6 +4449,18 @@ export default function App() {
   async function deleteAdminRecord(action, recordId, displayLabel) {
     if (!isAdmin) { setError('Only an authorized Owner can delete records.'); return; }
     if (action === 'delete_user' && recordId === user?.id) { setError('You cannot delete the account you are currently using as Owner.'); return; }
+    if (action === 'delete_application') {
+      if (!window.confirm('Move this companion application to the Management Recycle Bin?')) return;
+      setError(''); setSuccess('');
+      try {
+        const { error: archiveError } = await supabase.rpc('timemate_management_archive_companion', { p_companion_id: recordId });
+        if (archiveError) throw archiveError;
+        await loadAdminData(); await loadCompanions();
+        setSuccess('Companion application moved to Management Recycle Bin.');
+      } catch (err) { setError(getErrorMessage(err)); }
+      return;
+    }
+    if (!isOwner) { setError('Only the protected Owner can permanently delete records.'); return; }
     if (!window.confirm('Permanently delete this ' + displayLabel + '? This action cannot be undone.')) return;
     setError(''); setSuccess('');
     try {
