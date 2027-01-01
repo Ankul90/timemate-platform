@@ -4834,6 +4834,7 @@ export default function App() {
   if (isStaff && !isAdmin) allNavigation.push({ id: 'my-work', label: 'My Work', icon: Activity });
   const primaryIds = ['feed', 'explore', 'connections', 'chat', 'profile'];
   const navigation = allNavigation.filter(item => primaryIds.includes(item.id));
+  const menuNavigation = allNavigation.filter(item => !primaryIds.includes(item.id) && item.id !== 'admin');
 
 
   const displayName =
@@ -4942,7 +4943,7 @@ export default function App() {
           </button>
 
           <button
-            className="tm-header-action-button"
+            className="tm-header-action-button tm-header-settings-action"
             title="Personal settings"
             aria-label="Personal settings"
             onClick={() => setActiveTab('settings')}
@@ -5001,7 +5002,7 @@ export default function App() {
             </div>
             <div className="tm-gesture-panel-hint">Explore every section</div>
             <div className="tm-gesture-links">
-              {allNavigation.filter((item) => item.id !== 'admin' && item.id !== 'feed').map((item) => {
+              {menuNavigation.map((item) => {
                 const Icon = item.icon;
                 return (
                   <button
