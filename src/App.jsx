@@ -27,6 +27,8 @@ import {
   Menu,
   Music,
   MessageCircle,
+  Mic,
+  Square,
   MoreHorizontal,
   Pencil,
   Paperclip,
@@ -759,6 +761,9 @@ export default function App() {
 
   const [messageText, setMessageText] = useState('');
   const [messageFile, setMessageFile] = useState(null);
+  const [voiceRecording, setVoiceRecording] = useState(false);
+  const voiceRecorderRef = useRef(null);
+  const voiceChunksRef = useRef([]);
   const messageFileInputRef = useRef(null);
   const [replyToMessage, setReplyToMessage] = useState(null);
   const [chatSearchText, setChatSearchText] = useState('');
@@ -3165,6 +3170,57 @@ export default function App() {
       if (error) throw error;
       setSuccess('Report submitted to the safety team.');
     } catch (err) { setError(getErrorMessage(err)); }
+  }
+
+  async function startVoiceRecording() {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setError('Voice recording is not supported in this browser. You can attach an audio file instead.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find((type) => MediaRecorder.isTypeSupported(type)) || '';
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      voiceChunksRef.current = [];
+      recorder.ondataavailable = (event) => { if (event.data?.size) voiceChunksRef.current.push(event.data); };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((track) => track.stop());
+        if (!voiceChunksRef.current.length) return;
+        const blob = new Blob(voiceChunksRef.current, { type: recorder.mimeType || 'audio/webm' });
+        const extension = blob.type.includes('ogg') ? 'ogg' : 'webm';
+        const file = new File([blob], 'voice-message-' + Date.now() + '.' + extension, { type: blob.type });
+        if (file.size > 25 * 1024 * 1024) { setError('Voice message is too large. Please record a shorter message.'); return; }
+        setMessageFile(file);
+        setSuccess('Voice message recorded. Review it and press Send.');
+      };
+      voiceRecorderRef.current = recorder;
+      recorder.start();
+      setVoiceRecording(true);
+      setError('');
+      setSuccess('Recording voice message… Press Stop when finished.');
+    } catch (recordError) {
+      setError(recordError?.name === 'NotAllowedError' ? 'Microphone permission was denied. Allow microphone access to record a voice message.' : getErrorMessage(recordError));
+    }
+  }
+
+  function stopVoiceRecording() {
+    const recorder = voiceRecorderRef.current;
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    voiceRecorderRef.current = null;
+    setVoiceRecording(false);
+  }
+
+  function cancelVoiceRecording() {
+    const recorder = voiceRecorderRef.current;
+    if (recorder && recorder.state !== 'inactive') {
+      recorder.ondataavailable = null;
+      recorder.onstop = () => recorder.stream?.getTracks?.().forEach((track) => track.stop());
+      recorder.stop();
+    }
+    voiceRecorderRef.current = null;
+    voiceChunksRef.current = [];
+    setVoiceRecording(false);
+    setSuccess('');
   }
 
   async function sendMessage(event) {
@@ -6301,6 +6357,14 @@ export default function App() {
                   className="tm-chat-input"
                   onSubmit={sendMessage}
                 >
+                  {voiceRecording ? (
+                    <>
+                      <button type="button" className="tm-chat-attach-button tm-voice-stop" title="Stop recording" aria-label="Stop recording" onClick={stopVoiceRecording}><Square size={18}/></button>
+                      <button type="button" className="tm-chat-attach-button" title="Cancel recording" aria-label="Cancel recording" onClick={cancelVoiceRecording}><X size={18}/></button>
+                    </>
+                  ) : (
+                    <button type="button" className="tm-chat-attach-button" title="Record voice message" aria-label="Record voice message" disabled={Boolean(messageFile)} onClick={startVoiceRecording}><Mic size={19}/></button>
+                  )}
                   <label className="tm-chat-attach-button" title="Attach image, video, audio or document">
                     <Paperclip size={19}/>
                     <input ref={messageFileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,audio/webm,audio/ogg,audio/mpeg,application/pdf,text/plain" hidden onChange={(event) => setMessageFile(event.target.files?.[0] || null)}/>
@@ -6321,7 +6385,7 @@ export default function App() {
                   <button
                     type="submit"
                     className="tm-btn tm-btn-primary"
-                    disabled={!messageText.trim() && !messageFile}
+                    disabled={voiceRecording || (!messageText.trim() && !messageFile)}
                   >
                     <Send size={18} />
                   </button>
