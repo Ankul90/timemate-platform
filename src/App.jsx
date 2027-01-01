@@ -5001,7 +5001,7 @@ export default function App() {
             </div>
             <div className="tm-gesture-panel-hint">Explore every section</div>
             <div className="tm-gesture-links">
-              {navigation.map((item) => {
+              {allNavigation.filter((item) => item.id !== 'admin' && item.id !== 'feed').map((item) => {
                 const Icon = item.icon;
                 return (
                   <button
@@ -5035,7 +5035,7 @@ export default function App() {
 
       {mobileMenuOpen && (
         <div className="tm-mobile-menu">
-          {navigation.map((item) => {
+          {allNavigation.filter((item) => item.id !== 'admin' && item.id !== 'feed').map((item) => {
             const Icon = item.icon;
 
             return (
