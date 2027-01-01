@@ -1,0 +1,31 @@
+/* TimeMate dating redesign — visual layer only. Shared data/actions and Owner Dashboard rules stay intact. */
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light){min-height:100vh;color:#f5f3f7;background:#08080b;--tm-dating-pink:#f34eb5;--tm-dating-muted:#aaa5b1;--tm-dating-panel:#151519}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-header.tm-dashboard-header{position:sticky;top:0;z-index:60;min-height:66px;padding:8px clamp(14px,3vw,38px);background:rgba(9,9,12,.91);border-bottom:1px solid rgba(255,255,255,.08);backdrop-filter:blur(22px);color:#f6f2f7}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-header .tm-brand{color:#fff}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-header .tm-logo{background:#18181d;border:1px solid rgba(255,255,255,.1);box-shadow:none}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-social-left-rail{position:fixed;top:82px;left:18px;bottom:18px;width:218px;overflow:auto;padding:16px 12px;border:1px solid rgba(255,255,255,.08);border-radius:20px;background:#111115;color:#e9e5ed}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-social-right-rail{position:fixed;top:82px;right:18px;bottom:18px;width:250px;overflow:auto;padding:14px;border:1px solid rgba(255,255,255,.08);border-radius:20px;background:#111115;color:#e9e5ed}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-dashboard-wrap{width:min(100% - 560px,1050px);max-width:1050px;margin:0 auto;padding:24px 10px 110px;color:#f4f1f6}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-rail-section-label{color:#77717d}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-rail-link{color:#c5bfca;border-radius:12px}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-rail-link.active{color:#ff71c8;background:rgba(243,78,181,.12)}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-rail-shortcut,#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-discover-card,#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-trend-row{color:#dcd6e0;background:#19191f;border-color:rgba(255,255,255,.07)}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-right-panel,#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-right-note{background:#17171c;border:1px solid rgba(255,255,255,.07);border-radius:16px;color:#e8e2ec}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-right-panel h3,#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-right-note strong{color:#fff}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-welcome-section h1,#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-section-heading h1,#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-section-heading h2{color:#fff}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-welcome-section h1 span{color:var(--tm-dating-pink)}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-input,#root .tm-page.tm-dashboard-page:not(.tm-theme-light) input:not([type=checkbox]):not([type=radio]),#root .tm-page.tm-dashboard-page:not(.tm-theme-light) textarea,#root .tm-page.tm-dashboard-page:not(.tm-theme-light) select{color:#f5f2f7;background:#1a1a20;border-color:rgba(255,255,255,.12)}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-content-card,#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-content-section,#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-panel,#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-list-card,#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-settings-card,#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-social-post{color:#f2eff4;background:#141418;border-color:rgba(255,255,255,.08);box-shadow:none}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-btn-primary{background:linear-gradient(135deg,#ed43a9,#a72e85);color:#fff;box-shadow:0 8px 22px rgba(220,43,150,.18)}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-btn-secondary{color:#e9e3ec;background:#202027;border:1px solid rgba(255,255,255,.1)}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-social-left-rail .tm-rail-safety{background:#1b1b22;border:1px solid rgba(255,255,255,.07);color:#aaa4b0}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-mobile-dock{background:rgba(15,15,19,.94);border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 40px rgba(0,0,0,.5);backdrop-filter:blur(24px)}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-mobile-dock button{color:#a8a2ad}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-mobile-dock button.active{color:#ff62c5}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-mobile-dock button.active svg{background:rgba(243,78,181,.17);border-radius:10px;box-sizing:content-box;padding:5px}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-dashboard-footer{color:#77717d}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-search-bar{background:#19191f;border:1px solid rgba(255,255,255,.1);border-radius:18px}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-explore-filters .tm-filter-field{color:#c7c1cb}
+#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-profile-card,#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-companion-card{background:#16161b;border:1px solid rgba(255,255,255,.1);color:#f7f3f8}
+@media(max-width:1180px){#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-social-right-rail{display:none}#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-dashboard-wrap{width:min(100% - 290px,1050px);margin-left:250px;margin-right:24px}}
+@media(max-width:760px){#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-social-left-rail{display:none}#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-dashboard-wrap{width:100%;margin:0;padding:14px 13px 105px}#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-header.tm-dashboard-header{min-height:58px;padding:7px 13px}#root .tm-page.tm-dashboard-page:not(.tm-theme-light) .tm-dashboard-footer{display:none}}
