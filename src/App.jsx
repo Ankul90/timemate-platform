@@ -4833,7 +4833,15 @@ export default function App() {
 
   if (isStaff && !isAdmin) allNavigation.push({ id: 'my-work', label: 'My Work', icon: Activity });
   const primaryIds = ['feed', 'explore', 'connections', 'chat', 'profile'];
-  const navigation = allNavigation.filter(item => primaryIds.includes(item.id));
+  const navigation = isAdmin
+    ? allNavigation.filter(item => primaryIds.includes(item.id))
+    : [
+        { id: 'feed', label: 'Home', icon: Home },
+        { id: 'explore', label: 'Explore', icon: Compass },
+        { id: 'connections', label: 'Likes', icon: Heart },
+        { id: 'chat', label: 'Chats', icon: MessageCircle },
+        { id: 'profile', label: 'Profile', icon: User }
+      ];
   const menuNavigation = allNavigation.filter(item => !primaryIds.includes(item.id) && item.id !== 'admin');
 
 
