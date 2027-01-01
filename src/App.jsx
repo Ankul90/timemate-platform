@@ -54,6 +54,7 @@ import './owner-dashboard.css';
 import TimeMateAIAssistant from './TimeMateAIAssistant.jsx';
 import ProfileAccountSettings from './components/ProfileAccountSettings.jsx';
 import DatingExperienceHome from './components/DatingExperienceHome.jsx';
+import DatingDiscover from './components/DatingDiscover.jsx';
 import './BookingExperience.css';
 import './DatingAppSkin.css';
 
@@ -5354,203 +5355,19 @@ export default function App() {
             EXPLORE PAGE
         ================================= */}
 
-        {activeTab === 'explore' && (
-          <section>
-            <div className="tm-welcome-section">
-              <div>
-                <span className="tm-eyebrow">
-                  DISCOVER NEW EXPERIENCES
-                </span>
-
-                <h1>
-                  Find your next
-                  <span> TimeMate.</span>
-                </h1>
-
-                <p>
-                  Discover companions and plan
-                  meaningful activities together.
-                </p>
-              </div>
-
-              <button
-                className="tm-btn tm-btn-primary"
-                onClick={() => setActiveTab('apply')}
-              >
-                Become a Companion
-                <ChevronRight size={17} />
-              </button>
-            </div>
-
-            <div className="tm-search-bar">
-              <Search size={20} />
-
-              <input
-                type="search"
-                placeholder="Search by name, city or interest..."
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-              />
-
-              <button onClick={loadCompanions}>
-                Search
-              </button>
-            </div>
-
-            <div className="tm-explore-filters" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:10,marginTop:12}}>
-              <label className="tm-filter-field">
-                <span>Filter by country</span>
-                <select className="tm-input" value={selectedCountryFilter} onChange={(event) => setSelectedCountryFilter(event.target.value)}>
-                  <option value="all">All countries</option>
-                  {companionCountryOptions.map((country) => <option key={country.code} value={country.code}>{country.name}</option>)}
-                </select>
-              </label>
-              <label className="tm-filter-field">
-                <span>Filter by activity</span>
-                <select className="tm-input" value={selectedActivityFilter} onChange={(event) => setSelectedActivityFilter(event.target.value)}>
-                  <option value="all">All activities</option>
-                  {companionActivityOptions.map((activity) => <option key={activity} value={activity}>{activity}</option>)}
-                </select>
-              </label>
-              <div style={{display:'flex',alignItems:'end'}}>
-                <button
-                  type="button"
-                  className="tm-btn tm-btn-secondary tm-btn-small"
-                  onClick={() => {
-                    setSearchText('');
-                    setSelectedCountryFilter('all');
-                    setSelectedActivityFilter('all');
-                  }}
-                  disabled={!searchText && selectedCountryFilter === 'all' && selectedActivityFilter === 'all'}
-                >
-                  Clear filters
-                </button>
-              </div>
-            </div>
-
-            <div className="tm-section-heading">
-              <div>
-                <h2>Explore Companions</h2>
-                <p>
-                  {filteredCompanions.length} companions available
-                </p>
-              </div>
-            </div>
-
-            {filteredCompanions.length === 0 ? (
-              <EmptyState
-                icon={Users}
-                title="No companions found"
-                description="Try another search or check back later."
-              />
-            ) : (
-              <div className="tm-companion-grid">
-                {filteredCompanions.map((companion) => {
-                  const name =
-                    companion.profiles?.full_name ||
-                    'TimeMate Companion';
-
-                  const existingConnectionRequest = connectionRequests.find((item) =>
-                    item.sender_id === user?.id &&
-                    item.receiver_id === companion.user_id &&
-                    ['pending', 'accepted'].includes(item.status)
-                  );
-
-                  return (
-                    <article
-                      className="tm-companion-card"
-                      key={companion.id}
-                    >
-                      <div className="tm-companion-cover">
-                        <div className="tm-verified-label">
-                          <ShieldCheck size={15} />
-                          Approved
-                        </div>
-
-                        <Avatar
-                          name={name}
-                          image={companion.profile_photo_path ? supabase.storage.from('avatars').getPublicUrl(companion.profile_photo_path).data.publicUrl : companion.profiles?.avatar_url}
-                          size="large"
-                        />
-
-                        <button
-                          className="tm-favorite-btn"
-                          title="Add to favorites"
-                          onClick={() =>
-                            toggleFavorite(companion.id)
-                          }
-                        >
-                          <Heart size={18} />
-                        </button>
-                      </div>
-
-                      <div className="tm-companion-body">
-                        <h3>{name}</h3>
-
-                        <div className="tm-profile-type-line">
-                          <span className="tm-profile-type-badge">Companion</span>
-                          {companion.profiles?.gender && <span className="tm-profile-gender-badge">{companion.profiles.gender}</span>}
-                        </div>
-
-                        <p className="tm-location">
-                          <MapPin size={15} />
-                          {[companion.city || companion.profiles?.city, COUNTRY_BY_CODE[companion.country_code || companion.profiles?.country_code]?.name || companion.country_code].filter(Boolean).join(', ') || 'Location not provided'}
-                        </p>
-
-                        <p className="tm-companion-bio">
-                          {companion.bio ||
-                            'Discover activities and shared experiences.'}
-                        </p>
-
-                        <div className="tm-activity-tags">
-                          {(companion.activities || [])
-                            .slice(0, 3)
-                            .map((activity) => (
-                              <span key={activity}>
-                                {activity}
-                              </span>
-                            ))}
-                        </div>
-
-                        <div className="tm-companion-bottom">
-                          <div>
-                            <strong>
-                              {formatCurrency(companion.hourly_rate, companion.currency_code || 'INR')}
-                            </strong>
-                            <small> / hour</small>
-                          </div>
-
-                          <div className="tm-companion-card-actions">
-                            <button
-                              className="tm-btn tm-btn-secondary tm-btn-small"
-                              disabled={Boolean(existingConnectionRequest)}
-                              onClick={() => sendConnectionRequest(companion.user_id)}
-                            >
-                              {existingConnectionRequest?.status === 'accepted'
-                                ? 'Connected'
-                                : existingConnectionRequest?.status === 'pending'
-                                  ? 'Request Sent'
-                                  : 'Connect'}
-                            </button>
-                            <button
-                              className="tm-btn tm-btn-primary tm-btn-small"
-                              disabled={companion.is_available === false}
-                              onClick={() =>
-                                setSelectedCompanion(companion)
-                              }
-                            >
-                              {companion.is_available === false
-                                ? 'Unavailable'
-                                : 'Book Now'}
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
+        {activeTab === 'explore' && !isAdmin && (
+          <DatingDiscover
+            profiles={filteredCompanions}
+            requests={connectionRequests}
+            currentUserId={user?.id}
+            onConnect={sendConnectionRequest}
+            onBook={(companion) => setSelectedCompanion(companion)}
+            onOpenProfile={(companion) => setSelectedCompanion(companion)}
+          />
+        )}
+        {activeTab === 'explore' && isAdmin && (
+          <section className="tm-content-card">
+            <EmptyState icon={ShieldCheck} title="Customer discovery preview" description="Customer profile discovery is available to customer accounts. Owner tools remain in the Admin Dashboard." />
           </section>
         )}
 
