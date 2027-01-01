@@ -4572,6 +4572,8 @@ export default function App() {
           <section className="tm-auth-card">
             <div className="tm-auth-heading">
               <div className="tm-logo tm-logo-large"><img src="/icons/icon-192.svg" alt="TimeMate logo" /></div>
+              <div className="tm-auth-brand-name">{platformSettings.site_name || 'TimeMate'}</div>
+              <div className="tm-auth-brand-tagline">Connect <span>•</span> Chat <span>•</span> Book</div>
 
               <h2>
                 {authMode === 'login'
