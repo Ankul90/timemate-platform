@@ -55,6 +55,7 @@ import TimeMateAIAssistant from './TimeMateAIAssistant.jsx';
 import ProfileAccountSettings from './components/ProfileAccountSettings.jsx';
 import DatingExperienceHome from './components/DatingExperienceHome.jsx';
 import './BookingExperience.css';
+import './DatingAppSkin.css';
 
 /* ==========================================
    TIMEMATE CONFIGURATION
@@ -7860,8 +7861,8 @@ export default function App() {
           {[
             { id: 'feed', icon: Home, label: 'Home' },
             { id: 'explore', icon: Compass, label: 'Explore' },
-            { id: 'bookings', icon: CalendarDays, label: 'Bookings' },
-            { id: 'chat', icon: MessageCircle, label: 'Chat' },
+            { id: 'connections', icon: Heart, label: 'Likes' },
+            { id: 'chat', icon: MessageCircle, label: 'Chats' },
             { id: 'profile', icon: User, label: 'Profile' }
           ].map((item) => {
             const Icon = item.icon;
