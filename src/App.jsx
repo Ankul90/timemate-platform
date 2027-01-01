@@ -4842,10 +4842,9 @@ export default function App() {
         { id: 'chat', label: 'Chats', icon: MessageCircle },
         { id: 'profile', label: 'Profile', icon: User }
       ];
-  const menuNavigation = [
-    ...allNavigation.filter(item => !primaryIds.includes(item.id) && item.id !== 'admin'),
-    ...(isAdmin ? [{ id: 'admin', label: 'Admin Dashboard', icon: ShieldCheck }] : [])
-  ];
+  // Universal drawer: show every role-authorized destination on every section.
+  // The five-item bottom dock remains available as a shortcut.
+  const menuNavigation = allNavigation;
 
 
   const displayName =
