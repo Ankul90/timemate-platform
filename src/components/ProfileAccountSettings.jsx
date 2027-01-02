@@ -83,7 +83,7 @@ export default function ProfileAccountSettings({ user, profile, onEditProfile, o
   const rows = [
     [label('Full name','पूरा नाम'), profile?.full_name || user?.user_metadata?.full_name || '—'],
     [label('Login ID','लॉगिन आईडी'), profile?.login_id || user?.user_metadata?.login_id || label('Not available','उपलब्ध नहीं')],
-    [label('Email address','ईमेल पता'), user?.email || label('Not linked','लिंक नहीं है')],
+    [label('Email address','ईमेल पता'), profile?.recovery_email || (user?.email && !user.email.toLowerCase().endsWith('@accounts.timemate.invalid') ? user.email : null) || label('Not linked','लिंक नहीं है')],
     [label('Account type','अकाउंट प्रकार'), mode === 'both' ? 'Customer & Companion' : mode === 'companion' ? 'Companion' : 'Customer'],
     [label('Email status','ईमेल स्थिति'), user?.email_confirmed_at ? label('Verified','सत्यापित') : label('Not verified','सत्यापित नहीं')]
   ];
