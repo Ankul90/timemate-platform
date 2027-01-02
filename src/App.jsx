@@ -1802,30 +1802,22 @@ export default function App() {
 
     setError('');
     setSuccess('');
-
     const formData = new FormData(event.currentTarget);
     const email = String(formData.get('optionalEmail') || '').trim().toLowerCase();
-
-    if (!isValidEmail(email)) {
-      setError('Please enter a valid email address.');
-      return;
-    }
-
-    if (email === String(user.email || '').toLowerCase() && user.email_confirmed_at) {
-      setSuccess('This email address is already verified.');
-      return;
-    }
+    if (!isValidEmail(email)) { setError('Please enter a valid email address.'); return; }
 
     setLoading(true);
     try {
-      const { error: emailError } = await supabase.auth.updateUser({ email });
+      const { data, error: emailError } = await supabase.functions.invoke('timemate-login-id-auth', {
+        body: { action: 'update_recovery_email', recoveryEmail: email }
+      });
       if (emailError) throw emailError;
-      setSuccess('A verification link has been sent to your email. Open that email and confirm the link. You can continue using mobile OTP meanwhile.');
+      if (data?.error) throw new Error(data.error);
+      setSuccess('Recovery email updated successfully.');
+      await loadProfile();
     } catch (err) {
       setError(getErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   }
 
   /* ==========================================
@@ -6590,19 +6582,19 @@ export default function App() {
                 className="tm-input"
                 type="email"
                 name="optionalEmail"
-                defaultValue={user.email || ''}
+                defaultValue={profile?.recovery_email || (user.email && !user.email.toLowerCase().endsWith('@accounts.timemate.invalid') ? user.email : '')}
                 placeholder="you@example.com"
                 autoComplete="email"
               />
               <small className="tm-form-hint">
-                {user.email_confirmed_at
-                  ? 'Your email address is verified.'
-                  : user.email
-                    ? 'Your email is not verified yet. You can resend verification by submitting it again.'
-                    : 'Email is optional. Add it now or later and verify it from your inbox.'}
+                {profile?.recovery_email_verified
+                  ? 'Your recovery email is verified.'
+                  : profile?.recovery_email
+                    ? 'Your recovery email is saved but not verified.'
+                    : 'Email is optional. Add it now or later.'}
               </small>
               <button className="tm-btn tm-btn-secondary" type="submit" disabled={loading}>
-                {loading ? 'Please wait...' : user.email_confirmed_at ? 'Update Email' : 'Add / Verify Email'}
+                {loading ? 'Please wait...' : profile?.recovery_email ? 'Update Email' : 'Save Email'}
               </button>
             </form>
 
