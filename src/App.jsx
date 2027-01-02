@@ -4824,7 +4824,6 @@ export default function App() {
   const displayName =
     profile?.full_name ||
     user.user_metadata?.full_name ||
-    user.email ||
     'TimeMate Member';
 
   if (session && user && platformSettings.maintenance_mode && !isAdmin) {
@@ -6523,7 +6522,7 @@ export default function App() {
 
               <div className="tm-profile-photo-details">
                 <h3>{displayName}</h3>
-                <p>{user.email}</p>
+                <p>{profile?.login_id ? `TimeMate ID: ${profile.login_id}` : (profile?.recovery_email || 'TimeMate Member')}</p>
                 <span className="tm-profile-photo-tip">Tap your photo to view it. Edit option appears after opening.</span>
               </div>
             </div>
