@@ -1814,6 +1814,7 @@ export default function App() {
       if (emailError) throw emailError;
       if (data?.error) throw new Error(data.error);
       setSuccess('Recovery email updated successfully.');
+      setProfile((current) => current ? { ...current, recovery_email: email, recovery_email_verified: false } : current);
       await loadProfile();
     } catch (err) {
       setError(getErrorMessage(err));
