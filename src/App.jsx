@@ -536,7 +536,7 @@ export default function App() {
       return APP_LANGUAGES.some((language) => language.code === saved) ? saved : 'en';
     } catch { return 'en'; }
   });
-  const [activeTab, setActiveTab] = useState(() => { try { return localStorage.getItem('timemate-active-tab') || 'feed'; } catch { return 'feed'; } });
+  const [activeTab, setActiveTab] = useState('feed');
   const [activeExperienceRole, setActiveExperienceRole] = useState('customer');
   const [bookingViewFilter, setBookingViewFilter] = useState('all');
   useEffect(() => {
@@ -552,9 +552,6 @@ export default function App() {
   }, [profile?.account_mode, user?.user_metadata?.account_mode]);
   const [ownerSection, setOwnerSection] = useState(() => { try { return localStorage.getItem('timemate-owner-section') || 'overview'; } catch { return 'overview'; } });
 
-  useEffect(() => {
-    try { localStorage.setItem('timemate-active-tab', activeTab); } catch { /* storage may be unavailable */ }
-  }, [activeTab]);
   useEffect(() => {
     try { localStorage.setItem('timemate-owner-section', ownerSection); } catch { /* storage may be unavailable */ }
   }, [ownerSection]);
@@ -613,6 +610,8 @@ export default function App() {
     } = supabase.auth.onAuthStateChange(
       (event, newSession) => {
         if (!mounted) return;
+
+        if (event === 'SIGNED_IN') setActiveTab('feed');
 
         if (event === 'PASSWORD_RECOVERY') {
           setAuthMode('reset');
@@ -1789,7 +1788,7 @@ export default function App() {
 
     setSession(null);
     setUser(null);
-    setActiveTab('explore');
+    setActiveTab('feed');
     setSuccess('You have signed out.');
   }
 
