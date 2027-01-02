@@ -1712,7 +1712,7 @@ export default function App() {
       if (!isValidCountryTimezone(authForm.countryCode, authForm.timezone)) { setError('Please select a valid time zone for your selected country.'); return; }
     }
     const loginWithEmail = authMode === 'login' && loginId.includes('@');
-    if (authMode === 'signup' || (authMode === 'login' && !loginWithEmail)) {
+    if (authMode === 'login' && !loginWithEmail) {
       if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(loginId)) { setError('Enter your assigned TimeMate User ID (3–30 characters) or registered Gmail.'); return; }
     }
     if (loginWithEmail && !isValidEmail(loginId)) { setError('Enter a valid registered Gmail address or your assigned TimeMate User ID.'); return; }
@@ -1726,7 +1726,7 @@ export default function App() {
     try {
       if (authMode === 'signup' || authMode === 'login') {
         const payload = authMode === 'signup'
-          ? { action: 'signup', loginId, password, recoveryEmail: recoveryEmail || null, profile: { full_name: authForm.fullName.trim(), date_of_birth: authForm.dateOfBirth, gender: authForm.gender || null, country_code: authForm.countryCode, timezone: authForm.timezone, city: authForm.city.trim(), region: authForm.region.trim() || null, account_mode: authForm.accountMode, preferred_currency: countryCurrency(authForm.countryCode) } }
+          ? { action: 'signup', password, recoveryEmail: recoveryEmail || null, profile: { full_name: authForm.fullName.trim(), date_of_birth: authForm.dateOfBirth, gender: authForm.gender || null, country_code: authForm.countryCode, timezone: authForm.timezone, city: authForm.city.trim(), region: authForm.region.trim() || null, account_mode: authForm.accountMode, preferred_currency: countryCurrency(authForm.countryCode) } }
           : loginWithEmail
             ? { action: 'login_email', email: loginId, password }
             : { action: 'login', loginId, password };
@@ -4610,9 +4610,7 @@ export default function App() {
                 <>
                   <label>Full Name</label>
                   <input className="tm-input" type="text" autoComplete="name" maxLength={100} placeholder="Enter your full name" value={authForm.fullName} onChange={(e) => setAuthForm({ ...authForm, fullName: e.target.value })} required />
-                  <label>Username</label>
-                  <input className="tm-input" type="text" autoComplete="username" minLength={3} maxLength={30} placeholder="Create your Username" value={authForm.loginId} onChange={(e) => setAuthForm({ ...authForm, loginId: e.target.value.toLowerCase().replace(/\s/g, '') })} required />
-                  <small className="tm-form-hint">3–30 characters. Letters, numbers, dot, underscore or hyphen.</small>
+                  <div className="tm-form-hint">Your unique TimeMate User ID will be generated automatically after successful registration and shown in your Profile. You can use it to sign in later.</div>
                   <label>Date of Birth (18+ only)</label>
                   <input className="tm-input" type="date" max={new Date().toISOString().slice(0,10)} value={authForm.dateOfBirth} onChange={(e) => setAuthForm({ ...authForm, dateOfBirth: e.target.value })} required />
                   <label>Gender</label>
